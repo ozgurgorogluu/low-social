@@ -150,10 +150,6 @@ export default function App() {
     return () => { cancelled = true; };
   }, [session?.user.id]);
 
-  useEffect(() => {
-    if (session?.user.id) void loadSocial();
-  }, [session?.user.id]);
-
   const pickAvatar = async () => {
     if (!session?.user.id || avatarBusy) return;
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -297,6 +293,10 @@ export default function App() {
       setSocialBusy(false);
     }
   };
+
+  useEffect(() => {
+    if (session?.user.id) void loadSocial();
+  }, [session?.user.id]);
 
   const saveProfile = async () => {
     if (!session?.user.id) return;
