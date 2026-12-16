@@ -365,6 +365,7 @@ async function showProfile(user) {
   $("profileBio").style.display = bio ? "block" : "none";
   setAvatar(avatarUrl, displayName);
   renderPublicProfile(user,displayName,bio,extra);
+  await loadAvatarGallery();
 }
 
 
@@ -532,10 +533,31 @@ async function loadAvatarGallery(){
     });
   }catch(error){console.warn("Fotoğraf galerisi yüklenemedi:",error.message);}
 }
-function selectGalleryPhoto(url){
-  pendingAvatarUrl=url;setAvatar(url,$("profileName").textContent);
+async function selectGalleryPhoto(url){
+  if(!currentUser)return;
+  pendingAvatarUrl=url;
   document.querySelectorAll(".gallery-thumb").forEach(b=>b.classList.toggle("selected",b.querySelector("img")?.src===url));
-  profileMessage("Fotoğraf seçildi. Profiline uygulamak için değişiklikleri kaydet.");
+  try{
+    const {data,error}=await client.auth.updateUser({data:{avatar_url:url}});
+    if(error)throw error;
+    const meta=currentUser.user_metadata||{};
+    const {error:profileError}=await client.from("profiles").upsert({
+      id:currentUser.id,display_name:meta.display_name||$("profileName").textContent||"LOW Üyesi",
+      bio:meta.bio||"",avatar_url:url,updated_at:new Date().toISOString()
+    },{onConflict:"id"});
+    if(profileError)throw profileError;
+    if(data?.user)currentUser=data.user;
+    currentAvatarUrl=url;pendingAvatarUrl=null;
+    setAvatar(url,$("profileName").textContent);
+    $("homeAvatar").innerHTML="";
+    const homeImg=document.createElement("img");homeImg.src=url;homeImg.alt="";$("homeAvatar").appendChild(homeImg);
+    $("meAvatar").innerHTML="";
+    const meImg=document.createElement("img");meImg.src=url;meImg.alt="Profil fotoğrafı";$("meAvatar").appendChild(meImg);
+    profileMessage("Profil fotoğrafın kaydedildi. Sayfayı yenilesen de kalacak.");
+  }catch(error){
+    pendingAvatarUrl=null;setAvatar(currentAvatarUrl,$("profileName").textContent);
+    profileMessage(error.message||"Profil fotoğrafı kaydedilemedi.",true);
+  }
 }
 async function uploadGalleryPhoto(input){
   const file=input.files?.[0];if(!file||!currentUser)return;
@@ -546,9 +568,9 @@ async function uploadGalleryPhoto(input){
     const {error}=await client.storage.from("avatars").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});
     if(error)throw error;
     const url=client.storage.from("avatars").getPublicUrl(path).data.publicUrl+"?v="+Date.now();
-    pendingAvatarUrl=url;setAvatar(url,$("profileName").textContent);
     await loadAvatarGallery();
-    profileMessage("Fotoğraf yüklendi. Seçili fotoğrafı profilinde kullanmak için değişiklikleri kaydet.");
+    await selectGalleryPhoto(url);
+    await loadAvatarGallery();
   }catch(error){profileMessage(error.message||"Fotoğraf yüklenemedi.",true);}
   finally{input.value="";}
 }
