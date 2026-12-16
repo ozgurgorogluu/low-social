@@ -276,7 +276,6 @@ function setMode(next) {
   $("name").required = next === "signup";
 }
 let currentUser = null;
-initProfileChoices();
 let currentAvatarUrl = "";
 function setAvatar(url, name) {
   const avatar = $("avatarLetter");
@@ -502,6 +501,7 @@ async function uploadGalleryPhoto(input){
 
 const profileCities=["Adana","Adıyaman","Afyonkarahisar","Ağrı","Amasya","Ankara","Antalya","Artvin","Aydın","Balıkesir","Bilecik","Bingöl","Bitlis","Bolu","Burdur","Bursa","Çanakkale","Çankırı","Çorum","Denizli","Diyarbakır","Edirne","Elazığ","Erzincan","Erzurum","Eskişehir","Gaziantep","Giresun","Gümüşhane","Hakkari","Hatay","Isparta","Mersin","İstanbul","İzmir","Kars","Kastamonu","Kayseri","Kırklareli","Kırşehir","Kocaeli","Konya","Kütahya","Malatya","Manisa","Kahramanmaraş","Mardin","Muğla","Muş","Nevşehir","Niğde","Ordu","Rize","Sakarya","Samsun","Siirt","Sinop","Sivas","Tekirdağ","Tokat","Trabzon","Tunceli","Şanlıurfa","Uşak","Van","Yozgat","Zonguldak","Aksaray","Bayburt","Karaman","Kırıkkale","Batman","Şırnak","Bartın","Ardahan","Iğdır","Yalova","Karabük","Kilis","Osmaniye","Düzce"];
 const nationalityChoices=["Türkiye","Amerika Birleşik Devletleri","Almanya","Arnavutluk","Azerbaycan","Birleşik Arap Emirlikleri","Birleşik Krallık","Bulgaristan","Fransa","Gürcistan","Hollanda","Irak","İran","İspanya","İtalya","Kanada","Kazakistan","Kıbrıs","Mısır","Pakistan","Romanya","Rusya","Suriye","Ukrayna","Yunanistan"];
+initProfileChoices();
 function initProfileChoices(){
   $("editHeight").innerHTML='<option value="">Boyunu seç</option>'+Array.from({length:101},(_,i)=>150+i).map(v=>'<option value="'+v+'">'+v+' cm</option>').join("");
   $("editWeight").innerHTML='<option value="">Kilonu seç</option>'+Array.from({length:166},(_,i)=>35+i).map(v=>'<option value="'+v+'">'+v+' kg</option>').join("");
