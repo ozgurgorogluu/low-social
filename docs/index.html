@@ -401,11 +401,14 @@ $("authForm").addEventListener("submit", async (event) => {
     } else {
       const { data, error } = await client.auth.signInWithPassword({ email, password });
       if (error) throw error;
-      if (!data?.session || !data?.user) throw new Error("Giriş doğrulandı ancak oturum oluşturulamadı. Lütfen tekrar dene.");
-      const { data: verified, error: verifyError } = await client.auth.getSession();
-      if (verifyError) throw verifyError;
-      if (!verified?.session?.user) throw new Error("Oturum kaydedilemedi. Safari site verilerini engelliyor olabilir; hata ayrıntısı için tekrar dene.");
-      await showProfile(verified.session.user);
+      if (!data?.user) throw new Error("Giriş doğrulandı ancak kullanıcı bilgisi alınamadı. Lütfen tekrar dene.");
+      // Use the user returned by this exact sign-in request. Do not race a second
+      // getSession() read against Safari's session persistence or the auth event.
+      await showProfile(data.user);
+      $("toast").style.display = "none";
+      $("auth").classList.remove("active");
+      document.body.classList.add("is-authenticated");
+      navigate("home");
     }
   } catch (error) {
     showMessage(error?.message || "Bir hata oluştu. Lütfen tekrar dene.", true);
@@ -808,9 +811,10 @@ async function signOut() {
 }
 let manualSignOutInProgress = false;
 client.auth.onAuthStateChange((event, session) => {
-  // Never send the user back to login because of a transient/null auth event.
-  // Supabase auth callbacks must remain synchronous.
-  if (session?.user && (event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "USER_UPDATED")) {
+  // Sign-in is handled by the submit handler above. Avoid opening the same
+  // profile twice from SIGNED_IN while Safari is still persisting the session.
+  // Refresh/update events may safely refresh the visible profile.
+  if (session?.user && (event === "TOKEN_REFRESHED" || event === "USER_UPDATED")) {
     queueMicrotask(() => showProfile(session.user));
   }
 });
