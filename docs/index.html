@@ -28,6 +28,54 @@ label{display:block;font-size:12px;color:#c9c0d8;margin:14px 0 7px}input{width:1
 .bubble.mine{align-self:flex-end;background:linear-gradient(130deg,#713bc0,#953fc0)}
 .bubble small{display:block;font-size:9px;opacity:.7;margin-top:5px}
 .chat-compose{display:flex;gap:8px;margin-top:10px}.chat-compose input{flex:1;min-width:0;margin:0}.chat-compose button{border:0;border-radius:12px;padding:0 15px;background:linear-gradient(100deg,#9149ed,#c04de4);color:white;font-weight:800}
+/* LOW SOCIAL — visual redesign v2 */
+:root{--bg:#08070d;--panel:#111019;--panel2:#191625;--purple:#a56cff;--pink:#e36bff;--muted:#a39caf;--line:rgba(190,160,255,.15)}
+html{background:var(--bg);scroll-behavior:smooth}
+body{background:radial-gradient(ellipse 85% 38% at 50% -8%,rgba(126,63,194,.27),transparent 70%),radial-gradient(ellipse 55% 34% at 100% 42%,rgba(91,44,142,.12),transparent 72%),#08070d;color:#f8f5ff;letter-spacing:.01em}
+.shell{width:min(100%,520px);padding:22px 18px calc(32px + env(safe-area-inset-bottom))}
+.top{padding:6px 2px 17px;border-bottom:1px solid rgba(255,255,255,.07)}
+.logo{font-size:30px;letter-spacing:7px;background:linear-gradient(110deg,#fff 12%,#d6baff 48%,#a65cff 78%,#f18bff);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 0 18px #a65cff44)}
+.tag{font-size:9px;letter-spacing:2.6px;color:#b8a9ca;font-weight:800}
+.hero{padding:48px 0 30px}
+.orb{width:94px;height:94px;border-radius:29px;background:linear-gradient(145deg,#d18aff,#8546d5 48%,#291343);box-shadow:0 0 0 9px rgba(165,108,255,.055),0 16px 60px rgba(143,75,220,.3);transform:none;position:relative}
+.orb:after{content:"";position:absolute;inset:7px;border:1px solid #ffffff38;border-radius:23px}
+.orb span{font-size:38px;letter-spacing:-3px;transform:none;text-shadow:0 3px 18px #2a0b43}
+.hero h1{font-size:clamp(29px,8vw,37px);line-height:1.08;letter-spacing:-1.35px;font-weight:900;margin:0 0 13px}
+.hero p{font-size:13px;line-height:1.75;color:#aaa2b8}
+.card{background:linear-gradient(155deg,rgba(27,24,38,.96),rgba(14,12,21,.98));border:1px solid rgba(195,164,255,.16);border-radius:26px;padding:21px;box-shadow:0 22px 75px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.035);backdrop-filter:blur(18px)}
+.tabs{background:#090810;border:1px solid rgba(255,255,255,.055);padding:5px;border-radius:15px;gap:5px}
+.tabs button{padding:13px 8px;border-radius:11px;font-size:12px}
+.tabs button.active{background:linear-gradient(110deg,#7842bb,#a24ed0);color:#fff;box-shadow:0 5px 18px #9b5cff35}
+label{font-size:11px;letter-spacing:.3px;color:#cfc5dc;font-weight:750;margin:16px 0 8px}
+input,.edit-panel textarea{background:#0b0911;border:1px solid rgba(199,174,231,.17);border-radius:13px;padding:15px 14px;font-size:14px;transition:border-color .2s,box-shadow .2s}
+input:focus,.edit-panel textarea:focus{border-color:#a76cff;box-shadow:0 0 0 3px #a76cff20}
+.primary{background:linear-gradient(105deg,#8148d1,#b44dd6 75%,#d56be5);border-radius:14px;padding:15px;font-size:13px;letter-spacing:.2px;box-shadow:0 9px 28px #9b5cff2c;transition:transform .18s}
+.primary:active,.subtle:active{transform:scale(.985)}.primary:disabled{opacity:.6}
+.subtle{background:rgba(255,255,255,.035);border:1px solid rgba(195,164,255,.17);border-radius:13px;color:#e1d5f1;padding:13px;font-size:12px}
+.note{font-size:10px;color:#81798d;line-height:1.7;margin-top:17px}
+.footer{padding-top:30px;color:#71697d;font-size:9px;letter-spacing:2px}
+#profile .hero{padding:31px 3px 20px}#profile .hero h1{font-size:30px}#profile .hero p{font-size:12px}#profile .card{padding:19px}
+.profile-head{gap:13px;padding-bottom:15px;border-bottom:1px solid rgba(255,255,255,.07)}
+.avatar{width:60px;height:60px;border-radius:20px;background:linear-gradient(145deg,#d18aff,#6130a7);box-shadow:0 7px 24px #8f48d444}
+.profile-head b{font-size:15px}.handle{font-size:11px;color:#93899f}
+.pill{background:rgba(157,94,230,.15);border:1px solid rgba(185,133,255,.2);color:#d8baff;padding:6px 10px;font-weight:800;letter-spacing:.5px}
+.profile-actions{margin:13px 0 14px}.profile-actions .subtle{margin:0}
+.statrow{gap:8px;margin:15px 0 19px}.stat{background:linear-gradient(150deg,#191525,#100e18);border:1px solid rgba(190,160,255,.12);border-radius:15px;padding:13px 7px}
+.stat b{font-size:20px}.stat small{font-size:9px;letter-spacing:1px;color:#948aa2;font-weight:800}
+.feature{padding:14px 2px;border-bottom:1px solid rgba(255,255,255,.065);cursor:pointer;transition:background .2s}.feature:active{background:#ffffff08}
+.ico{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#38234f,#20172e);border:1px solid rgba(196,150,255,.13);font-size:17px}
+.feature b{font-size:13px}.feature small{font-size:10px;color:#92899f;line-height:1.5}.feature .pill{font-size:9px}
+.social-panel,.chat-panel,.edit-panel{border-color:rgba(255,255,255,.08)}
+.social-heading,.edit-title{font-size:16px;letter-spacing:-.3px}.section-label{font-size:9px;letter-spacing:1.5px;color:#c69cff}
+.person-row{border-color:rgba(255,255,255,.06);gap:11px}.person-avatar{border-radius:14px}
+.person-row button{background:#332047;border:1px solid #68468d;border-radius:10px;padding:9px 12px}
+.chat-messages{background:#0b0911;border:1px solid rgba(195,164,255,.13);border-radius:17px}
+.bubble{border-radius:15px 15px 15px 5px;background:#211b2d}.bubble.mine{border-radius:15px 15px 5px 15px;background:linear-gradient(130deg,#7441bb,#a044bd)}
+.chat-top button{background:#21182f;border-radius:11px}.toast{border-radius:13px}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}button:focus-visible{outline:2px solid #c18aff;outline-offset:3px}
+@media(min-width:700px){.shell{padding-top:30px}#profile .card,#auth .card{padding:25px}}
+@media(max-width:380px){.shell{padding-left:14px;padding-right:14px}.card{padding:17px}.hero{padding-top:38px}.hero h1{font-size:28px}}
+
 </style>
 </head>
 <body><main class="shell">
