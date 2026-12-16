@@ -19,6 +19,15 @@ label{display:block;font-size:12px;color:#c9c0d8;margin:14px 0 7px}input{width:1
 .social-panel{display:none;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}.social-panel.open{display:block}.social-heading{font-size:17px;font-weight:850;margin:0 0 10px}.person-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #2a2238}.person-avatar{width:42px;height:42px;border-radius:14px;background:linear-gradient(140deg,#b85cff,#5426a5);display:grid;place-items:center;font-weight:850;overflow:hidden;flex-shrink:0}.person-avatar img{width:100%;height:100%;object-fit:cover}.person-meta{min-width:0;flex:1}.person-meta b{display:block;font-size:13px}.person-meta small{display:block;color:var(--muted);font-size:11px;margin-top:3px;overflow-wrap:anywhere}.person-row button{border:1px solid #63438d;background:#2c1d42;color:#e8d7ff;border-radius:10px;padding:9px 11px;font-weight:700;font-size:11px}.person-row button:disabled{opacity:.55}.empty-state{color:var(--muted);font-size:12px;padding:12px 0}.social-panel input{margin:8px 0 10px}.section-label{font-size:11px;letter-spacing:1px;color:#c9a1ff;margin:18px 0 4px;font-weight:800}.edit-panel{display:none;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}.edit-panel.open{display:block}.edit-title{font-size:17px;font-weight:800;margin:0 0 8px}.field-hint{font-size:11px;color:var(--muted);margin-top:6px}.avatar-img{width:100%;height:100%;object-fit:cover;border-radius:inherit}.avatar{overflow:hidden;flex-shrink:0}.profile-actions{display:flex;gap:8px;margin:10px 0 16px}.profile-actions button{flex:1}.edit-panel textarea{width:100%;min-height:92px;resize:vertical;background:#0d0a16;border:1px solid #39304b;border-radius:13px;padding:13px;color:white;font:inherit;font-size:14px;outline:none}.edit-panel textarea:focus{border-color:var(--purple);box-shadow:0 0 0 3px #9b5cff20}.footer{text-align:center;color:#6f687d;font-size:10px;margin-top:auto;padding-top:25px;letter-spacing:1px}
 .toast{display:none;background:#2c2140;border:1px solid #68449a;padding:12px;border-radius:12px;font-size:12px;margin-top:12px}
 @media(min-height:850px){.hero{padding-top:65px;padding-bottom:36px}.card{padding:25px}}
+
+.chat-panel{display:none;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.chat-panel.open{display:block}.chat-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.chat-top button{border:1px solid var(--line);background:#21182f;color:#eee;border-radius:10px;padding:9px 12px}
+.chat-title{font-weight:850;flex:1}.chat-messages{height: min(48vh,390px);min-height:220px;overflow:auto;background:#0d0a16;border:1px solid var(--line);border-radius:15px;padding:12px;display:flex;flex-direction:column;gap:9px}
+.bubble{max-width:82%;padding:10px 12px;border-radius:14px;background:#29213a;align-self:flex-start;overflow-wrap:anywhere;font-size:13px;line-height:1.45}
+.bubble.mine{align-self:flex-end;background:linear-gradient(130deg,#713bc0,#953fc0)}
+.bubble small{display:block;font-size:9px;opacity:.7;margin-top:5px}
+.chat-compose{display:flex;gap:8px;margin-top:10px}.chat-compose input{flex:1;min-width:0;margin:0}.chat-compose button{border:0;border-radius:12px;padding:0 15px;background:linear-gradient(100deg,#9149ed,#c04de4);color:white;font-weight:800}
 </style>
 </head>
 <body><main class="shell">
@@ -38,9 +47,14 @@ label{display:block;font-size:12px;color:#c9c0d8;margin:14px 0 7px}input{width:1
 <div class="card"><div class="profile-head"><div class="avatar" id="avatarLetter">L</div><div style="min-width:0"><b id="profileName">LOW Üyesi</b><div class="handle" id="profileEmail"></div></div><span class="pill">AKTİF</span></div>
 <div class="profile-actions"><button class="subtle" type="button" onclick="toggleEdit()">Profili düzenle</button></div><div class="edit-panel" id="editPanel"><h2 class="edit-title">Profilini düzenle</h2><label>Profil fotoğrafı</label><input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp"><div class="field-hint">JPG, PNG veya WEBP · En fazla 2 MB</div><label>Görünen ad</label><input id="editDisplayName" maxlength="40" placeholder="Adın"><label>Hakkında</label><textarea id="editBio" maxlength="160" placeholder="Kendinden kısaca bahset..."></textarea><div class="field-hint">En fazla 160 karakter.</div><button class="primary" id="saveProfile" type="button" onclick="saveProfile()">Değişiklikleri kaydet</button><button class="subtle" type="button" onclick="toggleEdit(false)">Vazgeç</button><div class="toast" id="profileToast" role="status" aria-live="polite"></div></div><div id="profileBio" style="display:none;color:var(--muted);font-size:13px;line-height:1.5;margin:4px 0 14px"></div><div class="statrow"><div class="stat"><b>0</b><small>ARKADAŞ</small></div><div class="stat"><b>0</b><small>SOHBET</small></div><div class="stat"><b>0</b><small>ODA</small></div></div>
 <div class="feature" style="cursor:pointer" onclick="toggleFriends()"><div class="ico">👥</div><div><b>Arkadaşlar</b><small>Yeni insanlarla bağlantı kur</small></div><span class="pill" id="friendCountPill">Aç</span></div><div class="social-panel" id="friendsPanel"><h2 class="social-heading">Arkadaşlarını bul</h2><input id="friendSearch" type="search" placeholder="İsim veya kullanıcı adı ara"><button class="subtle" type="button" onclick="searchPeople()">Kişileri ara</button><div id="searchResults" aria-live="polite"></div><div class="section-label">GELEN İSTEKLER</div><div id="incomingRequests" class="empty-state">Yükleniyor…</div><div class="section-label">ARKADAŞLARIM</div><div id="myFriends" class="empty-state">Yükleniyor…</div></div>
-<div class="feature"><div class="ico">💬</div><div><b>Mesajlar</b><small>Sohbetlerini tek yerde gör</small></div><span class="pill">Yakında</span></div>
+<div class="feature" style="cursor:pointer" onclick="toggleMessages()"><div class="ico">💬</div><div><b>Mesajlar</b><small>Arkadaşlarınla özel sohbet et</small></div><span class="pill" id="messageCountPill">Aç</span></div>
 <div class="feature"><div class="ico">🎙️</div><div><b>Sesli odalar</b><small>Topluluğa katıl ve konuş</small></div><span class="pill">Yakında</span></div>
 <div class="feature"><div class="ico">📹</div><div><b>Görüntülü sohbet</b><small>Yüz yüze bağlantı kur</small></div><span class="pill">Yakında</span></div>
+<div class="chat-panel" id="messagesPanel">
+<div class="chat-top"><button type="button" onclick="closeChat()">‹ Geri</button><div class="chat-title" id="chatTitle">Sohbet</div></div>
+<div class="chat-messages" id="chatMessages" aria-live="polite"><div class="empty-state">Sohbetlerini görmek için arkadaşlarından birine Mesaj düğmesiyle ulaş.</div></div>
+<form class="chat-compose" id="chatForm"><input id="chatInput" maxlength="5000" autocomplete="off" placeholder="Mesajını yaz…" required><button type="submit" id="chatSend">Gönder</button></form>
+<div class="toast" id="chatToast" role="status" aria-live="polite"></div></div>
 <button class="primary" onclick="signOut()">Güvenli çıkış yap</button></div>
 </section>
 <div class="footer">LOW SOCIAL · MADE TO CONNECT</div></main>
@@ -310,7 +324,11 @@ async function loadFriendData() {
     }), "Bekleyen arkadaşlık isteğin yok.");
     showRows("myFriends", accepted.map(r => {
       const id = r.sender_id === currentUser.id ? r.receiver_id : r.sender_id;
-      return makePersonRow(byId[id] || {display_name:"LOW üyesi"},null,null);
+      const friend = byId[id] || {id,display_name:"LOW üyesi"};
+      return makePersonRow(friend,"Mesaj",async button=>{
+        try { await openChat(friend); }
+        catch(error){ button.disabled=false; profileMessage("Sohbet açılamadı: "+(error.message||"Hata"),true); }
+      });
     }), "Henüz arkadaşın yok. Yukarıdan kişi arayabilirsin.");
     $("friendCountPill").textContent = String(accepted.length);
     document.querySelector(".statrow .stat:first-child b").textContent = String(accepted.length);
@@ -351,6 +369,104 @@ async function searchPeople() {
     showRows("searchResults",[], "Arama yapılamadı: "+(error.message||"Bilinmeyen hata"));
   }
 }
+
+
+let activeConversationId = null;
+let activeChatFriend = null;
+let chatChannel = null;
+let messagesPanelOpen = false;
+function toggleMessages(){
+  messagesPanelOpen = !messagesPanelOpen;
+  $("messagesPanel").classList.toggle("open",messagesPanelOpen);
+  if(messagesPanelOpen) $("messagesPanel").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function closeChat(){
+  if(chatChannel){client.removeChannel(chatChannel);chatChannel=null;}
+  activeConversationId=null; activeChatFriend=null;
+  $("messagesPanel").classList.remove("open");
+}
+function chatNotice(message,isError=false){
+  const box=$("chatToast");box.textContent=message;box.style.display="block";
+  box.style.borderColor=isError?"#a94365":"#68449a";
+}
+function renderMessage(message){
+  const row=document.createElement("div");
+  row.className="bubble"+(message.sender_id===currentUser.id?" mine":"");
+  const body=document.createElement("div");body.textContent=message.body;
+  const time=document.createElement("small");
+  time.textContent=new Date(message.created_at).toLocaleString("tr-TR",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"short"});
+  row.append(body,time);$("chatMessages").appendChild(row);
+}
+async function loadChatMessages(){
+  if(!activeConversationId)return;
+  const {data,error}=await client.from("messages").select("id,sender_id,body,message_type,created_at")
+    .eq("conversation_id",activeConversationId).order("created_at",{ascending:true}).limit(100);
+  if(error)throw error;
+  $("chatMessages").replaceChildren();
+  if(!data?.length){$("chatMessages").innerHTML='<div class="empty-state">Henüz mesaj yok. İlk mesajı sen gönder.</div>';return;}
+  data.forEach(renderMessage);
+  $("chatMessages").scrollTop=$("chatMessages").scrollHeight;
+}
+async function openChat(friend){
+  if(!currentUser||!friend?.id)return;
+  const {data:friendship,error:friendError}=await client.from("friend_requests").select("id")
+    .eq("status","accepted")
+    .or("and(sender_id.eq."+currentUser.id+",receiver_id.eq."+friend.id+"),and(sender_id.eq."+friend.id+",receiver_id.eq."+currentUser.id+")").limit(1);
+  if(friendError)throw friendError;
+  if(!friendship?.length)throw new Error("Mesajlaşmak için önce arkadaş olmalısınız.");
+  $("messagesPanel").classList.add("open");messagesPanelOpen=true;
+  $("chatTitle").textContent=friend.display_name||friend.username||"LOW Üyesi";
+  $("chatMessages").innerHTML='<div class="empty-state">Sohbet açılıyor…</div>';
+  if(chatChannel){client.removeChannel(chatChannel);chatChannel=null;}
+  activeChatFriend=friend;
+  const {data:mine,error:mineError}=await client.from("conversation_members").select("conversation_id").eq("user_id",currentUser.id);
+  if(mineError)throw mineError;
+  const ids=(mine||[]).map(x=>x.conversation_id);
+  let conversationId=null;
+  if(ids.length){
+    const {data:both,error:bothError}=await client.from("conversation_members").select("conversation_id,user_id").in("conversation_id",ids).eq("user_id",friend.id);
+    if(bothError)throw bothError;
+    conversationId=both?.[0]?.conversation_id||null;
+  }
+  if(!conversationId){
+    const {data:conversation,error:createError}=await client.from("conversations")
+      .insert({conversation_type:"direct",created_by:currentUser.id,title:null}).select("id").single();
+    if(createError)throw createError;
+    conversationId=conversation.id;
+    const {error:membersError}=await client.from("conversation_members").insert([
+      {conversation_id:conversationId,user_id:currentUser.id},
+      {conversation_id:conversationId,user_id:friend.id}
+    ]);
+    if(membersError)throw membersError;
+  }
+  activeConversationId=conversationId;
+  await loadChatMessages();
+  chatChannel=client.channel("low-chat-"+conversationId)
+    .on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"conversation_id=eq."+conversationId},payload=>{
+      const msg=payload.new;
+      if(msg.sender_id!==currentUser.id && activeConversationId===conversationId){
+        const empty=$("chatMessages").querySelector(".empty-state");if(empty)empty.remove();
+        renderMessage(msg);$("chatMessages").scrollTop=$("chatMessages").scrollHeight;
+      }
+    }).subscribe();
+  $("chatInput").focus();
+}
+$("chatForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  if(!activeConversationId||!currentUser)return;
+  const body=$("chatInput").value.trim();if(!body)return;
+  const button=$("chatSend");button.disabled=true;
+  try{
+    const {data,error}=await client.from("messages").insert({
+      conversation_id:activeConversationId,sender_id:currentUser.id,body,message_type:"text"
+    }).select("id,sender_id,body,message_type,created_at").single();
+    if(error)throw error;
+    const empty=$("chatMessages").querySelector(".empty-state");if(empty)empty.remove();
+    renderMessage(data);$("chatMessages").scrollTop=$("chatMessages").scrollHeight;
+    $("chatInput").value="";$("chatToast").style.display="none";
+  }catch(error){chatNotice("Mesaj gönderilemedi: "+(error.message||"Hata"),true);}
+  finally{button.disabled=false;}
+});
 
 async function signOut() {
   const { error } = await client.auth.signOut();
