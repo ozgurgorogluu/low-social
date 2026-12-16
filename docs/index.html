@@ -468,7 +468,7 @@ async function loadSpecialAlbums(){
    row.append(img,remove);detail.appendChild(row);
   }
   const addTile=document.createElement("button");addTile.type="button";addTile.className="special-album-add-tile";addTile.textContent="+";addTile.setAttribute("aria-label","Albüm fotoğrafı ekle");addTile.title="Fotoğraf ekle";addTile.onclick=()=>{activeSpecialAlbumId=album.id;$("specialAlbumPhotoInput").click();};detail.appendChild(addTile);
-  const count=document.createElement("small");count.textContent="Albümü açarak fotoğraflarını görüntüleyebilir ve tek tek silebilirsin.";card.appendChild(count);
+  const count=document.createElement("small");count.textContent="Fotoğraflarını görüntüleyebilir ve tek tek silebilirsin.";card.appendChild(count);
   const actions=document.createElement("div");actions.className="special-album-actions";
   const rename=document.createElement("button");rename.type="button";rename.textContent="Adı değiştir";rename.onclick=async()=>{const next=prompt("Yeni albüm adı:",album.title);if(next===null)return;const v=next.trim();if(!v||v.length>60)return specialAlbumNotice("Albüm adı 1-60 karakter olmalı.",true);const r=await client.from("special_albums").update({title:v,updated_at:new Date().toISOString()}).eq("id",album.id);if(r.error)specialAlbumNotice(r.error.message,true);else loadSpecialAlbums();};
   const del=document.createElement("button");del.type="button";del.textContent="Albümü sil";del.onclick=async()=>{if(!confirm("Bu albümü ve içindeki fotoğrafları silmek istiyor musun?"))return;const r=await client.from("special_albums").delete().eq("id",album.id);if(r.error)specialAlbumNotice(r.error.message,true);else loadSpecialAlbums();};
