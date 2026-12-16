@@ -435,10 +435,16 @@ async function loadSpecialAlbums(){
   if(photoError){const msg=document.createElement("small");msg.textContent="Fotoğraflar yüklenemedi";card.appendChild(msg);}
   else for(const item of (items||[])){
    const img=document.createElement("img");img.alt="Özel albüm fotoğrafı";
-   img.src=client.storage.from("special-album-previews").getPublicUrl(item.preview_path).data.publicUrl;
-   img.className="blurred";photos.appendChild(img);
+   const {data:original,error:originalError}=await client.from("special_album_originals").select("original_path").eq("photo_id",item.id).maybeSingle();
+   if(!originalError&&original?.original_path){
+    const signed=await client.storage.from("special-album-originals").createSignedUrl(original.original_path,3600);
+    if(!signed.error&&signed.data?.signedUrl){img.src=signed.data.signedUrl;img.title="Orijinal fotoğraf";img.className="";} 
+   }
+   if(!img.src){img.src=client.storage.from("special-album-previews").getPublicUrl(item.preview_path).data.publicUrl;img.className="blurred";}
+   img.style.cursor="zoom-in";img.onclick=()=>{if(img.src)window.open(img.src,"_blank","noopener");};
+   photos.appendChild(img);
   }
-  const count=document.createElement("small");count.textContent=(items||[]).length+" fotoğraf · arkadaşların net görebilir";card.appendChild(count);
+  const count=document.createElement("small");count.textContent=(items||[]).length+" fotoğraf · kendi albümünde orijinal fotoğrafları görüyorsun";card.appendChild(count);
   const actions=document.createElement("div");actions.className="special-album-actions";
   const add=document.createElement("button");add.type="button";add.textContent="Fotoğraf ekle";add.onclick=()=>{activeSpecialAlbumId=album.id;$("specialAlbumPhotoInput").click();};
   const rename=document.createElement("button");rename.type="button";rename.textContent="Adı değiştir";rename.onclick=async()=>{const next=prompt("Yeni albüm adı:",album.title);if(next===null)return;const v=next.trim();if(!v||v.length>60)return specialAlbumNotice("Albüm adı 1-60 karakter olmalı.",true);const r=await client.from("special_albums").update({title:v,updated_at:new Date().toISOString()}).eq("id",album.id);if(r.error)specialAlbumNotice(r.error.message,true);else loadSpecialAlbums();};
