@@ -143,6 +143,20 @@ body.is-authenticated .bottom-nav{display:flex}
 /* Temel bilgiler düzenleme sayfası */
 .edit-page{display:none;padding:18px 0 110px}.edit-page.open{display:block}#profile.editing .profile-photo-stage,#profile.editing .profile-gallery-wrap,#profile.editing .profile-identity,#profile.editing #avatarFile{display:none!important}#profile.editing #profileBio{display:none!important}#profile.editing .profile-public-info{display:none!important}.edit-page-head{display:flex;align-items:center;gap:13px;padding:4px 0 20px}.edit-page-head>button{width:42px;height:42px;border:1px solid var(--line);border-radius:13px;background:#21182f;color:#fff;font-size:25px}.edit-page-head h2{font-size:23px;margin:0 0 4px}.edit-page-head p{margin:0;color:var(--muted);font-size:12px}.edit-fields{padding:18px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(155deg,#191525,#100e18)}.edit-fields input,.edit-fields select,.edit-fields textarea{width:100%;margin:0 0 5px;background:#0b0911;border:1px solid rgba(199,174,231,.17);border-radius:13px;padding:14px;color:#fff;font:inherit;font-size:14px}.edit-fields select{color-scheme:dark}.edit-fields textarea{min-height:90px;resize:vertical}.edit-fields label{margin-top:17px}.location-row{display:flex;gap:8px}.location-row input{min-width:0;flex:1}.location-button{border:1px solid #68468d;border-radius:12px;background:#30203f;color:#ead9ff;padding:0 11px;font-size:11px;font-weight:800;white-space:nowrap}.edit-fields .primary{margin-top:20px}
 
+/* Özel albümler */
+.special-albums{margin:22px 0 4px;padding-top:17px;border-top:1px solid var(--line)}
+.special-albums-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+.special-albums-head h3{font-size:17px;margin:0 0 4px}.special-albums-head p{font-size:11px;color:var(--muted);margin:0}
+.special-albums-head button,.special-album-actions button{border:1px solid #76539c;background:#2a1e39;color:#f2e6ff;border-radius:11px;padding:10px 12px;font-weight:750;font-size:11px}
+.special-albums-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.special-album-card{min-width:0;background:#171321;border-radius:13px;overflow:hidden}
+.special-album-card h4{font-size:13px;margin:9px 10px 3px}.special-album-card small{display:block;color:var(--muted);font-size:10px;margin:0 10px 9px}
+.special-album-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;min-height:92px}
+.special-album-photos img{width:100%;height:112px;object-fit:cover;display:block;background:#0b0911}
+.special-album-photos img.blurred{filter:blur(8px);transform:scale(1.08)}
+.special-album-actions{display:flex;gap:6px;padding:0 9px 9px}.special-album-actions button{padding:7px 9px}
+.special-album-toast{font-size:12px;color:#e6d6ff;margin-top:9px}
+@media(max-width:380px){.special-albums-grid{grid-template-columns:1fr}}
 /* Profil kimlik kartı ve özel albüm alanı */
 #profileBio{display:none!important}
 .profile-public-info{padding:13px 2px 4px}
@@ -241,6 +255,12 @@ body.is-authenticated .bottom-nav{display:flex}
     <div class="profile-name-line"><strong id="publicNickname">LOW Üyesi</strong><span class="gender-mark" id="publicGender" hidden></span><span class="vip-mark" id="publicVip">♛ VIP 0</span></div>
     <p class="profile-about" id="publicBio" hidden></p>
     <div class="profile-facts"><div class="profile-fact"><span>🆔</span><b class="profile-id" id="publicId">LOW-00000000</b></div><div class="profile-fact"><span>📏</span><b id="publicHeight">—</b></div><div class="profile-fact"><span>⚖️</span><b id="publicWeight">—</b></div><div class="profile-fact"><span>🌍</span><b id="publicNationality">—</b></div><div class="profile-fact"><span>🎂</span><b id="publicBirthday">—</b></div><div class="profile-fact"><span>♈</span><b id="publicZodiac">—</b></div></div>
+  </section>
+  <section class="special-albums" id="specialAlbumsSection" aria-label="Özel Albümler">
+    <div class="special-albums-head"><div><h3>Özel Albümler</h3><p>Arkadaşların fotoğrafları net görebilir.</p></div><button type="button" id="createSpecialAlbumBtn" onclick="createSpecialAlbum()">＋ Albüm oluştur</button></div>
+    <div id="specialAlbumsList" class="special-albums-grid"><div class="empty-state">Albüm yükleniyor…</div></div>
+    <input id="specialAlbumPhotoInput" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden onchange="uploadSpecialAlbumPhotos(this)">
+    <div class="special-album-toast" id="specialAlbumToast" role="status" aria-live="polite"></div>
   </section>
 </div>
 </section>
@@ -347,6 +367,7 @@ async function showProfile(user) {
     console.warn("Profil bilgileri yüklenemedi:", error.message);
   }
   currentAvatarUrl = avatarUrl;
+  await loadSpecialAlbums();
   $("homeAvatar").innerHTML = "";
   if (avatarUrl) { const homeImg = document.createElement("img"); homeImg.src = avatarUrl; homeImg.alt = ""; $("homeAvatar").appendChild(homeImg); }
   else $("homeAvatar").textContent = (displayName || "L").trim().charAt(0).toUpperCase() || "L";
@@ -388,6 +409,66 @@ function zodiacSign(dateValue){
 function countryFlag(country){
   const map={"Türkiye":"🇹🇷","Amerika Birleşik Devletleri":"🇺🇸","Almanya":"🇩🇪","Arnavutluk":"🇦🇱","Azerbaycan":"🇦🇿","Birleşik Arap Emirlikleri":"🇦🇪","Birleşik Krallık":"🇬🇧","Bulgaristan":"🇧🇬","Fransa":"🇫🇷","Gürcistan":"🇬🇪","Hollanda":"🇳🇱","Irak":"🇮🇶","İran":"🇮🇷","İspanya":"🇪🇸","İtalya":"🇮🇹","Kanada":"🇨🇦","Kazakistan":"🇰🇿","Kıbrıs":"🇨🇾","Mısır":"🇪🇬","Pakistan":"🇵🇰","Romanya":"🇷🇴","Rusya":"🇷🇺","Suriye":"🇸🇾","Ukrayna":"🇺🇦","Yunanistan":"🇬🇷"};
   return map[country]||"🌐";
+}
+let activeSpecialAlbumId=null;
+function specialAlbumNotice(message,isError=false){const el=$("specialAlbumToast");if(el){el.textContent=message;el.style.color=isError?"#ff9bad":"#d8c4f5";}}
+async function createSpecialAlbum(){
+ if(!currentUser)return;
+ const title=prompt("Albüm adı:");if(title===null)return;
+ const clean=title.trim();if(!clean||clean.length>60){specialAlbumNotice("Albüm adı 1-60 karakter olmalı.",true);return;}
+ const {data,error}=await client.from("special_albums").insert({owner_id:currentUser.id,title:clean}).select("id").single();
+ if(error){specialAlbumNotice("Albüm oluşturulamadı: "+error.message,true);return;}
+ await loadSpecialAlbums();specialAlbumNotice("Albüm oluşturuldu. Şimdi fotoğraf ekleyebilirsin.");
+}
+async function loadSpecialAlbums(){
+ const list=$("specialAlbumsList");if(!list||!currentUser)return;
+ list.replaceChildren();
+ const {data:albums,error}=await client.from("special_albums").select("id,owner_id,title,created_at").eq("owner_id",currentUser.id).order("created_at",{ascending:false});
+ if(error){list.textContent="Albümler yüklenemedi: "+error.message;return;}
+ if(!albums?.length){list.className="special-albums-grid empty-state";list.textContent="Henüz özel albümün yok. İlk albümünü oluştur.";return;}
+ list.className="special-albums-grid";
+ for(const album of albums){
+  const card=document.createElement("article");card.className="special-album-card";
+  const title=document.createElement("h4");title.textContent=album.title;card.appendChild(title);
+  const photos=document.createElement("div");photos.className="special-album-photos";card.appendChild(photos);
+  const {data:items,error:photoError}=await client.from("special_album_photos").select("id,preview_path,created_at").eq("album_id",album.id).order("created_at",{ascending:false});
+  if(photoError){const msg=document.createElement("small");msg.textContent="Fotoğraflar yüklenemedi";card.appendChild(msg);}
+  else for(const item of (items||[])){
+   const img=document.createElement("img");img.alt="Özel albüm fotoğrafı";
+   img.src=client.storage.from("special-album-previews").getPublicUrl(item.preview_path).data.publicUrl;
+   img.className="blurred";photos.appendChild(img);
+  }
+  const count=document.createElement("small");count.textContent=(items||[]).length+" fotoğraf · arkadaşların net görebilir";card.appendChild(count);
+  const actions=document.createElement("div");actions.className="special-album-actions";
+  const add=document.createElement("button");add.type="button";add.textContent="Fotoğraf ekle";add.onclick=()=>{activeSpecialAlbumId=album.id;$("specialAlbumPhotoInput").click();};
+  const rename=document.createElement("button");rename.type="button";rename.textContent="Adı değiştir";rename.onclick=async()=>{const next=prompt("Yeni albüm adı:",album.title);if(next===null)return;const v=next.trim();if(!v||v.length>60)return specialAlbumNotice("Albüm adı 1-60 karakter olmalı.",true);const r=await client.from("special_albums").update({title:v,updated_at:new Date().toISOString()}).eq("id",album.id);if(r.error)specialAlbumNotice(r.error.message,true);else loadSpecialAlbums();};
+  const del=document.createElement("button");del.type="button";del.textContent="Sil";del.onclick=async()=>{if(!confirm("Bu albümü ve içindeki fotoğrafları silmek istiyor musun?"))return;const r=await client.from("special_albums").delete().eq("id",album.id);if(r.error)specialAlbumNotice(r.error.message,true);else loadSpecialAlbums();};
+  actions.append(add,rename,del);card.appendChild(actions);list.appendChild(card);
+ }
+}
+async function makeBlurredPreview(file){
+ const bitmap=await createImageBitmap(file);const max=480,scale=Math.min(1,max/Math.max(bitmap.width,bitmap.height));
+ const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+ const ctx=canvas.getContext("2d");ctx.filter="blur(12px)";ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
+ return await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Önizleme hazırlanamadı.")),"image/jpeg",0.78));
+}
+async function uploadSpecialAlbumPhotos(input){
+ const files=Array.from(input.files||[]);if(!files.length||!currentUser||!activeSpecialAlbumId)return;
+ try{
+  for(const file of files){
+   if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>10*1024*1024)throw new Error("Fotoğraflar JPG, PNG veya WEBP ve en fazla 10 MB olmalı.");
+   const id=crypto.randomUUID(),ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+   const originalPath=currentUser.id+"/"+activeSpecialAlbumId+"/"+id+"."+ext;
+   const previewPath=currentUser.id+"/"+activeSpecialAlbumId+"/"+id+".jpg";
+   const preview=await makeBlurredPreview(file);
+   let r=await client.storage.from("special-album-previews").upload(previewPath,preview,{contentType:"image/jpeg",upsert:false});if(r.error)throw r.error;
+   r=await client.from("special_album_photos").insert({id,album_id:activeSpecialAlbumId,owner_id:currentUser.id,preview_path:previewPath});if(r.error)throw r.error;
+   r=await client.storage.from("special-album-originals").upload(originalPath,file,{contentType:file.type,upsert:false});if(r.error)throw r.error;
+   r=await client.from("special_album_originals").insert({photo_id:id,album_id:activeSpecialAlbumId,owner_id:currentUser.id,original_path:originalPath});if(r.error)throw r.error;
+  }
+  specialAlbumNotice("Fotoğraflar yüklendi. Arkadaş olmayanlar yalnızca bulanık önizlemeyi görebilir.");await loadSpecialAlbums();
+ }catch(error){specialAlbumNotice("Fotoğraf yüklenemedi: "+(error.message||"Hata"),true);}
+ finally{input.value="";activeSpecialAlbumId=null;}
 }
 function renderPublicProfile(user,name,bio,details){
   const d=details||{},gender=$("publicGender"),vip=Math.max(0,Math.min(5,Number(d.vip_level)||0));
