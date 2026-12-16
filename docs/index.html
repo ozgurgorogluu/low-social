@@ -125,6 +125,10 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}button:focus-visib
 .standalone-page{padding:22px 0 100px;min-height:75vh}.standalone-head{display:flex;align-items:center;gap:14px;padding:15px 2px 23px}.people-page-head{position:relative;justify-content:center;text-align:center}.people-page-head>button{position:absolute;left:0;top:15px}.people-page-head h1{width:100%;text-align:center;margin:7px 0 4px}.standalone-head>button{width:42px;height:42px;border-radius:14px;border:1px solid var(--line);background:#21182f;color:#ead9ff;font-size:26px}.standalone-head h1{font-size:27px;letter-spacing:-.8px;margin:7px 0 4px}.standalone-head p{font-size:12px;color:var(--muted);margin:0}#friendsPageCard,#messagesPageCard{min-height:240px}#friendsPageCard .social-panel,#messagesPageCard .chat-panel{display:block;margin:0;padding:0;border:0}#friendsPageCard .social-panel input{margin-top:12px}#messagesPageCard .chat-messages{height:48vh}
 /* Ben sekmesi */
 .me-page{padding:30px 0 110px;min-height:75vh}
+.me-account-actions{margin-top:28px;padding:18px 2px 8px;border-top:1px solid var(--line)}
+.me-account-title{font-size:10px;letter-spacing:1.4px;color:var(--muted);font-weight:850;margin:0 0 11px 3px;text-transform:uppercase}
+.logout-button{width:100%;display:flex;align-items:center;justify-content:center;padding:15px;border-radius:14px;border:1px solid rgba(255,105,125,.28);background:linear-gradient(110deg,rgba(117,35,59,.24),rgba(75,25,46,.28));color:#ff8b9e;font-size:13px;font-weight:850;letter-spacing:.2px}
+.logout-button:active{transform:scale(.99);background:rgba(145,42,65,.32)}
 .me-identity{display:flex;flex-direction:column;align-items:center;text-align:center;padding:30px 18px 24px;border:1px solid var(--line);border-radius:22px;background:radial-gradient(ellipse at 50% 0%,#39204f66,transparent 68%),#12101a}
 .me-avatar{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;overflow:hidden;border:3px solid #a96ce9;background:linear-gradient(145deg,#c17aff,#6030a6);box-shadow:0 10px 35px #9b5cff30;color:white;font-size:38px;font-weight:900}
 .me-avatar img{width:100%;height:100%;object-fit:cover}
@@ -239,6 +243,10 @@ body.is-authenticated .bottom-nav{display:flex}
     <button type="button" class="me-stat" onclick="navigate('friends')" aria-label="Arkadaşlarım"><i class="me-stat-icon" aria-hidden="true">🤝</i><b id="meFriendsCount">0</b><span>Arkadaşlar</span></button>
     <button type="button" class="me-stat" onclick="navigate('followers')" aria-label="Takipçilerim"><i class="me-stat-icon" aria-hidden="true">👥</i><b id="meFollowersCount">0</b><span>Takipçiler</span></button>
     <button type="button" class="me-stat" onclick="navigate('favorites')" aria-label="Favorilerim"><i class="me-stat-icon" aria-hidden="true">♥</i><b id="meFavoritesCount">0</b><span>Favoriler</span></button>
+  </div>
+  <div class="me-account-actions">
+    <div class="me-account-title">Hesap ayarları</div>
+    <button type="button" class="logout-button" onclick="if(window.confirm('LOW Social hesabından çıkış yapmak istiyor musun?')) signOut()">↪ &nbsp; Çıkış Yap</button>
   </div>
 </section>
 <!-- Following, followers and favorites collections -->
