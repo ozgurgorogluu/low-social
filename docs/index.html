@@ -150,7 +150,7 @@ body.is-authenticated .bottom-nav{display:flex}
   <div class="feed-empty"><div class="feed-orb">✦</div><h3>Hikâyen burada başlasın</h3><p>LOW topluluğunun paylaşımları bu akışta görünecek. Şimdilik arkadaşlarını bulup bağlantı kurabilirsin.</p><button type="button" onclick="navigate('friends')">İnsanları keşfet <b>→</b></button></div>
 </section>
 <section id="mePage" class="screen me-page">
-  <div class="me-identity"><button class="me-avatar" id="meAvatar" type="button" onclick="openProfileEdit()" aria-label="Profili görüntüle ve düzenle">L</button><div class="me-name" id="meName">LOW Üyesi</div><div class="me-handle" id="meHandle"></div></div>
+  <div class="me-identity"><button class="me-avatar" id="meAvatar" type="button" onclick="openProfileView()" aria-label="Profili görüntüle">L</button><div class="me-name" id="meName">LOW Üyesi</div><div class="me-handle" id="meHandle"></div></div>
 </section>
 <section id="friendsPage" class="screen standalone-page">
   <div class="standalone-head"><button type="button" onclick="navigate('home')">‹</button><div><div class="tag">LOW SOCIAL</div><h1>Arkadaşlar</h1><p>Yeni insanlarla bağlantı kur.</p></div></div>
@@ -167,7 +167,7 @@ body.is-authenticated .bottom-nav{display:flex}
 <section id="profile" class="screen">
 <div class="hero" style="padding-top:35px;padding-bottom:22px;text-align:left"><div class="tag" style="margin-bottom:12px">LOW SOCIAL / HESABIN</div><h1>Tekrar hoş geldin.<br>Şimdi bağlan.</h1><p>LOW hesabınla giriş yaptın.</p></div>
 <div class="card"><div class="profile-head"><div class="avatar" id="avatarLetter">L</div><div style="min-width:0"><b id="profileName">LOW Üyesi</b><div class="handle" id="profileEmail"></div></div><span class="pill">AKTİF</span></div>
-<div class="profile-actions"><button class="subtle" type="button" onclick="toggleEdit()">Profili düzenle</button></div><div class="edit-panel" id="editPanel"><h2 class="edit-title">Profilini düzenle</h2><label>Profil fotoğrafı</label><input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp"><div class="field-hint">JPG, PNG veya WEBP · En fazla 2 MB</div><label>Görünen ad</label><input id="editDisplayName" maxlength="40" placeholder="Adın"><label>Hakkında</label><textarea id="editBio" maxlength="160" placeholder="Kendinden kısaca bahset..."></textarea><div class="field-hint">En fazla 160 karakter.</div><button class="primary" id="saveProfile" type="button" onclick="saveProfile()">Değişiklikleri kaydet</button><button class="subtle" type="button" onclick="toggleEdit(false)">Vazgeç</button><div class="toast" id="profileToast" role="status" aria-live="polite"></div></div><div id="profileBio" style="display:none;color:var(--muted);font-size:13px;line-height:1.5;margin:4px 0 14px"></div><div class="statrow"><div class="stat"><b>0</b><small>ARKADAŞ</small></div><div class="stat"><b>0</b><small>SOHBET</small></div><div class="stat"><b>0</b><small>ODA</small></div></div>
+<div class="profile-actions" style="justify-content:flex-end;margin:0 0 14px"><button class="subtle" type="button" onclick="toggleEdit()" aria-label="Profili düzenle" title="Profili düzenle" style="flex:0 0 42px;width:42px;height:42px;padding:0;border-radius:13px;font-size:20px">✎</button></div><div class="edit-panel" id="editPanel"><h2 class="edit-title">Profilini düzenle</h2><label>Profil fotoğrafı</label><input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp"><div class="field-hint">JPG, PNG veya WEBP · En fazla 2 MB</div><label>Görünen ad</label><input id="editDisplayName" maxlength="40" placeholder="Adın"><label>Hakkında</label><textarea id="editBio" maxlength="160" placeholder="Kendinden kısaca bahset..."></textarea><div class="field-hint">En fazla 160 karakter.</div><button class="primary" id="saveProfile" type="button" onclick="saveProfile()">Değişiklikleri kaydet</button><button class="subtle" type="button" onclick="toggleEdit(false)">Vazgeç</button><div class="toast" id="profileToast" role="status" aria-live="polite"></div></div><div id="profileBio" style="display:none;color:var(--muted);font-size:13px;line-height:1.5;margin:4px 0 14px"></div><div class="statrow"><div class="stat"><b>0</b><small>ARKADAŞ</small></div><div class="stat"><b>0</b><small>SOHBET</small></div><div class="stat"><b>0</b><small>ODA</small></div></div>
 <div class="feature" style="cursor:pointer" onclick="navigate('friends')"><div class="ico">👥</div><div><b>Arkadaşlar</b><small>Yeni insanlarla bağlantı kur</small></div><span class="pill" id="friendCountPill">Aç</span></div><div class="social-panel" id="friendsPanel"><h2 class="social-heading">Arkadaşlarını bul</h2><input id="friendSearch" type="search" placeholder="İsim veya kullanıcı adı ara"><button class="subtle" type="button" onclick="searchPeople()">Kişileri ara</button><div id="searchResults" aria-live="polite"></div><div class="section-label">GELEN İSTEKLER</div><div id="incomingRequests" class="empty-state">Yükleniyor…</div><div class="section-label">ARKADAŞLARIM</div><div id="myFriends" class="empty-state">Yükleniyor…</div></div>
 <div class="feature" style="cursor:pointer" onclick="navigate('messages')"><div class="ico">💬</div><div><b>Mesajlar</b><small>Arkadaşlarınla özel sohbet et</small></div><span class="pill" id="messageCountPill">Aç</span></div>
 <div class="feature"><div class="ico">🎙️</div><div><b>Sesli odalar</b><small>Topluluğa katıl ve konuş</small></div><span class="pill">Yakında</span></div>
@@ -271,9 +271,9 @@ async function showProfile(user) {
   setAvatar(avatarUrl, displayName);
 }
 
-function openProfileEdit() {
+function openProfileView() {
   navigate("profile");
-  toggleEdit(true);
+  toggleEdit(false);
 }
 function navigate(route) {
   const valid = ["discover","rooms","messages","me","friends","profile","home"];
