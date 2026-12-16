@@ -231,7 +231,7 @@ body.is-authenticated .bottom-nav{display:flex}
 <div class="card profile-card">
   <div class="profile-photo-stage"><div class="avatar profile-main-photo" id="avatarLetter">L</div><button class="profile-pencil" type="button" onclick="openEditPage()" aria-label="Profili düzenle" title="Profili düzenle">✎</button></div>
   <div class="profile-gallery-wrap"><div class="profile-gallery" id="avatarGallery"><button class="gallery-add" type="button" onclick="openAlbumPhotoMenu()" aria-label="Fotoğraf ekle">+</button></div></div>
-  <div class="profile-identity"><div style="min-width:0"><b id="profileName">LOW Üyesi</b><div class="handle" id="profileEmail"></div></div><span class="pill">AKTİF</span></div>
+  <div class="profile-identity"><div style="min-width:0"><b id="profileName">LOW Üyesi</b></div><span class="pill">AKTİF</span></div>
   <input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp" hidden onchange="uploadGalleryPhoto(this)">
   <input id="albumFile" type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="uploadGalleryPhoto(this)">
   <input id="cameraFile" type="file" accept="image/*" capture="user" hidden onchange="uploadGalleryPhoto(this)">
@@ -240,6 +240,8 @@ body.is-authenticated .bottom-nav{display:flex}
   <section class="edit-page" id="editPage" aria-label="Temel bilgiler">
   <div class="edit-page-head"><button type="button" onclick="closeEditPage()">‹</button><div><h2>Temel bilgiler</h2><p>Profilini tamamla ve kendini tanıt.</p></div></div>
   <div class="edit-fields">
+    <label for="accountEmail">E-posta</label><input id="accountEmail" type="email" readonly aria-readonly="true" class="readonly-account-email">
+    <div class="field-hint">Hesabına giriş yaparken kullandığın e-posta adresi. Değiştirilemez.</div>
     <label for="editDisplayName">Takma ad</label><input id="editDisplayName" maxlength="40" placeholder="Takma adın">
         <label for="editBirthday">Doğum günü</label><input id="editBirthday" type="date" max="2010-12-31">
     <label for="editBio">Durum</label><textarea id="editBio" maxlength="160" placeholder="Kendini kısaca tanıt veya nasıl olduğunu yaz..."></textarea><div class="field-hint">En fazla 160 karakter.</div>
@@ -381,7 +383,7 @@ async function showProfile(user) {
   if (avatarUrl) { const meImg = document.createElement("img"); meImg.src = avatarUrl; meImg.alt = "Profil fotoğrafı"; $("meAvatar").appendChild(meImg); }
   else $("meAvatar").textContent = (displayName || "L").trim().charAt(0).toUpperCase() || "L";
   $("profileName").textContent = displayName;
-  $("profileEmail").textContent = user.email || "";
+  $("accountEmail").value = user.email || "";
   $("editDisplayName").value = displayName;
   $("editBio").value = bio;
   const extra=metadata.profile_details||{};
