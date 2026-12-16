@@ -229,7 +229,7 @@ body.is-authenticated .bottom-nav{display:flex}
 </section>
 <!-- Following, followers and favorites collections -->
 <section id="socialListPage" class="screen standalone-page">
-  <div class="standalone-head"><button type="button" onclick="navigate('me')">‹</button><div><h1 id="socialListTitle">Takip ettiklerim</h1><p id="socialListSubtitle">Bağlantıların burada listelenir.</p></div></div>
+  <div class="standalone-head"><button type="button" onclick="navigate('me')">‹</button><div><h1 id="socialListTitle">Takip ettiklerim</h1></div></div>
   <div class="card"><div class="social-search-wrap"><input id="socialListSearch" type="search" placeholder="ID numarası / kullanıcı adı ile ara" oninput="filterSocialList()" autocomplete="off"><div class="search-hint">Yazdıkça listedeki kişiler filtrelenir.</div></div><div id="socialListRows" class="social-list-rows"><div class="empty-state">Yükleniyor…</div></div></div>
 </section>
 <section id="friendsPage" class="screen standalone-page">
@@ -1054,9 +1054,8 @@ function filterSocialList() {
 async function loadSocialList(kind) {
   if (!currentUser) return;
   const titles={following:["Takip ettiklerim","Takip ettiğin kişiler"],followers:["Takipçilerim","Seni takip eden kişiler"],favorites:["Favorilerim","Favorilerine eklediğin kişiler"]};
-  const [title,subtitle]=titles[kind]||titles.following;
+  const [title]=titles[kind]||titles.following;
   $("socialListTitle").textContent=title;
-  $("socialListSubtitle").textContent=subtitle;
   $("socialListSearch").value="";
   $("socialListRows").innerHTML='<div class="empty-state">Yükleniyor…</div>';
   try {
