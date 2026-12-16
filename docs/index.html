@@ -233,7 +233,7 @@ body.is-authenticated .bottom-nav{display:flex}
   <div class="card"><div class="social-search-wrap"><input id="socialListSearch" type="search" placeholder="ID numarası / kullanıcı adı ile ara" oninput="filterSocialList()" autocomplete="off"><div class="search-hint">Yazdıkça listedeki kişiler filtrelenir.</div></div><div id="socialListRows" class="social-list-rows"><div class="empty-state">Yükleniyor…</div></div></div>
 </section>
 <section id="friendsPage" class="screen standalone-page">
-  <div class="standalone-head"><button type="button" onclick="navigate('home')">‹</button></div>
+  <div class="standalone-head"><button type="button" onclick="navigate('home')">‹</button><div><h1>Kişiler</h1></div></div>
   <div class="card" id="friendsPageCard"><div class="social-panel" id="friendsPanel"><h2 class="social-heading">Arkadaşlarını bul</h2><input id="friendSearch" type="search" placeholder="ID numarası / kullanıcı adı ile ara" oninput="searchPeople()" autocomplete="off"><div class="search-hint">Yazdıkça eşleşen kişiler burada görünür.</div><div id="searchResults" aria-live="polite"></div><div class="section-label">GELEN İSTEKLER</div><div id="incomingRequests" class="empty-state">Yükleniyor…</div><div class="section-label">ARKADAŞLARIM <span id="friendCountPill">0</span></div><div id="myFriends" class="empty-state">Yükleniyor…</div></div></div>
 </section>
 <section id="roomsPage" class="screen standalone-page">
@@ -1055,7 +1055,7 @@ async function loadSocialList(kind) {
   if (!currentUser) return;
   const titles={following:["Takip ettiklerim","Takip ettiğin kişiler"],followers:["Takipçilerim","Seni takip eden kişiler"],favorites:["Favorilerim","Favorilerine eklediğin kişiler"]};
   const [title]=titles[kind]||titles.following;
-  $("socialListTitle").textContent="";
+  $("socialListTitle").textContent="Kişiler";
   $("socialListSearch").value="";
   $("socialListRows").innerHTML='<div class="empty-state">Yükleniyor…</div>';
   try {
