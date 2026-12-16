@@ -47,7 +47,7 @@ export default function App() {
         const params = getAuthParams(url);
         const errorDescription = params.get("error_description") || params.get("error");
         if (errorDescription) {
-          Alert.alert("Bağlantı açılamadı", decodeURIComponent(errorDescription.replace(/\+/g, " ")));
+          Alert.alert("Bağlantı açılamadı", errorDescription);
           return;
         }
 
@@ -64,7 +64,7 @@ export default function App() {
             Alert.alert("E-posta doğrulandı", "Şimdi yeni şifreni belirleyebilirsin.");
           } else {
             setMode("signin");
-            Alert.alert("E-posta doğrulandı", "LOW hesabın hazır. Giriş yapabilirsin.");
+            Alert.alert("E-posta doğrulandı", "LOW hesabın doğrulandı. Hoş geldin!");
           }
           return;
         }
