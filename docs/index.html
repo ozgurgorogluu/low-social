@@ -139,7 +139,7 @@ body.is-authenticated .bottom-nav{display:flex}
 .gallery-thumb.selected{border:2px solid #c18aff;box-shadow:0 0 0 2px #9b5cff33}
 .profile-identity{display:flex;align-items:center;justify-content:space-between;padding:5px 2px 2px}
 .profile-identity b{font-size:16px}
-</style>
+\n/* Temel bilgiler düzenleme sayfası */\n.edit-page{display:none;padding:18px 0 110px}.edit-page.open{display:block}.edit-page-head{display:flex;align-items:center;gap:13px;padding:4px 0 20px}.edit-page-head>button{width:42px;height:42px;border:1px solid var(--line);border-radius:13px;background:#21182f;color:#fff;font-size:25px}.edit-page-head h2{font-size:23px;margin:0 0 4px}.edit-page-head p{margin:0;color:var(--muted);font-size:12px}.edit-fields{padding:18px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(155deg,#191525,#100e18)}.edit-fields input,.edit-fields select,.edit-fields textarea{width:100%;margin:0 0 5px;background:#0b0911;border:1px solid rgba(199,174,231,.17);border-radius:13px;padding:14px;color:#fff;font:inherit;font-size:14px}.edit-fields select{color-scheme:dark}.edit-fields textarea{min-height:90px;resize:vertical}.edit-fields label{margin-top:17px}.location-row{display:flex;gap:8px}.location-row input{min-width:0;flex:1}.location-button{border:1px solid #68468d;border-radius:12px;background:#30203f;color:#ead9ff;padding:0 11px;font-size:11px;font-weight:800;white-space:nowrap}.edit-fields .primary{margin-top:20px}\n</style>
 </head>
 <body><main class="shell">
 
@@ -182,11 +182,27 @@ body.is-authenticated .bottom-nav{display:flex}
 </section>
 <section id="profile" class="screen">
 <div class="card profile-card">
-  <div class="profile-photo-stage"><div class="avatar profile-main-photo" id="avatarLetter">L</div><button class="profile-pencil" type="button" onclick="toggleEdit()" aria-label="Profili düzenle" title="Profili düzenle">✎</button></div>
+  <div class="profile-photo-stage"><div class="avatar profile-main-photo" id="avatarLetter">L</div><button class="profile-pencil" type="button" onclick="openEditPage()" aria-label="Profili düzenle" title="Profili düzenle">✎</button></div>
   <div class="profile-gallery-wrap"><div class="profile-gallery" id="avatarGallery"><button class="gallery-add" type="button" onclick="document.getElementById('avatarFile').click()" aria-label="Fotoğraf ekle">+</button></div></div>
   <div class="profile-identity"><div style="min-width:0"><b id="profileName">LOW Üyesi</b><div class="handle" id="profileEmail"></div></div><span class="pill">AKTİF</span></div>
   <input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp" hidden onchange="uploadGalleryPhoto(this)">
-  <div class="edit-panel" id="editPanel"><h2 class="edit-title">Profilini düzenle</h2><label>Görünen ad</label><input id="editDisplayName" maxlength="40" placeholder="Adın"><label>Hakkında</label><textarea id="editBio" maxlength="160" placeholder="Kendinden kısaca bahset..."></textarea><div class="field-hint">En fazla 160 karakter.</div><button class="primary" id="saveProfile" type="button" onclick="saveProfile()">Değişiklikleri kaydet</button><button class="subtle" type="button" onclick="toggleEdit(false)">Vazgeç</button><div class="toast" id="profileToast" role="status" aria-live="polite"></div></div><div id="profileBio" style="display:none;color:var(--muted);font-size:13px;line-height:1.5;margin:4px 0 14px"></div><div class="statrow"><div class="stat"><b>0</b><small>ARKADAŞ</small></div><div class="stat"><b>0</b><small>SOHBET</small></div><div class="stat"><b>0</b><small>ODA</small></div></div>
+  <section class="edit-page" id="editPage" aria-label="Temel bilgiler">
+  <div class="edit-page-head"><button type="button" onclick="closeEditPage()">‹</button><div><h2>Temel bilgiler</h2><p>Profilini tamamla ve kendini tanıt.</p></div></div>
+  <div class="edit-fields">
+    <label for="editDisplayName">Takma ad</label><input id="editDisplayName" maxlength="40" placeholder="Takma adın">
+    <label for="editBirthday">Doğum günü</label><input id="editBirthday" type="date" max="2010-12-31">
+    <label for="editBio">Durum</label><textarea id="editBio" maxlength="160" placeholder="Kendini kısaca tanıt veya nasıl olduğunu yaz..."></textarea><div class="field-hint">En fazla 160 karakter.</div>
+    <label for="editHeight">Boy</label><select id="editHeight"><option value="">Boyunu seç</option></select>
+    <label for="editWeight">Kilo</label><select id="editWeight"><option value="">Kilonu seç</option></select>
+    <label for="editProfession">Meslek</label><input id="editProfession" list="professionOptions" placeholder="Mesleğini ara veya yaz"><datalist id="professionOptions"><option>Öğrenci</option><option>Öğretmen</option><option>Mühendis</option><option>Doktor</option><option>Hemşire</option><option>Avukat</option><option>Yazılımcı</option><option>Tasarımcı</option><option>Esnaf</option><option>Girişimci</option><option>Sanatçı</option><option>İçerik üreticisi</option><option>Serbest çalışan</option><option>Emekli</option><option>İş arıyor</option><option>Diğer</option></datalist>
+    <label for="editNationality">Uyruk</label><input id="editNationality" list="nationalityOptions" placeholder="Ülke veya vatandaşlık ara"><datalist id="nationalityOptions"></datalist>
+    <label for="editLocation">Şu anki konum</label><div class="location-row"><input id="editLocation" placeholder="Şehir, ilçe veya konum ara"><button type="button" class="location-button" onclick="detectCurrentLocation()">Konumumu bul</button></div>
+    <label for="editCity">İl</label><input id="editCity" list="cityOptions" placeholder="İlini ara ve seç"><datalist id="cityOptions"></datalist>
+    <button class="primary" id="saveProfile" type="button" onclick="saveProfile()">Değişiklikleri kaydet</button>
+    <button class="subtle" type="button" onclick="closeEditPage()">Vazgeç</button>
+    <div class="toast" id="profileToast" role="status" aria-live="polite"></div>
+  </div>
+</section><div id="profileBio" style="display:none;color:var(--muted);font-size:13px;line-height:1.5;margin:4px 0 14px"></div><div class="statrow"><div class="stat"><b>0</b><small>ARKADAŞ</small></div><div class="stat"><b>0</b><small>SOHBET</small></div><div class="stat"><b>0</b><small>ODA</small></div></div>
 <div class="feature" style="cursor:pointer" onclick="navigate('friends')"><div class="ico">👥</div><div><b>Arkadaşlar</b><small>Yeni insanlarla bağlantı kur</small></div><span class="pill" id="friendCountPill">Aç</span></div><div class="social-panel" id="friendsPanel"><h2 class="social-heading">Arkadaşlarını bul</h2><input id="friendSearch" type="search" placeholder="İsim veya kullanıcı adı ara"><button class="subtle" type="button" onclick="searchPeople()">Kişileri ara</button><div id="searchResults" aria-live="polite"></div><div class="section-label">GELEN İSTEKLER</div><div id="incomingRequests" class="empty-state">Yükleniyor…</div><div class="section-label">ARKADAŞLARIM</div><div id="myFriends" class="empty-state">Yükleniyor…</div></div>
 <div class="feature" style="cursor:pointer" onclick="navigate('messages')"><div class="ico">💬</div><div><b>Mesajlar</b><small>Arkadaşlarınla özel sohbet et</small></div><span class="pill" id="messageCountPill">Aç</span></div>
 <div class="feature"><div class="ico">🎙️</div><div><b>Sesli odalar</b><small>Topluluğa katıl ve konuş</small></div><span class="pill">Yakında</span></div>
@@ -232,7 +248,7 @@ function setMode(next) {
   $("toast").style.display = "none";
   $("name").required = next === "signup";
 }
-let currentUser = null;
+let currentUser = null;\ninitProfileChoices();
 let currentAvatarUrl = "";
 function setAvatar(url, name) {
   const avatar = $("avatarLetter");
@@ -284,7 +300,7 @@ async function showProfile(user) {
   $("profileName").textContent = displayName;
   $("profileEmail").textContent = user.email || "";
   $("editDisplayName").value = displayName;
-  $("editBio").value = bio;
+  $("editBio").value = bio;\n  const extra=metadata.profile_details||{};\n  $("editBirthday").value=extra.birthday||"";\n  $("editHeight").value=extra.height||"";\n  $("editWeight").value=extra.weight||"";\n  $("editProfession").value=extra.profession||"";\n  $("editNationality").value=extra.nationality||"";\n  $("editLocation").value=extra.location||"";\n  $("editCity").value=extra.city||"";
   $("profileBio").textContent = bio;
   $("profileBio").style.display = bio ? "block" : "none";
   setAvatar(avatarUrl, displayName);
@@ -295,10 +311,10 @@ function openProfileView() {
   toggleEdit(false);
 }
 function navigate(route) {
-  const valid = ["discover","rooms","messages","me","friends","profile","home"];
+  const valid = ["discover","rooms","messages","me","friends","profile","home","editPage"];
   if (!valid.includes(route)) route = "discover";
   const targetId = route === "friends" ? "friendsPage" : route === "messages" ? "messagesPage" : route === "rooms" ? "roomsPage" : route === "discover" ? "home" : route === "me" ? "mePage" : route;
-  const screens = ["auth","home","roomsPage","mePage","friendsPage","messagesPage","profile"];
+  const screens = ["auth","home","roomsPage","mePage","friendsPage","messagesPage","profile","editPage"];
   screens.forEach(id => {
     const screen = $(id);
     if (screen) {
@@ -313,7 +329,7 @@ function navigate(route) {
     target.style.setProperty("display", "block", "important");
     target.removeAttribute("aria-hidden");
   }
-  if (route === "friends") {
+  if(route==="editPage") $("editPage").classList.add("open");\n  if (route === "friends") {
     $("friendsPanel").classList.add("open");
     friendPanelOpen = true;
     loadFriendData();
@@ -444,6 +460,37 @@ async function uploadGalleryPhoto(input){
   finally{input.value="";}
 }
 
+const profileCities=["Adana","Adıyaman","Afyonkarahisar","Ağrı","Amasya","Ankara","Antalya","Artvin","Aydın","Balıkesir","Bilecik","Bingöl","Bitlis","Bolu","Burdur","Bursa","Çanakkale","Çankırı","Çorum","Denizli","Diyarbakır","Edirne","Elazığ","Erzincan","Erzurum","Eskişehir","Gaziantep","Giresun","Gümüşhane","Hakkari","Hatay","Isparta","Mersin","İstanbul","İzmir","Kars","Kastamonu","Kayseri","Kırklareli","Kırşehir","Kocaeli","Konya","Kütahya","Malatya","Manisa","Kahramanmaraş","Mardin","Muğla","Muş","Nevşehir","Niğde","Ordu","Rize","Sakarya","Samsun","Siirt","Sinop","Sivas","Tekirdağ","Tokat","Trabzon","Tunceli","Şanlıurfa","Uşak","Van","Yozgat","Zonguldak","Aksaray","Bayburt","Karaman","Kırıkkale","Batman","Şırnak","Bartın","Ardahan","Iğdır","Yalova","Karabük","Kilis","Osmaniye","Düzce"];
+const nationalityChoices=["Türkiye","Amerika Birleşik Devletleri","Almanya","Arnavutluk","Azerbaycan","Birleşik Arap Emirlikleri","Birleşik Krallık","Bulgaristan","Fransa","Gürcistan","Hollanda","Irak","İran","İspanya","İtalya","Kanada","Kazakistan","Kıbrıs","Mısır","Pakistan","Romanya","Rusya","Suriye","Ukrayna","Yunanistan"];
+function initProfileChoices(){
+  $("editHeight").innerHTML='<option value="">Boyunu seç</option>'+Array.from({length:101},(_,i)=>150+i).map(v=>'<option value="'+v+'">'+v+' cm</option>').join("");
+  $("editWeight").innerHTML='<option value="">Kilonu seç</option>'+Array.from({length:166},(_,i)=>35+i).map(v=>'<option value="'+v+'">'+v+' kg</option>').join("");
+  $("cityOptions").innerHTML=profileCities.map(v=>'<option value="'+v+'"></option>').join("");
+  $("nationalityOptions").innerHTML=nationalityChoices.map(v=>'<option value="'+v+'"></option>').join("");
+}
+function openEditPage(){
+  navigate("editPage");
+  $("editPage").classList.add("open");
+  $("editDisplayName").focus();
+}
+function closeEditPage(){navigate("profile");}
+async function detectCurrentLocation(){
+  const field=$("editLocation");
+  if(!navigator.geolocation){profileMessage("Bu cihaz konum özelliğini desteklemiyor. Konumu elle yazabilirsin.",true);return;}
+  field.value="Konum aranıyor…";
+  navigator.geolocation.getCurrentPosition(async pos=>{
+    try{
+      const url="https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="+encodeURIComponent(pos.coords.latitude)+"&lon="+encodeURIComponent(pos.coords.longitude)+"&accept-language=tr";
+      const response=await fetch(url,{headers:{"Accept":"application/json"}});
+      if(!response.ok)throw new Error("Konum adresi alınamadı.");
+      const data=await response.json();const a=data.address||{};
+      const parts=[a.suburb||a.neighbourhood||a.quarter,a.city_district||a.town||a.city||a.province].filter(Boolean);
+      field.value=parts.join(", ")||data.display_name||"";
+      if(a.province&&profileCities.includes(a.province))$("editCity").value=a.province;
+      else if(a.city&&profileCities.includes(a.city))$("editCity").value=a.city;
+    }catch(e){field.value="";profileMessage("Konum bulundu ancak adres bilgisi alınamadı. Konumu elle yazabilirsin.",true);}
+  },err=>{field.value="";profileMessage("Konum izni verilmedi veya konum alınamadı. Konumu elle yazabilirsin.",true);},{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
+}
 function toggleEdit(force) {
   const panel = $("editPanel");
   const open = typeof force === "boolean" ? force : !panel.classList.contains("open");
@@ -461,7 +508,7 @@ async function saveProfile() {
   if (!currentUser) return;
   const button = $("saveProfile");
   const displayName = $("editDisplayName").value.trim();
-  const bio = $("editBio").value.trim();
+  const bio = $("editBio").value.trim();\n  const profileDetails={birthday:$("editBirthday").value,height:$("editHeight").value,weight:$("editWeight").value,profession:$("editProfession").value.trim(),nationality:$("editNationality").value.trim(),location:$("editLocation").value.trim(),city:$("editCity").value.trim()};
   const file = $("avatarFile").files?.[0];
   if (displayName.length < 2) {
     profileMessage("Görünen ad en az 2 karakter olmalı.", true);
@@ -490,7 +537,7 @@ async function saveProfile() {
       avatarUrl = publicData.publicUrl + "?v=" + Date.now();
     }
     const { error: authError } = await client.auth.updateUser({
-      data: { display_name: displayName, bio, avatar_url: avatarUrl || null }
+      data: { display_name: displayName, bio, avatar_url: avatarUrl || null, profile_details: profileDetails }
     });
     if (authError) throw authError;
     const { error: profileError } = await client.from("profiles").upsert({
@@ -509,8 +556,8 @@ async function saveProfile() {
     $("profileBio").style.display = bio ? "block" : "none";
     setAvatar(avatarUrl, displayName);
     $("avatarFile").value = "";
-    profileMessage("Profilin başarıyla güncellendi.");
-    setTimeout(() => toggleEdit(false), 900);
+    profileMessage("Temel bilgilerin başarıyla kaydedildi.");
+    setTimeout(() => closeEditPage(), 900);
   } catch (error) {
     profileMessage(error?.message || "Profil kaydedilemedi. Tekrar dene.", true);
   } finally {
