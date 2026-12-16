@@ -20,6 +20,7 @@ import { supabase } from "./src/supabase";
 const AUTH_REDIRECT_URL = "low://auth/callback";
 
 type ScreenMode = "signin" | "signup" | "forgot" | "reset";
+type Profile = { username: string | null; display_name: string; bio: string; country_code: string };
 
 function getAuthParams(url: string) {
   const parsed = new URL(url);
@@ -38,6 +39,9 @@ export default function App() {
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
   const [displayName, setDisplayName] = useState("");
+  const [profile, setProfile] = useState<Profile>({ username: "", display_name: "", bio: "", country_code: "TR" });
+  const [profileBusy, setProfileBusy] = useState(false);
+  const [profileLoading, setProfileLoading] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -110,6 +114,59 @@ export default function App() {
       linkSubscription.remove();
     };
   }, []);
+
+
+  useEffect(() => {
+    if (!session?.user.id) return;
+    let cancelled = false;
+    setProfileLoading(true);
+    supabase.from("profiles")
+      .select("username, display_name, bio, country_code")
+      .eq("id", session.user.id)
+      .single()
+      .then(({ data, error }) => {
+        if (cancelled) return;
+        if (data) setProfile({
+          username: data.username ?? "",
+          display_name: data.display_name ?? "",
+          bio: data.bio ?? "",
+          country_code: data.country_code ?? "TR"
+        });
+        if (error && error.code !== "PGRST116") Alert.alert("Profil yüklenemedi", error.message);
+        setProfileLoading(false);
+      });
+    return () => { cancelled = true; };
+  }, [session?.user.id]);
+
+  const saveProfile = async () => {
+    if (!session?.user.id) return;
+    const cleanUsername = profile.username?.trim().toLowerCase() ?? "";
+    if (cleanUsername && !/^[a-zA-Z0-9_]{3,24}$/.test(cleanUsername)) {
+      Alert.alert("Kullanıcı adı", "Kullanıcı adı 3-24 karakter olmalı; harf, rakam ve alt çizgi kullan.");
+      return;
+    }
+    if (profile.bio.length > 160) {
+      Alert.alert("Hakkımda", "Açıklama en fazla 160 karakter olabilir.");
+      return;
+    }
+    setProfileBusy(true);
+    try {
+      const { error } = await supabase.from("profiles").update({
+        username: cleanUsername || null,
+        display_name: profile.display_name.trim() || "LOW User",
+        bio: profile.bio.trim(),
+        country_code: profile.country_code.trim().toUpperCase() || "TR",
+        updated_at: new Date().toISOString()
+      }).eq("id", session.user.id);
+      if (error) throw error;
+      setProfile(current => ({ ...current, username: cleanUsername }));
+      Alert.alert("Profil kaydedildi", "Profil bilgilerin güncellendi.");
+    } catch (error) {
+      Alert.alert("Kaydedilemedi", error instanceof Error ? error.message : "Bir hata oluştu. Kullanıcı adı daha önce alınmış olabilir.");
+    } finally {
+      setProfileBusy(false);
+    }
+  };
 
   const submit = async () => {
     if (!email.trim()) {
@@ -203,9 +260,21 @@ export default function App() {
           </View>
           {session && mode !== "reset" ? (
             <View style={styles.panel}>
-              <Text style={styles.heading}>LOW'a hoş geldin</Text>
+              <Text style={styles.heading}>Profilim</Text>
               <Text style={styles.muted}>{session.user.email}</Text>
-              <Text style={styles.info}>Hesabınla giriş yaptın. Profil, arkadaşlar ve sohbet ekranlarını sıradaki adımda ekleyeceğiz.</Text>
+              {profileLoading ? <ActivityIndicator color="#C084FC" /> : <>
+                <Text style={styles.fieldLabel}>Kullanıcı adı</Text>
+                <TextInput style={styles.input} placeholder="kullanici_adi" placeholderTextColor="#77718B" autoCapitalize="none" value={profile.username ?? ""} onChangeText={value => setProfile(current => ({ ...current, username: value }))} />
+                <Text style={styles.fieldLabel}>Görünen ad</Text>
+                <TextInput style={styles.input} placeholder="Adın" placeholderTextColor="#77718B" value={profile.display_name} onChangeText={value => setProfile(current => ({ ...current, display_name: value }))} />
+                <Text style={styles.fieldLabel}>Hakkımda (160 karakter)</Text>
+                <TextInput style={[styles.input, styles.bioInput]} placeholder="Kendinden kısaca bahset..." placeholderTextColor="#77718B" multiline maxLength={160} value={profile.bio} onChangeText={value => setProfile(current => ({ ...current, bio: value }))} />
+                <Text style={styles.fieldLabel}>Ülke kodu</Text>
+                <TextInput style={styles.input} placeholder="TR" placeholderTextColor="#77718B" autoCapitalize="characters" maxLength={2} value={profile.country_code} onChangeText={value => setProfile(current => ({ ...current, country_code: value }))} />
+                <TouchableOpacity style={styles.primaryButton} onPress={saveProfile} disabled={profileBusy}>
+                  {profileBusy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.primaryText}>Profili kaydet</Text>}
+                </TouchableOpacity>
+              </>}
               <TouchableOpacity style={styles.secondaryButton} onPress={signOut}>
                 <Text style={styles.secondaryText}>Çıkış yap</Text>
               </TouchableOpacity>
@@ -266,6 +335,8 @@ const styles = StyleSheet.create({
   heading: { color: "#FFFFFF", fontSize: 25, fontWeight: "800", marginBottom: 8 },
   muted: { color: "#A9A1B8", fontSize: 14, marginBottom: 20 },
   info: { color: "#D6D0E2", fontSize: 15, lineHeight: 23, marginVertical: 14 },
+  fieldLabel: { color: "#C4B5FD", fontSize: 12, fontWeight: "700", marginBottom: 7, marginTop: 5 },
+  bioInput: { minHeight: 90, textAlignVertical: "top" },
   input: { backgroundColor: "#0D0916", borderWidth: 1, borderColor: "#3B2B51", color: "#FFFFFF", borderRadius: 13, paddingHorizontal: 15, paddingVertical: 15, marginBottom: 12, fontSize: 15 },
   primaryButton: { backgroundColor: "#8B35D6", borderRadius: 14, paddingVertical: 16, alignItems: "center", marginTop: 8 },
   primaryText: { color: "#FFFFFF", fontSize: 16, fontWeight: "800" },
