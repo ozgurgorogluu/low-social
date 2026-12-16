@@ -214,7 +214,7 @@ export default function App() {
           .select("id, username, display_name, avatar_url")
           .in("id", otherIds);
         if (peopleError) throw peopleError;
-        profileMap = new Map((people ?? []).map(person => [person.id, person as SocialProfile]));
+        profileMap = new Map<string, SocialProfile>((people ?? []).map(person => [person.id, person as SocialProfile] as [string, SocialProfile]));
       }
       const pending = rows.filter(row => row.status === "pending" && row.receiver_id === userId);
       const accepted = rows.filter(row => row.status === "accepted");
