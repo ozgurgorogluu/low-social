@@ -14,6 +14,16 @@
     "android": {
       "package": "com.low.social",
       "edgeToEdgeEnabled": true
-    }
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "LOW profil fotoğrafı seçmek için fotoğraflarına erişmek istiyor.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ]
+    ]
   }
 }
