@@ -173,7 +173,7 @@ body.is-authenticated .bottom-nav{display:flex}
 </section>
 <section id="friendsPage" class="screen standalone-page">
   <div class="standalone-head"><button type="button" onclick="navigate('home')">‹</button><div><div class="tag">LOW SOCIAL</div><h1>Arkadaşlar</h1><p>Yeni insanlarla bağlantı kur.</p></div></div>
-  <div class="card" id="friendsPageCard"></div>
+  <div class="card" id="friendsPageCard"><div class="social-panel" id="friendsPanel"><h2 class="social-heading">Arkadaşlarını bul</h2><input id="friendSearch" type="search" placeholder="İsim veya kullanıcı adı ara"><button class="subtle" type="button" onclick="searchPeople()">Kişileri ara</button><div id="searchResults" aria-live="polite"></div><div class="section-label">GELEN İSTEKLER</div><div id="incomingRequests" class="empty-state">Yükleniyor…</div><div class="section-label">ARKADAŞLARIM</div><div id="myFriends" class="empty-state">Yükleniyor…</div></div></div>
 </section>
 <section id="roomsPage" class="screen standalone-page">
   <div class="standalone-head"><div><div class="tag">LOW SOCIAL / CANLI</div><h1>Odalar</h1><p>Topluluğunla sesli ve görüntülü buluşma alanları.</p></div></div>
@@ -181,7 +181,11 @@ body.is-authenticated .bottom-nav{display:flex}
 </section>
 <section id="messagesPage" class="screen standalone-page">
   <div class="standalone-head"><button type="button" onclick="navigate('home')">‹</button><div><div class="tag">LOW SOCIAL</div><h1>Mesajlar</h1><p>Özel sohbetlerin burada.</p></div></div>
-  <div class="card" id="messagesPageCard"></div>
+  <div class="card" id="messagesPageCard"><div class="chat-panel" id="messagesPanel">
+<div class="chat-top"><button type="button" onclick="closeChat()">‹ Geri</button><div class="chat-title" id="chatTitle">Sohbet</div></div>
+<div class="chat-messages" id="chatMessages" aria-live="polite"><div class="empty-state">Sohbetlerini görmek için arkadaşlarından birine Mesaj düğmesiyle ulaş.</div></div>
+<form class="chat-compose" id="chatForm"><input id="chatInput" maxlength="5000" autocomplete="off" placeholder="Mesajını yaz…" required><button type="submit" id="chatSend">Gönder</button></form>
+<div class="toast" id="chatToast" role="status" aria-live="polite"></div></div></div>
 </section>
 <section id="profile" class="screen">
 <div class="card profile-card">
