@@ -16,7 +16,7 @@ label{display:block;font-size:12px;color:#c9c0d8;margin:14px 0 7px}input{width:1
 .primary{width:100%;border:0;border-radius:14px;padding:15px;margin-top:19px;background:linear-gradient(100deg,#9149ed,#c04de4);color:white;font-size:15px;font-weight:800;box-shadow:0 8px 28px #9b5cff35}.subtle{width:100%;border:1px solid var(--line);background:#171222;color:#d9cde9;border-radius:13px;padding:13px;margin-top:10px;font-weight:650}
 .note{text-align:center;color:var(--muted);font-size:11px;line-height:1.5;margin:16px 8px 0}.screen{display:none}.screen.active{display:block}
 .profile-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}.avatar{width:64px;height:64px;border-radius:22px;background:linear-gradient(140deg,#c45cff,#5b2aa8);display:grid;place-items:center;font-size:25px;font-weight:900}.handle{color:var(--muted);font-size:12px;margin-top:4px}.statrow{display:flex;gap:9px;margin:17px 0}.stat{flex:1;background:#0e0b17;border:1px solid var(--line);border-radius:14px;padding:13px;text-align:center}.stat b{display:block;font-size:19px}.stat small{color:var(--muted);font-size:10px}.feature{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #2a2238}.feature:last-child{border:0}.ico{width:38px;height:38px;border-radius:12px;background:#302044;display:grid;place-items:center;font-size:18px}.feature small{display:block;color:var(--muted);margin-top:3px}.pill{margin-left:auto;color:#c9a1ff;background:#382454;border-radius:20px;padding:6px 9px;font-size:10px}
-.footer{text-align:center;color:#6f687d;font-size:10px;margin-top:auto;padding-top:25px;letter-spacing:1px}
+.edit-panel{display:none;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}.edit-panel.open{display:block}.edit-title{font-size:17px;font-weight:800;margin:0 0 8px}.field-hint{font-size:11px;color:var(--muted);margin-top:6px}.avatar-img{width:100%;height:100%;object-fit:cover;border-radius:inherit}.avatar{overflow:hidden;flex-shrink:0}.profile-actions{display:flex;gap:8px;margin:10px 0 16px}.profile-actions button{flex:1}.edit-panel textarea{width:100%;min-height:92px;resize:vertical;background:#0d0a16;border:1px solid #39304b;border-radius:13px;padding:13px;color:white;font:inherit;font-size:14px;outline:none}.edit-panel textarea:focus{border-color:var(--purple);box-shadow:0 0 0 3px #9b5cff20}.footer{text-align:center;color:#6f687d;font-size:10px;margin-top:auto;padding-top:25px;letter-spacing:1px}
 .toast{display:none;background:#2c2140;border:1px solid #68449a;padding:12px;border-radius:12px;font-size:12px;margin-top:12px}
 @media(min-height:850px){.hero{padding-top:65px;padding-bottom:36px}.card{padding:25px}}
 </style>
@@ -36,7 +36,7 @@ label{display:block;font-size:12px;color:#c9c0d8;margin:14px 0 7px}input{width:1
 <section id="profile" class="screen">
 <div class="hero" style="padding-top:35px;padding-bottom:22px;text-align:left"><div class="tag" style="margin-bottom:12px">LOW SOCIAL / HESABIN</div><h1>Tekrar hoş geldin.<br>Şimdi bağlan.</h1><p>LOW hesabınla giriş yaptın.</p></div>
 <div class="card"><div class="profile-head"><div class="avatar" id="avatarLetter">L</div><div style="min-width:0"><b id="profileName">LOW Üyesi</b><div class="handle" id="profileEmail"></div></div><span class="pill">AKTİF</span></div>
-<div class="statrow"><div class="stat"><b>0</b><small>ARKADAŞ</small></div><div class="stat"><b>0</b><small>SOHBET</small></div><div class="stat"><b>0</b><small>ODA</small></div></div>
+<div class="profile-actions"><button class="subtle" type="button" onclick="toggleEdit()">Profili düzenle</button></div><div class="edit-panel" id="editPanel"><h2 class="edit-title">Profilini düzenle</h2><label>Profil fotoğrafı</label><input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp"><div class="field-hint">JPG, PNG veya WEBP · En fazla 2 MB</div><label>Görünen ad</label><input id="editDisplayName" maxlength="40" placeholder="Adın"><label>Hakkında</label><textarea id="editBio" maxlength="160" placeholder="Kendinden kısaca bahset..."></textarea><div class="field-hint">En fazla 160 karakter.</div><button class="primary" id="saveProfile" type="button" onclick="saveProfile()">Değişiklikleri kaydet</button><button class="subtle" type="button" onclick="toggleEdit(false)">Vazgeç</button><div class="toast" id="profileToast" role="status" aria-live="polite"></div></div><div id="profileBio" style="display:none;color:var(--muted);font-size:13px;line-height:1.5;margin:4px 0 14px"></div><div class="statrow"><div class="stat"><b>0</b><small>ARKADAŞ</small></div><div class="stat"><b>0</b><small>SOHBET</small></div><div class="stat"><b>0</b><small>ODA</small></div></div>
 <div class="feature"><div class="ico">👥</div><div><b>Arkadaşlar</b><small>Yeni insanlarla bağlantı kur</small></div><span class="pill">Yakında</span></div>
 <div class="feature"><div class="ico">💬</div><div><b>Mesajlar</b><small>Sohbetlerini tek yerde gör</small></div><span class="pill">Yakında</span></div>
 <div class="feature"><div class="ico">🎙️</div><div><b>Sesli odalar</b><small>Topluluğa katıl ve konuş</small></div><span class="pill">Yakında</span></div>
@@ -68,14 +68,54 @@ function setMode(next) {
   $("toast").style.display = "none";
   $("name").required = next === "signup";
 }
-function showProfile(user) {
+let currentUser = null;
+let currentAvatarUrl = "";
+function setAvatar(url, name) {
+  const avatar = $("avatarLetter");
+  if (url) {
+    avatar.innerHTML = "";
+    const img = document.createElement("img");
+    img.className = "avatar-img";
+    img.alt = "Profil fotoğrafı";
+    img.src = url;
+    avatar.appendChild(img);
+  } else {
+    avatar.textContent = (name || "L").trim().charAt(0).toUpperCase() || "L";
+  }
+}
+async function showProfile(user) {
+  if (!user) return;
+  currentUser = user;
   $("auth").classList.remove("active");
   $("profile").classList.add("active");
-  const displayName = user?.user_metadata?.display_name || user?.email?.split("@")[0] || "LOW Üyesi";
+  const metadata = user.user_metadata || {};
+  let displayName = metadata.display_name || user.email?.split("@")[0] || "LOW Üyesi";
+  let bio = metadata.bio || "";
+  let avatarUrl = metadata.avatar_url || "";
+  try {
+    const { data, error } = await client.from("profiles")
+      .select("display_name,bio,avatar_url")
+      .eq("id", user.id)
+      .maybeSingle();
+    if (error) throw error;
+    if (data) {
+      displayName = data.display_name || displayName;
+      bio = data.bio || bio;
+      avatarUrl = data.avatar_url || avatarUrl;
+    }
+  } catch (error) {
+    console.warn("Profil bilgileri yüklenemedi:", error.message);
+  }
+  currentAvatarUrl = avatarUrl;
   $("profileName").textContent = displayName;
-  $("profileEmail").textContent = user?.email || "";
-  $("avatarLetter").textContent = displayName.trim().charAt(0).toUpperCase() || "L";
+  $("profileEmail").textContent = user.email || "";
+  $("editDisplayName").value = displayName;
+  $("editBio").value = bio;
+  $("profileBio").textContent = bio;
+  $("profileBio").style.display = bio ? "block" : "none";
+  setAvatar(avatarUrl, displayName);
 }
+
 function showAuth() {
   $("profile").classList.remove("active");
   $("auth").classList.add("active");
@@ -133,6 +173,75 @@ async function forgotPassword() {
     showMessage("Şifre sıfırlama bağlantısı e-posta adresine gönderildiyse gelen kutunu kontrol et.");
   } catch (error) {
     showMessage(error?.message || "Şifre sıfırlama isteği gönderilemedi.", true);
+  }
+}
+function toggleEdit(force) {
+  const panel = $("editPanel");
+  const open = typeof force === "boolean" ? force : !panel.classList.contains("open");
+  panel.classList.toggle("open", open);
+  if (open) $("editDisplayName").focus();
+}
+function profileMessage(message, isError = false) {
+  const box = $("profileToast");
+  box.textContent = message;
+  box.style.display = "block";
+  box.style.borderColor = isError ? "#a94365" : "#68449a";
+  box.style.background = isError ? "#351725" : "#2c2140";
+}
+async function saveProfile() {
+  if (!currentUser) return;
+  const button = $("saveProfile");
+  const displayName = $("editDisplayName").value.trim();
+  const bio = $("editBio").value.trim();
+  const file = $("avatarFile").files?.[0];
+  if (displayName.length < 2) {
+    profileMessage("Görünen ad en az 2 karakter olmalı.", true);
+    return;
+  }
+  if (bio.length > 160) {
+    profileMessage("Hakkında alanı 160 karakteri geçemez.", true);
+    return;
+  }
+  if (file && (!["image/jpeg","image/png","image/webp"].includes(file.type) || file.size > 2 * 1024 * 1024)) {
+    profileMessage("JPG, PNG veya WEBP formatında, en fazla 2 MB fotoğraf seç.", true);
+    return;
+  }
+  button.disabled = true;
+  button.textContent = "Kaydediliyor…";
+  try {
+    let avatarUrl = currentAvatarUrl;
+    if (file) {
+      const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+      const path = currentUser.id + "/avatar." + ext;
+      const { error: uploadError } = await client.storage.from("avatars").upload(path, file, {
+        cacheControl: "3600", upsert: true, contentType: file.type
+      });
+      if (uploadError) throw uploadError;
+      const { data: publicData } = client.storage.from("avatars").getPublicUrl(path);
+      avatarUrl = publicData.publicUrl + "?v=" + Date.now();
+    }
+    const { error: authError } = await client.auth.updateUser({
+      data: { display_name: displayName, bio, avatar_url: avatarUrl || null }
+    });
+    if (authError) throw authError;
+    const { error: profileError } = await client.from("profiles").upsert({
+      id: currentUser.id, display_name: displayName, bio, avatar_url: avatarUrl || null,
+      updated_at: new Date().toISOString()
+    }, { onConflict: "id" });
+    if (profileError) throw profileError;
+    currentAvatarUrl = avatarUrl;
+    $("profileName").textContent = displayName;
+    $("profileBio").textContent = bio;
+    $("profileBio").style.display = bio ? "block" : "none";
+    setAvatar(avatarUrl, displayName);
+    $("avatarFile").value = "";
+    profileMessage("Profilin başarıyla güncellendi.");
+    setTimeout(() => toggleEdit(false), 900);
+  } catch (error) {
+    profileMessage(error?.message || "Profil kaydedilemedi. Tekrar dene.", true);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Değişiklikleri kaydet";
   }
 }
 async function signOut() {
