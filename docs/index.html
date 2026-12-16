@@ -1003,7 +1003,8 @@ async function loadFriendData() {
       catch (error) { button.disabled=false; chatNotice("Sohbet açılamadı: "+(error.message||"Hata"),true); }
     })), "Henüz arkadaşın yok. Yukarıdan kişi arayabilirsin.");
 
-    $("friendCountPill").textContent = String(uniqueFriends.length);
+    const friendCountPill = $("friendCountPill");
+    if (friendCountPill) friendCountPill.textContent = String(uniqueFriends.length);
     const meFriendsCount = $("meFriendsCount");
     if (meFriendsCount) meFriendsCount.textContent = String(uniqueFriends.length);
   } catch (error) {
