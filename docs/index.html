@@ -108,6 +108,9 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}button:focus-visib
 /* Explicit screen visibility prevents one section from remaining stacked with another. */
 .screen{display:none!important}
 .screen.active{display:block!important}
+/* Giriş yapılmadan alt gezinme görünmesin. */
+.bottom-nav{display:none}
+body.is-authenticated .bottom-nav{display:flex}
 </style>
 </head>
 <body><main class="shell">
@@ -209,6 +212,7 @@ function setAvatar(url, name) {
 }
 async function showProfile(user) {
   if (!user) return;
+  document.body.classList.add("is-authenticated");
   currentUser = user;
   $("auth").classList.remove("active");
   navigate("home");
@@ -277,8 +281,21 @@ function navigate(route) {
   window.scrollTo({top:0,behavior:"instant"});
 }
 function showAuth() {
-  $("profile").classList.remove("active");
-  $("auth").classList.add("active");
+  currentUser = null;
+  document.body.classList.remove("is-authenticated");
+  ["home","friendsPage","messagesPage","profile"].forEach(id => {
+    const screen = $(id);
+    if (screen) {
+      screen.classList.remove("active");
+      screen.style.setProperty("display", "none", "important");
+      screen.setAttribute("aria-hidden", "true");
+    }
+  });
+  const auth = $("auth");
+  auth.classList.add("active");
+  auth.style.setProperty("display", "block", "important");
+  auth.removeAttribute("aria-hidden");
+  window.scrollTo({top:0,behavior:"instant"});
 }
 $("authForm").addEventListener("submit", async (event) => {
   event.preventDefault();
