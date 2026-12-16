@@ -1,4 +1,4 @@
-name: Deploy LOW preview to GitHub Pages (fresh run)
+name: Deploy LOW preview to GitHub Pages
 on:
   push:
     branches: [main]
@@ -26,10 +26,13 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
-      - name: Upload site
+      - name: Upload site with unique artifact name
         uses: actions/upload-pages-artifact@v3
         with:
           path: docs
+          name: low-social-pages-${{ github.run_id }}
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: low-social-pages-${{ github.run_id }}
