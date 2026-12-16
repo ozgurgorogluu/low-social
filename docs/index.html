@@ -658,10 +658,12 @@ async function detectCurrentLocation(){
       const response=await fetch(url,{headers:{"Accept":"application/json"}});
       if(!response.ok)throw new Error("Konum adresi alınamadı.");
       const data=await response.json();const a=data.address||{};
-      const parts=[a.suburb||a.neighbourhood||a.quarter,a.city_district||a.town||a.city||a.province].filter(Boolean);
-      field.value=parts.join(", ")||data.display_name||"";
-      if(a.province&&profileCities.includes(a.province))$("editCity").value=a.province;
-      else if(a.city&&profileCities.includes(a.city))$("editCity").value=a.city;
+      const province=a.state||a.province||a.city||a.town||a.county||"";
+      const city=profileCities.find(name=>name.toLocaleLowerCase("tr-TR")===province.toLocaleLowerCase("tr-TR"))
+        ||profileCities.find(name=>name.toLocaleLowerCase("tr-TR")===String(a.province||"").toLocaleLowerCase("tr-TR"))
+        ||province;
+      field.value=city;
+      if(city&&profileCities.includes(city))$("editCity").value=city;
     }catch(e){field.value="";profileMessage("Konum bulundu ancak adres bilgisi alınamadı. Konumu elle yazabilirsin.",true);}
   },err=>{field.value="";profileMessage("Konum izni verilmedi veya konum alınamadı. Konumu elle yazabilirsin.",true);},{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
 }
