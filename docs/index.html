@@ -104,7 +104,11 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}button:focus-visib
 .bottom-nav button span{font-size:19px;line-height:1.1}.bottom-nav button.active{color:#d5b3ff;background:#9b5cff18}
 #profile{padding-bottom:88px}
 @media(min-width:700px){.bottom-nav{bottom:14px;border:1px solid var(--line);border-radius:18px}.home-welcome{padding-top:38px}}
-\n.standalone-page{padding:22px 0 100px;min-height:75vh}.standalone-head{display:flex;align-items:center;gap:14px;padding:15px 2px 23px}.standalone-head>button{width:42px;height:42px;border-radius:14px;border:1px solid var(--line);background:#21182f;color:#ead9ff;font-size:26px}.standalone-head h1{font-size:27px;letter-spacing:-.8px;margin:7px 0 4px}.standalone-head p{font-size:12px;color:var(--muted);margin:0}#friendsPageCard,#messagesPageCard{min-height:240px}#friendsPageCard .social-panel,#messagesPageCard .chat-panel{display:block;margin:0;padding:0;border:0}#friendsPageCard .social-panel input{margin-top:12px}#messagesPageCard .chat-messages{height:48vh}</style>
+\n.standalone-page{padding:22px 0 100px;min-height:75vh}.standalone-head{display:flex;align-items:center;gap:14px;padding:15px 2px 23px}.standalone-head>button{width:42px;height:42px;border-radius:14px;border:1px solid var(--line);background:#21182f;color:#ead9ff;font-size:26px}.standalone-head h1{font-size:27px;letter-spacing:-.8px;margin:7px 0 4px}.standalone-head p{font-size:12px;color:var(--muted);margin:0}#friendsPageCard,#messagesPageCard{min-height:240px}#friendsPageCard .social-panel,#messagesPageCard .chat-panel{display:block;margin:0;padding:0;border:0}#friendsPageCard .social-panel input{margin-top:12px}#messagesPageCard .chat-messages{height:48vh}
+/* Explicit screen visibility prevents one section from remaining stacked with another. */
+.screen{display:none!important}
+.screen.active{display:block!important}
+</style>
 </head>
 <body><main class="shell">
 <header class="top"><div class="logo">LOW</div><div class="tag">CONNECT BEYOND</div></header>
@@ -243,14 +247,34 @@ async function showProfile(user) {
 function navigate(route) {
   const valid = ["home","friends","messages","profile"];
   if (!valid.includes(route)) route = "home";
-  ["home","profile","auth","friendsPage","messagesPage"].forEach(id => $(id)?.classList.remove("active"));
-  const target = route === "friends" ? "friendsPage" : route === "messages" ? "messagesPage" : route;
-  $(target).classList.add("active");
-  if (route === "friends") { $("friendsPanel").classList.add("open"); friendPanelOpen = true; loadFriendData(); }
-  if (route === "messages") { $("messagesPanel").classList.add("open"); messagesPanelOpen = true; }
-  window.scrollTo({top:0,behavior:"smooth"});
+  const targetId = route === "friends" ? "friendsPage" : route === "messages" ? "messagesPage" : route;
+  const screens = ["auth","home","friendsPage","messagesPage","profile"];
+  screens.forEach(id => {
+    const screen = $(id);
+    if (screen) {
+      screen.classList.remove("active");
+      screen.style.setProperty("display", "none", "important");
+      screen.setAttribute("aria-hidden", "true");
+    }
+  });
+  const target = $(targetId);
+  if (target) {
+    target.classList.add("active");
+    target.style.setProperty("display", "block", "important");
+    target.removeAttribute("aria-hidden");
+  }
+  if (route === "friends") {
+    $("friendsPanel").classList.add("open");
+    friendPanelOpen = true;
+    loadFriendData();
+  }
+  if (route === "messages") {
+    $("messagesPanel").classList.add("open");
+    messagesPanelOpen = true;
+  }
   document.querySelectorAll(".bottom-nav button").forEach(button =>
     button.classList.toggle("active", button.dataset.route === route));
+  window.scrollTo({top:0,behavior:"instant"});
 }
 function showAuth() {
   $("profile").classList.remove("active");
