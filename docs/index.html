@@ -324,7 +324,10 @@ async function showProfile(user) {
   document.body.classList.add("is-authenticated");
   currentUser = user;
   $("auth").classList.remove("active");
-  navigate("home");
+  let savedRoute = "home";
+  try { savedRoute = localStorage.getItem("low_last_route") || "home"; } catch (_) {}
+  if (!["discover","rooms","messages","me","friends","profile","home","editPage"].includes(savedRoute)) savedRoute = "home";
+  navigate(savedRoute);
   const metadata = user.user_metadata || {};
   let displayName = metadata.display_name || user.email?.split("@")[0] || "LOW Üyesi";
   let bio = metadata.bio || "";
@@ -409,6 +412,7 @@ function openProfileView() {
 function navigate(route) {
   const valid = ["discover","rooms","messages","me","friends","profile","home","editPage"];
   if (!valid.includes(route)) route = "discover";
+  try { localStorage.setItem("low_last_route", route); } catch (_) {}
   const targetId = route === "friends" ? "friendsPage" : route === "messages" ? "messagesPage" : route === "rooms" ? "roomsPage" : route === "discover" ? "home" : route === "me" ? "mePage" : route === "editPage" ? "profile" : route;
   const screens = ["auth","home","roomsPage","mePage","friendsPage","messagesPage","profile"];
   screens.forEach(id => {
@@ -957,6 +961,7 @@ async function signOut() {
     showMessage(error.message, true);
     return;
   }
+  try { localStorage.removeItem("low_last_route"); } catch (_) {}
   showAuth();
   $("password").value = "";
 }
