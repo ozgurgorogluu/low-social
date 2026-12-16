@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "LOW",
+    "slug": "low-social",
+    "version": "1.0.0",
+    "scheme": "low",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.low.social"
+    },
+    "android": {
+      "package": "com.low.social",
+      "edgeToEdgeEnabled": true
+    }
+  }
+}
