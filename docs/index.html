@@ -924,9 +924,15 @@ function toggleFriends() {
   if (friendPanelOpen) loadFriendData();
 }
 function safeText(value) { return String(value ?? ""); }
+function normalizeSocialSearch(value) {
+  return String(value ?? "").toLocaleLowerCase("tr-TR")
+    .normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
+    .replace(/ı/g, "i").replace(/İ/g, "i").trim();
+}
 function makePersonRow(person, buttonText, onAction, disabled = false) {
   const row = document.createElement("div");
   row.className = "person-row";
+  row.dataset.searchText = [person.id, person.username, person.display_name].filter(Boolean).join(" ");
   const avatar = document.createElement("div");
   avatar.className = "person-avatar";
   if (person.avatar_url) {
@@ -1044,10 +1050,10 @@ function filterSocialList() {
   const input = $("socialListSearch");
   const target = $("socialListRows");
   if (!input || !target) return;
-  const term = input.value.trim().toLocaleLowerCase("tr-TR").replace(/^@/,"");
+  const term = normalizeSocialSearch(input.value.replace(/^@/,""));
   let visible = 0;
   target.querySelectorAll(".person-row").forEach(row => {
-    const haystack = (row.dataset.searchText || "").toLocaleLowerCase("tr-TR");
+    const haystack = normalizeSocialSearch((row.dataset.searchText || "") + " " + row.textContent);
     const match = !term || haystack.includes(term);
     row.hidden = !match;
     if (match) visible++;
