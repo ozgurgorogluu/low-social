@@ -431,28 +431,14 @@ async function openChat(friend){
   }
   if(!conversationId){
     // Use the user verified by Supabase Auth at request time, not a possibly stale UI user object.
-    const {data:sessionData,error:sessionError}=await client.auth.getSession();
-    if(sessionError)throw sessionError;
     const {data:authData,error:authError}=await client.auth.getUser();
     if(authError)throw authError;
-    const sessionUser=sessionData?.session?.user;
     const authenticatedUser=authData?.user;
-    if(!sessionUser || !authenticatedUser)throw new Error("Oturum doğrulanamadı. Lütfen çıkış yapıp tekrar giriş yap.");
-    const {data:authCheck,error:checkError}=await client.rpc("low_auth_diagnostic");
-    if(checkError)throw new Error("Oturum teşhis kontrolü çalışmadı: "+checkError.message);
-    const sameSessionUser=sessionUser.id===authenticatedUser.id;
-    const databaseSeesUser=authCheck?.uid===authenticatedUser.id;
-    const authenticatedRole=authCheck?.jwt_role==="authenticated";
-    if(!sameSessionUser || !databaseSeesUser || !authenticatedRole){
-      throw new Error("Oturum kontrolü başarısız. Tarayıcı oturumu: "+(sameSessionUser?"uyumlu":"uyumsuz")+
-        "; veritabanı kullanıcı doğrulaması: "+(databaseSeesUser?"uyumlu":"uyumsuz")+
-        "; erişim rolü: "+(authenticatedRole?"authenticated değil":"beklenen değil")+
-        ". Lütfen çıkış yapıp tekrar giriş yap.");
-    }
+    if(!authenticatedUser)throw new Error("Oturum doğrulanamadı. Lütfen çıkış yapıp tekrar giriş yap.");
     currentUser=authenticatedUser;
     const {data:conversation,error:createError}=await client.from("conversations")
-      .insert({conversation_type:"direct",created_by:authCheck.uid,title:null}).select("id").single();
-    if(createError)throw new Error("Sohbet kaydı reddedildi (oturum ve veritabanı kimliği eşleşiyor; rol "+authCheck.jwt_role+"): "+createError.message);
+      .insert({conversation_type:"direct",created_by:authenticatedUser.id,title:null}).select("id").single();
+    if(createError)throw createError;
     conversationId=conversation.id;
     const {error:membersError}=await client.from("conversation_members").insert([
       {conversation_id:conversationId,user_id:currentUser.id},
