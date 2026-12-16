@@ -234,7 +234,7 @@ body.is-authenticated .bottom-nav{display:flex}
 </section>
 <section id="friendsPage" class="screen standalone-page">
   <div class="standalone-head"><button type="button" onclick="navigate('home')">‹</button><div><div class="tag">LOW SOCIAL</div><h1>Arkadaşlar</h1><p>Yeni insanlarla bağlantı kur.</p></div></div>
-  <div class="card" id="friendsPageCard"><div class="social-panel" id="friendsPanel"><h2 class="social-heading">Arkadaşlarını bul</h2><input id="friendSearch" type="search" placeholder="İsim veya kullanıcı adı ara"><button class="subtle" type="button" onclick="searchPeople()">Kişileri ara</button><div id="searchResults" aria-live="polite"></div><div class="section-label">GELEN İSTEKLER</div><div id="incomingRequests" class="empty-state">Yükleniyor…</div><div class="section-label">ARKADAŞLARIM <span id="friendCountPill">0</span></div><div id="myFriends" class="empty-state">Yükleniyor…</div></div></div>
+  <div class="card" id="friendsPageCard"><div class="social-panel" id="friendsPanel"><h2 class="social-heading">Arkadaşlarını bul</h2><input id="friendSearch" type="search" placeholder="ID numarası / kullanıcı adı ile ara" oninput="searchPeople()" autocomplete="off"><div class="search-hint">Yazdıkça eşleşen kişiler burada görünür.</div><div id="searchResults" aria-live="polite"></div><div class="section-label">GELEN İSTEKLER</div><div id="incomingRequests" class="empty-state">Yükleniyor…</div><div class="section-label">ARKADAŞLARIM <span id="friendCountPill">0</span></div><div id="myFriends" class="empty-state">Yükleniyor…</div></div></div>
 </section>
 <section id="roomsPage" class="screen standalone-page">
   <div class="standalone-head"><div><div class="tag">LOW SOCIAL / CANLI</div><h1>Odalar</h1><p>Topluluğunla sesli ve görüntülü buluşma alanları.</p></div></div>
@@ -1075,17 +1075,27 @@ async function loadSocialList(kind) {
   }
 }
 
+let friendSearchTimer = null;
 async function searchPeople() {
   if (!currentUser) return;
   const term = $("friendSearch").value.trim().replace(/^@/,"");
-  if (term.length < 2) { showRows("searchResults",[], "En az 2 karakter yaz."); return; }
+  clearTimeout(friendSearchTimer);
+  if (term.length < 2) { showRows("searchResults",[], "Kişi bulmak için en az 2 karakter yaz."); return; }
   $("searchResults").textContent = "Aranıyor…";
+  friendSearchTimer = setTimeout(async () => {
   try {
-    const {data,error}=await client.from("profiles")
+    let query = client.from("profiles")
       .select("id,username,display_name,avatar_url")
       .or("display_name.ilike.%"+term+"%,username.ilike.%"+term+"%")
       .neq("id",currentUser.id).limit(20);
+    let {data,error}=await query;
     if(error)throw error;
+    // Tam UUID girildiğinde kullanıcı ID'si üzerinden de ara.
+    if (/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(term)) {
+      const byId = await client.from("profiles").select("id,username,display_name,avatar_url").eq("id",term).neq("id",currentUser.id).limit(1);
+      if (byId.error) throw byId.error;
+      data = [...(byId.data||[]), ...(data||[])].filter((p,i,a)=>a.findIndex(x=>x.id===p.id)===i);
+    }
     const {data:existing,error:requestError}=await client.from("friend_requests")
       .select("id,sender_id,receiver_id,status")
       .or("sender_id.eq."+currentUser.id+",receiver_id.eq."+currentUser.id);
@@ -1143,6 +1153,8 @@ async function searchPeople() {
   } catch(error) {
     showRows("searchResults",[], "Arama yapılamadı: "+(error.message||"Bilinmeyen hata"));
   }
+  }, 250);
+
 }
 
 
