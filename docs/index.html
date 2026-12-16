@@ -100,7 +100,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}button:focus-visib
 .feed-empty h3{font-size:16px;margin:0 0 8px}.feed-empty p{font-size:11px;line-height:1.65;color:var(--muted);margin:0 auto 16px;max-width:270px}
 .feed-empty button{border:1px solid #8155ac;background:#30203f;color:#ead9ff;border-radius:12px;padding:11px 15px;font-size:11px;font-weight:800}
 .bottom-nav{position:fixed;z-index:20;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,520px);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);gap:5px;background:rgba(12,10,18,.94);border-top:1px solid rgba(190,160,255,.16);backdrop-filter:blur(22px)}
-.bottom-nav button{border:0;background:transparent;color:#8f879d;border-radius:12px;padding:7px 3px 5px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:9px;font-weight:750}
+.bottom-nav button{flex:1;min-width:0;border:0;background:transparent;color:#8f879d;border-radius:12px;padding:7px 3px 5px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;font-weight:750}
 .bottom-nav button span{font-size:19px;line-height:1.1}.bottom-nav button.active{color:#d5b3ff;background:#9b5cff18}
 #profile{padding-bottom:88px}
 @media(min-width:700px){.bottom-nav{bottom:14px;border:1px solid var(--line);border-radius:18px}.home-welcome{padding-top:38px}}
@@ -141,6 +141,10 @@ body.is-authenticated .bottom-nav{display:flex}
   <div class="standalone-head"><button type="button" onclick="navigate('home')">‹</button><div><div class="tag">LOW SOCIAL</div><h1>Arkadaşlar</h1><p>Yeni insanlarla bağlantı kur.</p></div></div>
   <div class="card" id="friendsPageCard"></div>
 </section>
+<section id="roomsPage" class="screen standalone-page">
+  <div class="standalone-head"><div><div class="tag">LOW SOCIAL / CANLI</div><h1>Odalar</h1><p>Topluluğunla sesli ve görüntülü buluşma alanları.</p></div></div>
+  <div class="feed-empty"><div class="feed-orb">🎙</div><h3>Odalar çok yakında</h3><p>Canlı sesli ve görüntülü odalar üzerinde çalışıyoruz. Hazır olduğunda burada seni bekliyor olacak.</p></div>
+</section>
 <section id="messagesPage" class="screen standalone-page">
   <div class="standalone-head"><button type="button" onclick="navigate('home')">‹</button><div><div class="tag">LOW SOCIAL</div><h1>Mesajlar</h1><p>Özel sohbetlerin burada.</p></div></div>
   <div class="card" id="messagesPageCard"></div>
@@ -162,10 +166,10 @@ body.is-authenticated .bottom-nav{display:flex}
 </section>
 <div class="footer">LOW SOCIAL · MADE TO CONNECT</div></main>
 <nav class="bottom-nav" id="bottomNav" aria-label="Ana gezinme">
-  <button type="button" data-route="home" class="active" onclick="navigate('home')"><span>⌂</span>Ana Sayfa</button>
-  <button type="button" data-route="friends" onclick="navigate('friends')"><span>♧</span>Arkadaşlar</button>
-  <button type="button" data-route="messages" onclick="navigate('messages')"><span>▤</span>Mesajlar</button>
-  <button type="button" data-route="profile" onclick="navigate('profile')"><span>◉</span>Profil</button>
+  <button type="button" data-route="discover" class="active" onclick="navigate('discover')"><span>⌕</span>Keşfet</button>
+  <button type="button" data-route="rooms" onclick="navigate('rooms')"><span>🎙</span>Odalar</button>
+  <button type="button" data-route="messages" onclick="navigate('messages')"><span>✉</span>Mesaj</button>
+  <button type="button" data-route="me" onclick="navigate('me')"><span>◉</span>Ben</button>
 </nav>
 
 <script>
@@ -248,10 +252,10 @@ async function showProfile(user) {
 }
 
 function navigate(route) {
-  const valid = ["home","friends","messages","profile"];
-  if (!valid.includes(route)) route = "home";
-  const targetId = route === "friends" ? "friendsPage" : route === "messages" ? "messagesPage" : route;
-  const screens = ["auth","home","friendsPage","messagesPage","profile"];
+  const valid = ["discover","rooms","messages","me","friends","profile","home"];
+  if (!valid.includes(route)) route = "discover";
+  const targetId = route === "friends" ? "friendsPage" : route === "messages" ? "messagesPage" : route === "rooms" ? "roomsPage" : route === "discover" ? "home" : route === "me" ? "profile" : route;
+  const screens = ["auth","home","roomsPage","friendsPage","messagesPage","profile"];
   screens.forEach(id => {
     const screen = $(id);
     if (screen) {
@@ -276,7 +280,7 @@ function navigate(route) {
     messagesPanelOpen = true;
   }
   document.querySelectorAll(".bottom-nav button").forEach(button =>
-    button.classList.toggle("active", button.dataset.route === route));
+    button.classList.toggle("active", button.dataset.route === route || (route === "home" && button.dataset.route === "discover") || (route === "profile" && button.dataset.route === "me")));
   window.scrollTo({top:0,behavior:"instant"});
 }
 function showAuth() {
