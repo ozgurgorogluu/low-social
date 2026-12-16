@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  Image,
   KeyboardAvoidingView,
   Linking,
   Platform,
@@ -14,13 +15,17 @@ import {
   View
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
+import * as ImagePicker from "expo-image-picker";
+import { decode } from "base64-arraybuffer";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "./src/supabase";
 
 const AUTH_REDIRECT_URL = "low://auth/callback";
 
 type ScreenMode = "signin" | "signup" | "forgot" | "reset";
-type Profile = { username: string | null; display_name: string; bio: string; country_code: string };
+type Profile = { username: string | null; display_name: string; bio: string; country_code: string; avatar_url: string | null };
+type SocialProfile = { id: string; username: string | null; display_name: string; avatar_url: string | null };
+type SocialRequest = { id: string; sender_id: string; receiver_id: string; status: string; profile: SocialProfile };
 
 function getAuthParams(url: string) {
   const parsed = new URL(url);
@@ -39,9 +44,15 @@ export default function App() {
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
   const [displayName, setDisplayName] = useState("");
-  const [profile, setProfile] = useState<Profile>({ username: "", display_name: "", bio: "", country_code: "TR" });
+  const [profile, setProfile] = useState<Profile>({ username: "", display_name: "", bio: "", country_code: "TR", avatar_url: null });
   const [profileBusy, setProfileBusy] = useState(false);
   const [profileLoading, setProfileLoading] = useState(false);
+  const [avatarBusy, setAvatarBusy] = useState(false);
+  const [socialSearch, setSocialSearch] = useState("");
+  const [searchResults, setSearchResults] = useState<SocialProfile[]>([]);
+  const [incomingRequests, setIncomingRequests] = useState<SocialRequest[]>([]);
+  const [friends, setFriends] = useState<SocialRequest[]>([]);
+  const [socialBusy, setSocialBusy] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -121,7 +132,7 @@ export default function App() {
     let cancelled = false;
     setProfileLoading(true);
     supabase.from("profiles")
-      .select("username, display_name, bio, country_code")
+      .select("username, display_name, bio, country_code, avatar_url")
       .eq("id", session.user.id)
       .single()
       .then(({ data, error }) => {
@@ -130,13 +141,162 @@ export default function App() {
           username: data.username ?? "",
           display_name: data.display_name ?? "",
           bio: data.bio ?? "",
-          country_code: data.country_code ?? "TR"
+          country_code: data.country_code ?? "TR",
+          avatar_url: data.avatar_url ?? null
         });
         if (error && error.code !== "PGRST116") Alert.alert("Profil yüklenemedi", error.message);
         setProfileLoading(false);
       });
     return () => { cancelled = true; };
   }, [session?.user.id]);
+
+  useEffect(() => {
+    if (session?.user.id) void loadSocial();
+  }, [session?.user.id]);
+
+  const pickAvatar = async () => {
+    if (!session?.user.id || avatarBusy) return;
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) {
+      Alert.alert("Fotoğraf izni gerekli", "Profil fotoğrafı seçebilmek için fotoğraf arşivi izni vermelisin.");
+      return;
+    }
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images"],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.75,
+      base64: true
+    });
+    if (result.canceled || !result.assets?.[0]?.base64) return;
+    const asset = result.assets[0];
+    const mime = asset.mimeType || "image/jpeg";
+    if (!["image/jpeg", "image/png", "image/webp"].includes(mime)) {
+      Alert.alert("Desteklenmeyen dosya", "JPG, PNG veya WebP fotoğraf seç.");
+      return;
+    }
+    setAvatarBusy(true);
+    try {
+      const path = `${session.user.id}/avatar.${mime === "image/png" ? "png" : mime === "image/webp" ? "webp" : "jpg"}`;
+      const { error: uploadError } = await supabase.storage.from("avatars").upload(path, decode(asset.base64), {
+        contentType: mime,
+        cacheControl: "0",
+        upsert: true
+      });
+      if (uploadError) throw uploadError;
+      const { data } = supabase.storage.from("avatars").getPublicUrl(path);
+      const { error: updateError } = await supabase.from("profiles").update({
+        avatar_url: data.publicUrl,
+        updated_at: new Date().toISOString()
+      }).eq("id", session.user.id);
+      if (updateError) throw updateError;
+      setProfile(current => ({ ...current, avatar_url: data.publicUrl }));
+      Alert.alert("Fotoğraf güncellendi", "Profil fotoğrafın kaydedildi.");
+    } catch (error) {
+      Alert.alert("Fotoğraf yüklenemedi", error instanceof Error ? error.message : "Bir hata oluştu.");
+    } finally {
+      setAvatarBusy(false);
+    }
+  };
+
+  const loadSocial = async () => {
+    if (!session?.user.id) return;
+    setSocialBusy(true);
+    try {
+      const userId = session.user.id;
+      const { data: requestRows, error: requestError } = await supabase
+        .from("friend_requests")
+        .select("id, sender_id, receiver_id, status")
+        .or(`sender_id.eq.${userId},receiver_id.eq.${userId}`);
+      if (requestError) throw requestError;
+      const rows = requestRows ?? [];
+      const otherIds = [...new Set(rows.map(row => row.sender_id === userId ? row.receiver_id : row.sender_id))];
+      let profileMap = new Map<string, SocialProfile>();
+      if (otherIds.length) {
+        const { data: people, error: peopleError } = await supabase
+          .from("profiles")
+          .select("id, username, display_name, avatar_url")
+          .in("id", otherIds);
+        if (peopleError) throw peopleError;
+        profileMap = new Map((people ?? []).map(person => [person.id, person as SocialProfile]));
+      }
+      const pending = rows.filter(row => row.status === "pending" && row.receiver_id === userId);
+      const accepted = rows.filter(row => row.status === "accepted");
+      setIncomingRequests(pending.map(row => ({ ...row, profile: profileMap.get(row.sender_id)! })).filter(row => !!row.profile));
+      setFriends(accepted.map(row => {
+        const otherId = row.sender_id === userId ? row.receiver_id : row.sender_id;
+        return { ...row, profile: profileMap.get(otherId)! };
+      }).filter(row => !!row.profile));
+    } catch (error) {
+      Alert.alert("Arkadaşlar yüklenemedi", error instanceof Error ? error.message : "Bir hata oluştu.");
+    } finally {
+      setSocialBusy(false);
+    }
+  };
+
+  const searchPeople = async () => {
+    if (!session?.user.id || socialSearch.trim().length < 2) {
+      setSearchResults([]);
+      return;
+    }
+    setSocialBusy(true);
+    try {
+      const { data, error } = await supabase.from("profiles")
+        .select("id, username, display_name, avatar_url")
+        .ilike("username", `%${socialSearch.trim().replace(/[%_]/g, "\\  const saveProfile = async () => {")}%`)
+        .neq("id", session.user.id)
+        .limit(20);
+      if (error) throw error;
+      setSearchResults((data ?? []) as SocialProfile[]);
+    } catch (error) {
+      Alert.alert("Arama yapılamadı", error instanceof Error ? error.message : "Bir hata oluştu.");
+    } finally {
+      setSocialBusy(false);
+    }
+  };
+
+  const sendFriendRequest = async (targetId: string) => {
+    if (!session?.user.id) return;
+    setSocialBusy(true);
+    try {
+      const userId = session.user.id;
+      const { data: existing, error: checkError } = await supabase.from("friend_requests")
+        .select("id,status")
+        .or(`and(sender_id.eq.${userId},receiver_id.eq.${targetId}),and(sender_id.eq.${targetId},receiver_id.eq.${userId})`)
+        .limit(1);
+      if (checkError) throw checkError;
+      if (existing?.length) {
+        Alert.alert("İstek zaten mevcut", existing[0].status === "accepted" ? "Bu kullanıcı zaten arkadaşın." : "Bu kullanıcıyla zaten bir arkadaşlık isteğiniz var.");
+        return;
+      }
+      const { error } = await supabase.from("friend_requests").insert({ sender_id: userId, receiver_id: targetId, status: "pending" });
+      if (error) throw error;
+      Alert.alert("İstek gönderildi", "Arkadaşlık isteğin gönderildi.");
+      setSearchResults(current => current.filter(person => person.id !== targetId));
+      await loadSocial();
+    } catch (error) {
+      Alert.alert("İstek gönderilemedi", error instanceof Error ? error.message : "Bir hata oluştu.");
+    } finally {
+      setSocialBusy(false);
+    }
+  };
+
+  const respondToRequest = async (requestId: string, status: "accepted" | "rejected") => {
+    if (!session?.user.id) return;
+    setSocialBusy(true);
+    try {
+      const { error } = await supabase.from("friend_requests").update({
+        status,
+        updated_at: new Date().toISOString()
+      }).eq("id", requestId).eq("receiver_id", session.user.id);
+      if (error) throw error;
+      await loadSocial();
+    } catch (error) {
+      Alert.alert("İşlem yapılamadı", error instanceof Error ? error.message : "Bir hata oluştu.");
+    } finally {
+      setSocialBusy(false);
+    }
+  };
 
   const saveProfile = async () => {
     if (!session?.user.id) return;
@@ -274,6 +434,31 @@ export default function App() {
                 <TouchableOpacity style={styles.primaryButton} onPress={saveProfile} disabled={profileBusy}>
                   {profileBusy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.primaryText}>Profili kaydet</Text>}
                 </TouchableOpacity>
+                <View style={styles.socialSection}>
+                  <Text style={styles.sectionTitle}>Arkadaş bul</Text>
+                  <View style={styles.searchRow}>
+                    <TextInput style={[styles.input, styles.searchInput]} placeholder="Kullanıcı adı ara" placeholderTextColor="#77718B" autoCapitalize="none" value={socialSearch} onChangeText={setSocialSearch} />
+                    <TouchableOpacity style={styles.searchButton} onPress={searchPeople} disabled={socialBusy}><Text style={styles.searchButtonText}>Ara</Text></TouchableOpacity>
+                  </View>
+                  {searchResults.map(person => <View key={person.id} style={styles.personRow}>
+                    <View style={styles.personAvatar}>{person.avatar_url ? <Image source={{uri:person.avatar_url}} style={styles.personAvatarImage}/> : <Text style={styles.personAvatarText}>{(person.display_name || person.username || "?").slice(0,1).toUpperCase()}</Text>}</View>
+                    <View style={styles.personInfo}><Text style={styles.personName}>{person.display_name || person.username}</Text><Text style={styles.personHandle}>@{person.username || "kullanici"}</Text></View>
+                    <TouchableOpacity style={styles.smallAction} onPress={() => sendFriendRequest(person.id)}><Text style={styles.smallActionText}>Ekle</Text></TouchableOpacity>
+                  </View>)}
+                  <Text style={styles.sectionTitle}>Gelen istekler ({incomingRequests.length})</Text>
+                  {incomingRequests.map(request => <View key={request.id} style={styles.personRow}>
+                    <View style={styles.personInfo}><Text style={styles.personName}>{request.profile.display_name}</Text><Text style={styles.personHandle}>@{request.profile.username}</Text></View>
+                    <TouchableOpacity style={styles.smallAction} onPress={() => respondToRequest(request.id, "accepted")}><Text style={styles.smallActionText}>Kabul</Text></TouchableOpacity>
+                    <TouchableOpacity style={styles.rejectAction} onPress={() => respondToRequest(request.id, "rejected")}><Text style={styles.rejectText}>Reddet</Text></TouchableOpacity>
+                  </View>)}
+                  <Text style={styles.sectionTitle}>Arkadaşlarım ({friends.length})</Text>
+                  {friends.map(friend => <View key={friend.id} style={styles.personRow}>
+                    <View style={styles.personAvatar}>{friend.profile.avatar_url ? <Image source={{uri:friend.profile.avatar_url}} style={styles.personAvatarImage}/> : <Text style={styles.personAvatarText}>{(friend.profile.display_name || friend.profile.username || "?").slice(0,1).toUpperCase()}</Text>}</View>
+                    <View style={styles.personInfo}><Text style={styles.personName}>{friend.profile.display_name}</Text><Text style={styles.personHandle}>@{friend.profile.username}</Text></View>
+                    <Text style={styles.friendStatus}>Arkadaş</Text>
+                  </View>)}
+                  {socialBusy ? <ActivityIndicator color="#C084FC" /> : null}
+                </View>
               </>}
               <TouchableOpacity style={styles.secondaryButton} onPress={signOut}>
                 <Text style={styles.secondaryText}>Çıkış yap</Text>
@@ -337,6 +522,30 @@ const styles = StyleSheet.create({
   info: { color: "#D6D0E2", fontSize: 15, lineHeight: 23, marginVertical: 14 },
   fieldLabel: { color: "#C4B5FD", fontSize: 12, fontWeight: "700", marginBottom: 7, marginTop: 5 },
   bioInput: { minHeight: 90, textAlignVertical: "top" },
+  avatarWrap: { alignItems: "center", marginBottom: 20 },
+  avatar: { width: 104, height: 104, borderRadius: 52, backgroundColor: "#251A35" },
+  avatarPlaceholder: { width: 104, height: 104, borderRadius: 52, backgroundColor: "#2A1B3D", alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: "#A855F7" },
+  avatarInitial: { color: "#FFFFFF", fontSize: 38, fontWeight: "800" },
+  avatarButton: { backgroundColor: "#39234F", borderRadius: 20, paddingHorizontal: 18, paddingVertical: 10, marginTop: 10 },
+  avatarButtonText: { color: "#E9D5FF", fontWeight: "700", fontSize: 13 },
+  socialSection: { marginTop: 26, paddingTop: 18, borderTopWidth: 1, borderTopColor: "#35234F" },
+  sectionTitle: { color: "#E9D5FF", fontSize: 15, fontWeight: "800", marginTop: 16, marginBottom: 10 },
+  searchRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  searchInput: { flex: 1, marginBottom: 0 },
+  searchButton: { backgroundColor: "#8B35D6", borderRadius: 12, paddingHorizontal: 16, paddingVertical: 15 },
+  searchButtonText: { color: "#FFFFFF", fontWeight: "800" },
+  personRow: { flexDirection: "row", alignItems: "center", paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: "#2B2039", gap: 9 },
+  personAvatar: { width: 38, height: 38, borderRadius: 19, backgroundColor: "#35234F", alignItems: "center", justifyContent: "center", overflow: "hidden" },
+  personAvatarImage: { width: 38, height: 38, borderRadius: 19 },
+  personAvatarText: { color: "#FFFFFF", fontWeight: "800" },
+  personInfo: { flex: 1 },
+  personName: { color: "#FFFFFF", fontWeight: "700", fontSize: 13 },
+  personHandle: { color: "#A9A1B8", fontSize: 11, marginTop: 2 },
+  smallAction: { backgroundColor: "#7132A8", borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8 },
+  smallActionText: { color: "#FFFFFF", fontSize: 11, fontWeight: "800" },
+  rejectAction: { paddingHorizontal: 8, paddingVertical: 8 },
+  rejectText: { color: "#F0ABFC", fontSize: 11, fontWeight: "700" },
+  friendStatus: { color: "#C4B5FD", fontSize: 11, fontWeight: "700" },
   input: { backgroundColor: "#0D0916", borderWidth: 1, borderColor: "#3B2B51", color: "#FFFFFF", borderRadius: 13, paddingHorizontal: 15, paddingVertical: 15, marginBottom: 12, fontSize: 15 },
   primaryButton: { backgroundColor: "#8B35D6", borderRadius: 14, paddingVertical: 16, alignItems: "center", marginTop: 8 },
   primaryText: { color: "#FFFFFF", fontSize: 16, fontWeight: "800" },
