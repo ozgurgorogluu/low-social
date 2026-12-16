@@ -139,7 +139,10 @@ body.is-authenticated .bottom-nav{display:flex}
 .gallery-thumb.selected{border:2px solid #c18aff;box-shadow:0 0 0 2px #9b5cff33}
 .profile-identity{display:flex;align-items:center;justify-content:space-between;padding:5px 2px 2px}
 .profile-identity b{font-size:16px}
-\n/* Temel bilgiler düzenleme sayfası */\n.edit-page{display:none;padding:18px 0 110px}.edit-page.open{display:block}.edit-page-head{display:flex;align-items:center;gap:13px;padding:4px 0 20px}.edit-page-head>button{width:42px;height:42px;border:1px solid var(--line);border-radius:13px;background:#21182f;color:#fff;font-size:25px}.edit-page-head h2{font-size:23px;margin:0 0 4px}.edit-page-head p{margin:0;color:var(--muted);font-size:12px}.edit-fields{padding:18px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(155deg,#191525,#100e18)}.edit-fields input,.edit-fields select,.edit-fields textarea{width:100%;margin:0 0 5px;background:#0b0911;border:1px solid rgba(199,174,231,.17);border-radius:13px;padding:14px;color:#fff;font:inherit;font-size:14px}.edit-fields select{color-scheme:dark}.edit-fields textarea{min-height:90px;resize:vertical}.edit-fields label{margin-top:17px}.location-row{display:flex;gap:8px}.location-row input{min-width:0;flex:1}.location-button{border:1px solid #68468d;border-radius:12px;background:#30203f;color:#ead9ff;padding:0 11px;font-size:11px;font-weight:800;white-space:nowrap}.edit-fields .primary{margin-top:20px}\n</style>
+
+/* Temel bilgiler düzenleme sayfası */
+.edit-page{display:none;padding:18px 0 110px}.edit-page.open{display:block}.edit-page-head{display:flex;align-items:center;gap:13px;padding:4px 0 20px}.edit-page-head>button{width:42px;height:42px;border:1px solid var(--line);border-radius:13px;background:#21182f;color:#fff;font-size:25px}.edit-page-head h2{font-size:23px;margin:0 0 4px}.edit-page-head p{margin:0;color:var(--muted);font-size:12px}.edit-fields{padding:18px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(155deg,#191525,#100e18)}.edit-fields input,.edit-fields select,.edit-fields textarea{width:100%;margin:0 0 5px;background:#0b0911;border:1px solid rgba(199,174,231,.17);border-radius:13px;padding:14px;color:#fff;font:inherit;font-size:14px}.edit-fields select{color-scheme:dark}.edit-fields textarea{min-height:90px;resize:vertical}.edit-fields label{margin-top:17px}.location-row{display:flex;gap:8px}.location-row input{min-width:0;flex:1}.location-button{border:1px solid #68468d;border-radius:12px;background:#30203f;color:#ead9ff;padding:0 11px;font-size:11px;font-weight:800;white-space:nowrap}.edit-fields .primary{margin-top:20px}
+</style>
 </head>
 <body><main class="shell">
 
@@ -248,7 +251,8 @@ function setMode(next) {
   $("toast").style.display = "none";
   $("name").required = next === "signup";
 }
-let currentUser = null;\ninitProfileChoices();
+let currentUser = null;
+initProfileChoices();
 let currentAvatarUrl = "";
 function setAvatar(url, name) {
   const avatar = $("avatarLetter");
@@ -300,7 +304,15 @@ async function showProfile(user) {
   $("profileName").textContent = displayName;
   $("profileEmail").textContent = user.email || "";
   $("editDisplayName").value = displayName;
-  $("editBio").value = bio;\n  const extra=metadata.profile_details||{};\n  $("editBirthday").value=extra.birthday||"";\n  $("editHeight").value=extra.height||"";\n  $("editWeight").value=extra.weight||"";\n  $("editProfession").value=extra.profession||"";\n  $("editNationality").value=extra.nationality||"";\n  $("editLocation").value=extra.location||"";\n  $("editCity").value=extra.city||"";
+  $("editBio").value = bio;
+  const extra=metadata.profile_details||{};
+  $("editBirthday").value=extra.birthday||"";
+  $("editHeight").value=extra.height||"";
+  $("editWeight").value=extra.weight||"";
+  $("editProfession").value=extra.profession||"";
+  $("editNationality").value=extra.nationality||"";
+  $("editLocation").value=extra.location||"";
+  $("editCity").value=extra.city||"";
   $("profileBio").textContent = bio;
   $("profileBio").style.display = bio ? "block" : "none";
   setAvatar(avatarUrl, displayName);
@@ -329,7 +341,8 @@ function navigate(route) {
     target.style.setProperty("display", "block", "important");
     target.removeAttribute("aria-hidden");
   }
-  if(route==="editPage") $("editPage").classList.add("open");\n  if (route === "friends") {
+  if(route==="editPage") $("editPage").classList.add("open");
+  if (route === "friends") {
     $("friendsPanel").classList.add("open");
     friendPanelOpen = true;
     loadFriendData();
@@ -508,7 +521,8 @@ async function saveProfile() {
   if (!currentUser) return;
   const button = $("saveProfile");
   const displayName = $("editDisplayName").value.trim();
-  const bio = $("editBio").value.trim();\n  const profileDetails={birthday:$("editBirthday").value,height:$("editHeight").value,weight:$("editWeight").value,profession:$("editProfession").value.trim(),nationality:$("editNationality").value.trim(),location:$("editLocation").value.trim(),city:$("editCity").value.trim()};
+  const bio = $("editBio").value.trim();
+  const profileDetails={birthday:$("editBirthday").value,height:$("editHeight").value,weight:$("editWeight").value,profession:$("editProfession").value.trim(),nationality:$("editNationality").value.trim(),location:$("editLocation").value.trim(),city:$("editCity").value.trim()};
   const file = $("avatarFile").files?.[0];
   if (displayName.length < 2) {
     profileMessage("Görünen ad en az 2 karakter olmalı.", true);
