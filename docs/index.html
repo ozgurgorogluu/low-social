@@ -104,7 +104,8 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}button:focus-visib
 .bottom-nav button span{font-size:19px;line-height:1.1}.bottom-nav button.active{color:#d5b3ff;background:#9b5cff18}
 #profile{padding-bottom:88px}
 @media(min-width:700px){.bottom-nav{bottom:14px;border:1px solid var(--line);border-radius:18px}.home-welcome{padding-top:38px}}
-\n.standalone-page{padding:22px 0 100px;min-height:75vh}.standalone-head{display:flex;align-items:center;gap:14px;padding:15px 2px 23px}.standalone-head>button{width:42px;height:42px;border-radius:14px;border:1px solid var(--line);background:#21182f;color:#ead9ff;font-size:26px}.standalone-head h1{font-size:27px;letter-spacing:-.8px;margin:7px 0 4px}.standalone-head p{font-size:12px;color:var(--muted);margin:0}#friendsPageCard,#messagesPageCard{min-height:240px}#friendsPageCard .social-panel,#messagesPageCard .chat-panel{display:block;margin:0;padding:0;border:0}#friendsPageCard .social-panel input{margin-top:12px}#messagesPageCard .chat-messages{height:48vh}
+
+.standalone-page{padding:22px 0 100px;min-height:75vh}.standalone-head{display:flex;align-items:center;gap:14px;padding:15px 2px 23px}.standalone-head>button{width:42px;height:42px;border-radius:14px;border:1px solid var(--line);background:#21182f;color:#ead9ff;font-size:26px}.standalone-head h1{font-size:27px;letter-spacing:-.8px;margin:7px 0 4px}.standalone-head p{font-size:12px;color:var(--muted);margin:0}#friendsPageCard,#messagesPageCard{min-height:240px}#friendsPageCard .social-panel,#messagesPageCard .chat-panel{display:block;margin:0;padding:0;border:0}#friendsPageCard .social-panel input{margin-top:12px}#messagesPageCard .chat-messages{height:48vh}
 /* Ben sekmesi */
 .me-page{padding:30px 0 110px;min-height:75vh}
 .me-identity{display:flex;flex-direction:column;align-items:center;text-align:center;padding:30px 18px 24px;border:1px solid var(--line);border-radius:22px;background:radial-gradient(ellipse at 50% 0%,#39204f66,transparent 68%),#12101a}
@@ -442,7 +443,8 @@ async function uploadGalleryPhoto(input){
   }catch(error){profileMessage(error.message||"Fotoğraf yüklenemedi.",true);}
   finally{input.value="";}
 }
-\nfunction toggleEdit(force) {
+
+function toggleEdit(force) {
   const panel = $("editPanel");
   const open = typeof force === "boolean" ? force : !panel.classList.contains("open");
   panel.classList.toggle("open", open);
@@ -496,7 +498,8 @@ async function saveProfile() {
       updated_at: new Date().toISOString()
     }, { onConflict: "id" });
     if (profileError) throw profileError;
-    currentAvatarUrl = avatarUrl;\n    pendingAvatarUrl = null;
+    currentAvatarUrl = avatarUrl;
+    pendingAvatarUrl = null;
     $("homeAvatar").innerHTML = "";
     if (avatarUrl) { const homeImg = document.createElement("img"); homeImg.src = avatarUrl; homeImg.alt = ""; $("homeAvatar").appendChild(homeImg); }
     else $("homeAvatar").textContent = displayName.charAt(0).toUpperCase();
