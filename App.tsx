@@ -243,7 +243,7 @@ export default function App() {
     try {
       const { data, error } = await supabase.from("profiles")
         .select("id, username, display_name, avatar_url")
-        .ilike("username", `%${socialSearch.trim().replace(/[%_]/g, "\\  const saveProfile = async () => {")}%`)
+        .ilike("username", `%${socialSearch.trim().replace(/[%_]/g, "")}%`)
         .neq("id", session.user.id)
         .limit(20);
       if (error) throw error;
@@ -423,6 +423,12 @@ export default function App() {
               <Text style={styles.heading}>Profilim</Text>
               <Text style={styles.muted}>{session.user.email}</Text>
               {profileLoading ? <ActivityIndicator color="#C084FC" /> : <>
+                <View style={styles.avatarWrap}>
+                  {profile.avatar_url ? <Image source={{ uri: profile.avatar_url }} style={styles.avatar} /> : <View style={styles.avatarPlaceholder}><Text style={styles.avatarInitial}>{(profile.display_name || profile.username || "L").slice(0,1).toUpperCase()}</Text></View>}
+                  <TouchableOpacity style={styles.avatarButton} onPress={pickAvatar} disabled={avatarBusy}>
+                    {avatarBusy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.avatarButtonText}>Fotoğrafı değiştir</Text>}
+                  </TouchableOpacity>
+                </View>
                 <Text style={styles.fieldLabel}>Kullanıcı adı</Text>
                 <TextInput style={styles.input} placeholder="kullanici_adi" placeholderTextColor="#77718B" autoCapitalize="none" value={profile.username ?? ""} onChangeText={value => setProfile(current => ({ ...current, username: value }))} />
                 <Text style={styles.fieldLabel}>Görünen ad</Text>
