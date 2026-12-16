@@ -178,6 +178,9 @@ body.is-authenticated .bottom-nav{display:flex}
 #profile .profile-identity{display:none!important}
 
 .photo-source-backdrop{position:fixed;inset:0;z-index:1000;background:#000b;display:flex;align-items:flex-end;justify-content:center;padding:16px}.photo-source-backdrop[hidden]{display:none!important}.photo-source-sheet{width:min(100%,460px);padding:19px;border:1px solid #5b4475;border-radius:20px;background:#171221;box-shadow:0 12px 50px #0009}.photo-source-sheet h3{margin:0 0 13px;font-size:17px}.photo-source-sheet button{width:100%;padding:15px;margin-top:8px;border:1px solid #49345f;border-radius:13px;background:#251b32;color:#fff;text-align:left;font:inherit}.photo-source-sheet button.cancel{text-align:center;background:transparent;color:#b9adca}
+
+.special-upload-progress{position:fixed;left:16px;right:16px;bottom:22px;z-index:9999;padding:14px 16px;border:1px solid #725b91;border-radius:14px;background:#171321;color:#fff;box-shadow:0 8px 30px #0008}
+.special-upload-progress[hidden]{display:none!important}.special-upload-progress-head{display:flex;justify-content:space-between;gap:12px;margin-bottom:9px;font-size:13px}.special-upload-progress-track{height:8px;border-radius:99px;background:#393044;overflow:hidden}.special-upload-progress-fill{height:100%;width:0;background:linear-gradient(90deg,#9b78d1,#d6b8ff);transition:width .18s}
 </style>
 </head>
 <body><main class="shell">
@@ -412,6 +415,15 @@ function countryFlag(country){
 }
 let activeSpecialAlbumId=null;
 function specialAlbumNotice(message,isError=false){const el=$("specialAlbumToast");if(el){el.textContent=message;el.style.color=isError?"#ff9bad":"#d8c4f5";}}
+function setSpecialAlbumProgress(percent,label){
+ let box=$("specialAlbumProgress");
+ if(!box){box=document.createElement("div");box.id="specialAlbumProgress";box.className="special-upload-progress";box.innerHTML='<div class="special-upload-progress-head"><span class="special-upload-progress-label"></span><strong class="special-upload-progress-value">0%</strong></div><div class="special-upload-progress-track"><div class="special-upload-progress-fill"></div></div>';document.body.appendChild(box);}
+ box.hidden=false;box.querySelector(".special-upload-progress-label").textContent=label;box.querySelector(".special-upload-progress-value").textContent=Math.round(percent)+"%";box.querySelector(".special-upload-progress-fill").style.width=Math.max(0,Math.min(100,percent))+"%";
+}
+function hideSpecialAlbumProgress(){const box=$("specialAlbumProgress");if(box)box.hidden=true;}
+function uploadWithProgress(bucket,path,file,contentType,onProgress){
+ return client.storage.from(bucket).upload(path,file,{contentType,upsert:false,onUploadProgress:event=>onProgress(event.loaded,event.total||file.size)});
+}
 async function createSpecialAlbum(){
  if(!currentUser)return;
  const title=prompt("Albüm adı:");if(title===null)return;
@@ -471,21 +483,26 @@ async function makeBlurredPreview(file){
 }
 async function uploadSpecialAlbumPhotos(input){
  const files=Array.from(input.files||[]);if(!files.length||!currentUser||!activeSpecialAlbumId)return;
+ const total=files.length;let completed=0;
  try{
-  for(const file of files){
+  for(let index=0;index<total;index++){
+   const file=files[index];
    if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>10*1024*1024)throw new Error("Fotoğraflar JPG, PNG veya WEBP ve en fazla 10 MB olmalı.");
    const id=crypto.randomUUID(),ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
    const originalPath=currentUser.id+"/"+activeSpecialAlbumId+"/"+id+"."+ext;
    const previewPath=currentUser.id+"/"+activeSpecialAlbumId+"/"+id+".jpg";
+   setSpecialAlbumProgress(completed/total*100,"Fotoğraf "+(index+1)+"/"+total+" hazırlanıyor…");
    const preview=await makeBlurredPreview(file);
-   let r=await client.storage.from("special-album-previews").upload(previewPath,preview,{contentType:"image/jpeg",upsert:false});if(r.error)throw r.error;
+   let r=await uploadWithProgress("special-album-previews",previewPath,preview,"image/jpeg",(loaded,size)=>setSpecialAlbumProgress((completed+(loaded/size)*0.45)/total*100,"Fotoğraf "+(index+1)+"/"+total+" yükleniyor…"));if(r.error)throw r.error;
    r=await client.from("special_album_photos").insert({id,album_id:activeSpecialAlbumId,owner_id:currentUser.id,preview_path:previewPath});if(r.error)throw r.error;
-   r=await client.storage.from("special-album-originals").upload(originalPath,file,{contentType:file.type,upsert:false});if(r.error)throw r.error;
+   r=await uploadWithProgress("special-album-originals",originalPath,file,file.type,(loaded,size)=>setSpecialAlbumProgress((completed+0.5+(loaded/size)*0.5)/total*100,"Fotoğraf "+(index+1)+"/"+total+" yükleniyor…"));if(r.error)throw r.error;
    r=await client.from("special_album_originals").insert({photo_id:id,album_id:activeSpecialAlbumId,owner_id:currentUser.id,original_path:originalPath});if(r.error)throw r.error;
+   completed++;
+   setSpecialAlbumProgress(completed/total*100,total+" fotoğraftan "+completed+" tanesi yüklendi");
   }
   specialAlbumNotice("Fotoğraflar yüklendi. Arkadaş olmayanlar yalnızca bulanık önizlemeyi görebilir.");await loadSpecialAlbums();
  }catch(error){specialAlbumNotice("Fotoğraf yüklenemedi: "+(error.message||"Hata"),true);}
- finally{input.value="";activeSpecialAlbumId=null;}
+ finally{setTimeout(hideSpecialAlbumProgress,900);input.value="";activeSpecialAlbumId=null;}
 }
 function renderPublicProfile(user,name,bio,details){
   const d=details||{},gender=$("publicGender"),vip=Math.max(0,Math.min(5,Number(d.vip_level)||0));
