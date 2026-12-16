@@ -368,6 +368,7 @@ function setMode(next) {
 let currentUser = null;
 let currentAvatarUrl = "";
 let presenceHeartbeat = null;
+let presenceDisplayTimer = null;
 let presenceChannel = null;
 function setAvatar(url, name) {
   const avatar = $("avatarLetter");
@@ -385,6 +386,7 @@ function setAvatar(url, name) {
 async function showProfile(user) {
   if (!user) return;
   if(presenceHeartbeat)clearInterval(presenceHeartbeat);
+  if(presenceDisplayTimer)clearInterval(presenceDisplayTimer);
   if(presenceChannel){client.removeChannel(presenceChannel);presenceChannel=null;}
   document.body.classList.add("is-authenticated");
   currentUser = user;
@@ -952,12 +954,14 @@ function normalizeSocialSearch(value) {
 function startPresenceTracking(userId) {
   const beat=async()=>{if(document.visibilityState!=="visible"||!currentUser||currentUser.id!==userId)return;try{const {error}=await client.from("profiles").update({last_seen_at:new Date().toISOString()}).eq("id",userId);if(error)console.warn("Aktiflik güncellenemedi:",error.message);}catch(e){console.warn(e);}};
   presenceHeartbeat=setInterval(beat,60000);
+  presenceDisplayTimer=setInterval(()=>{document.querySelectorAll(".person-row[data-person-id]").forEach(row=>{const active=row.querySelector(".person-status");if(!active)return;const last=row.dataset.lastSeenAt;const online=last&&Date.now()-new Date(last).getTime()<120000;active.className="person-status "+(online?"online":"offline");active.textContent=personLastActive(last);});},30000);
   document.addEventListener("visibilitychange",beat);
   window.addEventListener("focus",beat);
   presenceChannel=client.channel("profile-presence-"+userId)
     .on("postgres_changes",{event:"UPDATE",schema:"public",table:"profiles"},payload=>{
       const p=payload.new;if(!p?.id)return;
       document.querySelectorAll('.person-row[data-person-id="'+p.id+'"]').forEach(row=>{
+        row.dataset.lastSeenAt=p.last_seen_at||"";
         const active=row.querySelector(".person-status");if(!active)return;
         active.className="person-status "+(p.last_seen_at&&Date.now()-new Date(p.last_seen_at).getTime()<120000?"online":"offline");
         active.textContent=personLastActive(p.last_seen_at);
@@ -974,16 +978,15 @@ function calculatePersonAge(birthday) {
 function personLastActive(value) {
   if(!value)return "Son aktiflik bilinmiyor";
   const date=new Date(value);if(Number.isNaN(date.getTime()))return "Son aktiflik bilinmiyor";
-  const diff=Math.max(0,Date.now()-date.getTime());
-  if(diff<120000)return "● Şu an aktif";
-  if(diff<3600000)return "Son aktif: "+Math.floor(diff/60000)+" dk önce";
-  if(diff<86400000)return "Son aktif: "+date.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"});
-  return "Son aktif: "+date.toLocaleDateString("tr-TR",{day:"2-digit",month:"short"})+" "+date.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"});
+  if(Date.now()-date.getTime()<120000)return "● Şu an aktif";
+  const sameDay=date.toDateString()===new Date().toDateString();
+  return "Son aktif: "+(sameDay?"":date.toLocaleDateString("tr-TR",{day:"2-digit",month:"short"})+" ")+date.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"});
 }
 function makePersonRow(person, buttonText, onAction, disabled = false) {
   const row = document.createElement("div");
   row.className = "person-row";
   row.dataset.personId = person.id || "";
+  row.dataset.lastSeenAt = person.last_seen_at || "";
   row.dataset.searchText = [person.id, person.username, person.display_name].filter(Boolean).join(" ");
   const avatar = document.createElement("div");
   avatar.className = "person-avatar";
