@@ -123,6 +123,21 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}button:focus-visib
 /* Giriş yapılmadan alt gezinme görünmesin. */
 .bottom-nav{display:none}
 body.is-authenticated .bottom-nav{display:flex}
+
+/* Profile photo gallery */
+#profile .profile-card{padding:14px;margin-top:18px}
+.profile-photo-stage{height:min(43vh,390px);min-height:245px;position:relative;overflow:hidden;border-radius:17px;background:#0b0911;border:1px solid rgba(195,164,255,.18)}
+.profile-main-photo{width:100%;height:100%;border:0;border-radius:0;box-shadow:none;display:grid;place-items:center;font-size:58px}
+.profile-main-photo img{width:100%;height:100%;object-fit:cover;border-radius:0}
+.profile-pencil{position:absolute;right:12px;top:12px;width:42px;height:42px;border:1px solid #ffffff40;border-radius:13px;background:#100c19cc;color:white;font-size:22px;backdrop-filter:blur(12px)}
+.profile-gallery-wrap{overflow-x:auto;margin:12px 0 14px}
+.profile-gallery{display:flex;gap:9px;min-height:74px}
+.gallery-add,.gallery-thumb{width:74px;height:74px;flex:0 0 74px;border-radius:12px;border:1px solid rgba(195,164,255,.22);overflow:hidden;background:#191426;color:#d8baff}
+.gallery-add{font-size:34px;display:grid;place-items:center;border-style:dashed}
+.gallery-thumb{padding:0}.gallery-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.gallery-thumb.selected{border:2px solid #c18aff;box-shadow:0 0 0 2px #9b5cff33}
+.profile-identity{display:flex;align-items:center;justify-content:space-between;padding:5px 2px 2px}
+.profile-identity b{font-size:16px}
 </style>
 </head>
 <body><main class="shell">
@@ -165,9 +180,12 @@ body.is-authenticated .bottom-nav{display:flex}
   <div class="card" id="messagesPageCard"></div>
 </section>
 <section id="profile" class="screen">
-<div class="hero" style="padding-top:35px;padding-bottom:22px;text-align:left"><div class="tag" style="margin-bottom:12px">LOW SOCIAL / HESABIN</div><h1>Tekrar hoş geldin.<br>Şimdi bağlan.</h1><p>LOW hesabınla giriş yaptın.</p></div>
-<div class="card"><div class="profile-head"><div class="avatar" id="avatarLetter">L</div><div style="min-width:0"><b id="profileName">LOW Üyesi</b><div class="handle" id="profileEmail"></div></div><span class="pill">AKTİF</span></div>
-<div class="profile-actions" style="justify-content:flex-end;margin:0 0 14px"><button class="subtle" type="button" onclick="toggleEdit()" aria-label="Profili düzenle" title="Profili düzenle" style="flex:0 0 42px;width:42px;height:42px;padding:0;border-radius:13px;font-size:20px">✎</button></div><div class="edit-panel" id="editPanel"><h2 class="edit-title">Profilini düzenle</h2><label>Profil fotoğrafı</label><input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp"><div class="field-hint">JPG, PNG veya WEBP · En fazla 2 MB</div><label>Görünen ad</label><input id="editDisplayName" maxlength="40" placeholder="Adın"><label>Hakkında</label><textarea id="editBio" maxlength="160" placeholder="Kendinden kısaca bahset..."></textarea><div class="field-hint">En fazla 160 karakter.</div><button class="primary" id="saveProfile" type="button" onclick="saveProfile()">Değişiklikleri kaydet</button><button class="subtle" type="button" onclick="toggleEdit(false)">Vazgeç</button><div class="toast" id="profileToast" role="status" aria-live="polite"></div></div><div id="profileBio" style="display:none;color:var(--muted);font-size:13px;line-height:1.5;margin:4px 0 14px"></div><div class="statrow"><div class="stat"><b>0</b><small>ARKADAŞ</small></div><div class="stat"><b>0</b><small>SOHBET</small></div><div class="stat"><b>0</b><small>ODA</small></div></div>
+<div class="card profile-card">
+  <div class="profile-photo-stage"><div class="avatar profile-main-photo" id="avatarLetter">L</div><button class="profile-pencil" type="button" onclick="toggleEdit()" aria-label="Profili düzenle" title="Profili düzenle">✎</button></div>
+  <div class="profile-gallery-wrap"><div class="profile-gallery" id="avatarGallery"><button class="gallery-add" type="button" onclick="document.getElementById('avatarFile').click()" aria-label="Fotoğraf ekle">+</button></div></div>
+  <div class="profile-identity"><div style="min-width:0"><b id="profileName">LOW Üyesi</b><div class="handle" id="profileEmail"></div></div><span class="pill">AKTİF</span></div>
+  <input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp" hidden onchange="uploadGalleryPhoto(this)">
+  <div class="edit-panel" id="editPanel"><h2 class="edit-title">Profilini düzenle</h2><label>Görünen ad</label><input id="editDisplayName" maxlength="40" placeholder="Adın"><label>Hakkında</label><textarea id="editBio" maxlength="160" placeholder="Kendinden kısaca bahset..."></textarea><div class="field-hint">En fazla 160 karakter.</div><button class="primary" id="saveProfile" type="button" onclick="saveProfile()">Değişiklikleri kaydet</button><button class="subtle" type="button" onclick="toggleEdit(false)">Vazgeç</button><div class="toast" id="profileToast" role="status" aria-live="polite"></div></div><div id="profileBio" style="display:none;color:var(--muted);font-size:13px;line-height:1.5;margin:4px 0 14px"></div><div class="statrow"><div class="stat"><b>0</b><small>ARKADAŞ</small></div><div class="stat"><b>0</b><small>SOHBET</small></div><div class="stat"><b>0</b><small>ODA</small></div></div>
 <div class="feature" style="cursor:pointer" onclick="navigate('friends')"><div class="ico">👥</div><div><b>Arkadaşlar</b><small>Yeni insanlarla bağlantı kur</small></div><span class="pill" id="friendCountPill">Aç</span></div><div class="social-panel" id="friendsPanel"><h2 class="social-heading">Arkadaşlarını bul</h2><input id="friendSearch" type="search" placeholder="İsim veya kullanıcı adı ara"><button class="subtle" type="button" onclick="searchPeople()">Kişileri ara</button><div id="searchResults" aria-live="polite"></div><div class="section-label">GELEN İSTEKLER</div><div id="incomingRequests" class="empty-state">Yükleniyor…</div><div class="section-label">ARKADAŞLARIM</div><div id="myFriends" class="empty-state">Yükleniyor…</div></div>
 <div class="feature" style="cursor:pointer" onclick="navigate('messages')"><div class="ico">💬</div><div><b>Mesajlar</b><small>Arkadaşlarınla özel sohbet et</small></div><span class="pill" id="messageCountPill">Aç</span></div>
 <div class="feature"><div class="ico">🎙️</div><div><b>Sesli odalar</b><small>Topluluğa katıl ve konuş</small></div><span class="pill">Yakında</span></div>
@@ -379,7 +397,48 @@ async function forgotPassword() {
     showMessage(error?.message || "Şifre sıfırlama isteği gönderilemedi.", true);
   }
 }
-function toggleEdit(force) {
+
+let pendingAvatarUrl = null;
+let galleryImages = [];
+async function loadAvatarGallery(){
+  if(!currentUser)return;
+  const gallery=$("avatarGallery");
+  gallery.replaceChildren();
+  const add=document.createElement("button");add.type="button";add.className="gallery-add";add.textContent="+";add.setAttribute("aria-label","Fotoğraf ekle");add.onclick=()=>$("avatarFile").click();gallery.appendChild(add);
+  try{
+    const {data,error}=await client.storage.from("avatars").list(currentUser.id,{limit:60,sortBy:{column:"created_at",order:"desc"}});
+    if(error)throw error;
+    galleryImages=(data||[]).filter(x=>x.name && !x.name.startsWith("." )).map(x=>{
+      const path=currentUser.id+"/"+x.name;const pub=client.storage.from("avatars").getPublicUrl(path).data.publicUrl;
+      return {path,url:pub};
+    });
+    galleryImages.forEach(item=>{
+      const b=document.createElement("button");b.type="button";b.className="gallery-thumb"+(item.url===currentAvatarUrl?" selected":"");
+      const img=document.createElement("img");img.src=item.url;img.alt="Yüklenen fotoğraf";b.appendChild(img);b.onclick=()=>selectGalleryPhoto(item.url);gallery.appendChild(b);
+    });
+  }catch(error){console.warn("Fotoğraf galerisi yüklenemedi:",error.message);}
+}
+function selectGalleryPhoto(url){
+  pendingAvatarUrl=url;setAvatar(url,$("profileName").textContent);
+  document.querySelectorAll(".gallery-thumb").forEach(b=>b.classList.toggle("selected",b.querySelector("img")?.src===url));
+  profileMessage("Fotoğraf seçildi. Profiline uygulamak için değişiklikleri kaydet.");
+}
+async function uploadGalleryPhoto(input){
+  const file=input.files?.[0];if(!file||!currentUser)return;
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>2*1024*1024){profileMessage("JPG, PNG veya WEBP formatında, en fazla 2 MB fotoğraf seç.",true);input.value="";return;}
+  try{
+    const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+    const path=currentUser.id+"/photo-"+Date.now()+"."+ext;
+    const {error}=await client.storage.from("avatars").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});
+    if(error)throw error;
+    const url=client.storage.from("avatars").getPublicUrl(path).data.publicUrl+"?v="+Date.now();
+    pendingAvatarUrl=url;setAvatar(url,$("profileName").textContent);
+    await loadAvatarGallery();
+    profileMessage("Fotoğraf yüklendi. Seçili fotoğrafı profilinde kullanmak için değişiklikleri kaydet.");
+  }catch(error){profileMessage(error.message||"Fotoğraf yüklenemedi.",true);}
+  finally{input.value="";}
+}
+\nfunction toggleEdit(force) {
   const panel = $("editPanel");
   const open = typeof force === "boolean" ? force : !panel.classList.contains("open");
   panel.classList.toggle("open", open);
@@ -433,7 +492,7 @@ async function saveProfile() {
       updated_at: new Date().toISOString()
     }, { onConflict: "id" });
     if (profileError) throw profileError;
-    currentAvatarUrl = avatarUrl;
+    currentAvatarUrl = avatarUrl;\n    pendingAvatarUrl = null;
     $("homeAvatar").innerHTML = "";
     if (avatarUrl) { const homeImg = document.createElement("img"); homeImg.src = avatarUrl; homeImg.alt = ""; $("homeAvatar").appendChild(homeImg); }
     else $("homeAvatar").textContent = displayName.charAt(0).toUpperCase();
