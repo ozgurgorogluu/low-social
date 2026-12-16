@@ -19,7 +19,14 @@ label{display:block;font-size:12px;color:#c9c0d8;margin:14px 0 7px}input{width:1
 .social-panel{display:none;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}.social-panel.open{display:block}.social-heading{font-size:17px;font-weight:850;margin:0 0 10px}.person-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 0;border-bottom:1px solid #2a2238}
 .person-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
 .person-actions button{padding:8px 9px}
-.social-list-rows{min-height:48px}.person-avatar{width:42px;height:42px;border-radius:14px;background:linear-gradient(140deg,#b85cff,#5426a5);display:grid;place-items:center;font-weight:850;overflow:hidden;flex-shrink:0}.person-avatar img{width:100%;height:100%;object-fit:cover}.person-meta{min-width:0;flex:1}.person-meta b{display:block;font-size:13px}.person-meta small{display:block;color:var(--muted);font-size:11px;margin-top:3px;overflow-wrap:anywhere}.person-row button{border:1px solid #63438d;background:#2c1d42;color:#e8d7ff;border-radius:10px;padding:9px 11px;font-weight:700;font-size:11px}.person-row button:disabled{opacity:.55}.empty-state{color:var(--muted);font-size:12px;padding:12px 0}.social-panel input{margin:8px 0 10px}.section-label{font-size:11px;letter-spacing:1px;color:#c9a1ff;margin:18px 0 4px;font-weight:800}.edit-panel{display:none;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}.edit-panel.open{display:block}.edit-title{font-size:17px;font-weight:800;margin:0 0 8px}.field-hint{font-size:11px;color:var(--muted);margin-top:6px}.avatar-img{width:100%;height:100%;object-fit:cover;border-radius:inherit}.avatar{overflow:hidden;flex-shrink:0}.profile-actions{display:flex;gap:8px;margin:10px 0 16px}.profile-actions button{flex:1}.edit-panel textarea{width:100%;min-height:92px;resize:vertical;background:#0d0a16;border:1px solid #39304b;border-radius:13px;padding:13px;color:white;font:inherit;font-size:14px;outline:none}.edit-panel textarea:focus{border-color:var(--purple);box-shadow:0 0 0 3px #9b5cff20}.footer{text-align:center;color:#6f687d;font-size:10px;margin-top:auto;padding-top:25px;letter-spacing:1px}
+.social-list-rows{min-height:48px}.person-avatar{width:42px;height:42px;border-radius:14px;background:linear-gradient(140deg,#b85cff,#5426a5);display:grid;place-items:center;font-weight:850;overflow:hidden;flex-shrink:0}.person-avatar img{width:100%;height:100%;object-fit:cover}.person-meta{min-width:0;flex:1}.person-meta b{display:block;font-size:13px}.person-meta small{display:block;color:var(--muted);font-size:11px;margin-top:3px;overflow-wrap:anywhere}
+.person-facts{display:flex;flex-wrap:wrap;gap:5px 9px;margin-top:5px;font-size:10px;color:#c9bfd9;line-height:1.4}
+.person-facts .person-status{font-weight:750}
+.person-facts .person-status.online{color:#55e69a}
+.person-facts .person-status.offline{color:#b8a9ca}
+.person-facts .person-location{color:#aaa2bd}
+.person-facts .person-gender.female{color:#ff91ca}
+.person-facts .person-gender.male{color:#86caff}.person-row button{border:1px solid #63438d;background:#2c1d42;color:#e8d7ff;border-radius:10px;padding:9px 11px;font-weight:700;font-size:11px}.person-row button:disabled{opacity:.55}.empty-state{color:var(--muted);font-size:12px;padding:12px 0}.social-panel input{margin:8px 0 10px}.section-label{font-size:11px;letter-spacing:1px;color:#c9a1ff;margin:18px 0 4px;font-weight:800}.edit-panel{display:none;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}.edit-panel.open{display:block}.edit-title{font-size:17px;font-weight:800;margin:0 0 8px}.field-hint{font-size:11px;color:var(--muted);margin-top:6px}.avatar-img{width:100%;height:100%;object-fit:cover;border-radius:inherit}.avatar{overflow:hidden;flex-shrink:0}.profile-actions{display:flex;gap:8px;margin:10px 0 16px}.profile-actions button{flex:1}.edit-panel textarea{width:100%;min-height:92px;resize:vertical;background:#0d0a16;border:1px solid #39304b;border-radius:13px;padding:13px;color:white;font:inherit;font-size:14px;outline:none}.edit-panel textarea:focus{border-color:var(--purple);box-shadow:0 0 0 3px #9b5cff20}.footer{text-align:center;color:#6f687d;font-size:10px;margin-top:auto;padding-top:25px;letter-spacing:1px}
 .toast{display:none;background:#2c2140;border:1px solid #68449a;padding:12px;border-radius:12px;font-size:12px;margin-top:12px}
 @media(min-height:850px){.hero{padding-top:65px;padding-bottom:36px}.card{padding:25px}}
 
@@ -276,7 +283,8 @@ body.is-authenticated .bottom-nav{display:flex}
     <label for="editHeight">Boy</label><select id="editHeight"><option value="">Boyunu seç</option></select>
     <label for="editWeight">Kilo</label><select id="editWeight"><option value="">Kilonu seç</option></select>
     <label for="editProfession">Meslek</label><input id="editProfession" list="professionOptions" placeholder="Mesleğini ara veya yaz"><datalist id="professionOptions"><option>Öğrenci</option><option>Öğretmen</option><option>Mühendis</option><option>Doktor</option><option>Hemşire</option><option>Avukat</option><option>Yazılımcı</option><option>Tasarımcı</option><option>Esnaf</option><option>Girişimci</option><option>Sanatçı</option><option>İçerik üreticisi</option><option>Serbest çalışan</option><option>Emekli</option><option>İş arıyor</option><option>Diğer</option></datalist>
-    <label for="editNationality">Uyruk</label><input id="editNationality" list="nationalityOptions" placeholder="Ülke veya vatandaşlık ara"><datalist id="nationalityOptions"></datalist>
+    <label for="editNationality">Uyruk</label><input id="editNationality" list="nationalityOptions" placeholder="Ülke veya vatandaşlık ara">
+    <label for="editCountry">Yaşadığın ülke</label><input id="editCountry" list="nationalityOptions" placeholder="Ülkeni seç"><datalist id="nationalityOptions"></datalist>
     <label for="editLocation">Şu anki konum</label><div class="location-row"><input id="editLocation" placeholder="Şehir, ilçe veya konum ara"><button type="button" class="location-button" onclick="detectCurrentLocation()">Konumumu bul</button></div>
     <label for="editCity">İl</label><input id="editCity" list="cityOptions" placeholder="İlini ara ve seç"><datalist id="cityOptions"></datalist>
     <button class="primary" id="saveProfile" type="button" onclick="saveProfile()">Değişiklikleri kaydet</button>
@@ -359,6 +367,8 @@ function setMode(next) {
 }
 let currentUser = null;
 let currentAvatarUrl = "";
+let presenceHeartbeat = null;
+let presenceChannel = null;
 function setAvatar(url, name) {
   const avatar = $("avatarLetter");
   if (url) {
@@ -374,6 +384,8 @@ function setAvatar(url, name) {
 }
 async function showProfile(user) {
   if (!user) return;
+  if(presenceHeartbeat)clearInterval(presenceHeartbeat);
+  if(presenceChannel){client.removeChannel(presenceChannel);presenceChannel=null;}
   document.body.classList.add("is-authenticated");
   currentUser = user;
   $("auth").classList.remove("active");
@@ -387,7 +399,7 @@ async function showProfile(user) {
   let avatarUrl = metadata.avatar_url || "";
   try {
     const { data, error } = await client.from("profiles")
-      .select("display_name,bio,avatar_url")
+      .select("display_name,bio,avatar_url,gender,birthday,country,city,last_seen_at")
       .eq("id", user.id)
       .maybeSingle();
     if (error) throw error;
@@ -400,6 +412,11 @@ async function showProfile(user) {
     console.warn("Profil bilgileri yüklenemedi:", error.message);
   }
   currentAvatarUrl = avatarUrl;
+  const ownDetails=metadata.profile_details||{};
+  const presencePatch={id:user.id,display_name:displayName,bio,avatar_url:avatarUrl||null,gender:ownDetails.gender||null,birthday:ownDetails.birthday||null,country:ownDetails.country||null,city:ownDetails.city||null,last_seen_at:new Date().toISOString(),updated_at:new Date().toISOString()};
+  const {error:presenceSaveError}=await client.from("profiles").upsert(presencePatch,{onConflict:"id"});
+  if(presenceSaveError)console.warn("Aktiflik bilgisi güncellenemedi:",presenceSaveError.message);
+  startPresenceTracking(user.id);
   await loadSpecialAlbums();
   $("homeAvatar").innerHTML = "";
   if (avatarUrl) { const homeImg = document.createElement("img"); homeImg.src = avatarUrl; homeImg.alt = ""; $("homeAvatar").appendChild(homeImg); }
@@ -419,10 +436,12 @@ async function showProfile(user) {
   $("editBio").value = bio;
   const extra=metadata.profile_details||{};
   $("editBirthday").value=extra.birthday||"";
+  $("editCountry").value=extra.country||"";
   $("editHeight").value=extra.height||"";
   $("editWeight").value=extra.weight||"";
   $("editProfession").value=extra.profession||"";
   $("editNationality").value=extra.nationality||"";
+  $("editCountry").value=extra.country||"";
   $("editLocation").value=extra.location||"";
   $("editCity").value=extra.city||"";
   $("profileBio").textContent = bio;
@@ -858,7 +877,7 @@ async function saveProfile() {
   const button = $("saveProfile");
   const displayName = $("editDisplayName").value.trim();
   const bio = $("editBio").value.trim();
-  const profileDetails={...(currentUser.user_metadata?.profile_details||{}),birthday:$("editBirthday").value,height:$("editHeight").value,weight:$("editWeight").value,profession:$("editProfession").value.trim(),nationality:$("editNationality").value.trim(),location:$("editLocation").value.trim(),city:$("editCity").value.trim()};
+  const profileDetails={...(currentUser.user_metadata?.profile_details||{}),birthday:$("editBirthday").value,height:$("editHeight").value,weight:$("editWeight").value,profession:$("editProfession").value.trim(),nationality:$("editNationality").value.trim(),country:$("editCountry").value.trim(),location:$("editLocation").value.trim(),city:$("editCity").value.trim()};
   const file = $("avatarFile").files?.[0];
   if (displayName.length < 2) {
     profileMessage("Görünen ad en az 2 karakter olmalı.", true);
@@ -892,6 +911,7 @@ async function saveProfile() {
     if (authError) throw authError;
     const { error: profileError } = await client.from("profiles").upsert({
       id: currentUser.id, display_name: displayName, bio, avatar_url: avatarUrl || null,
+      gender: profileDetails.gender || null, birthday: profileDetails.birthday || null, country: profileDetails.country || null, city: profileDetails.city || null,
       updated_at: new Date().toISOString()
     }, { onConflict: "id" });
     if (profileError) throw profileError;
@@ -929,9 +949,41 @@ function normalizeSocialSearch(value) {
     .normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
     .replace(/ı/g, "i").replace(/İ/g, "i").trim();
 }
+function startPresenceTracking(userId) {
+  const beat=async()=>{if(document.visibilityState!=="visible"||!currentUser||currentUser.id!==userId)return;try{const {error}=await client.from("profiles").update({last_seen_at:new Date().toISOString()}).eq("id",userId);if(error)console.warn("Aktiflik güncellenemedi:",error.message);}catch(e){console.warn(e);}};
+  presenceHeartbeat=setInterval(beat,60000);
+  document.addEventListener("visibilitychange",beat);
+  window.addEventListener("focus",beat);
+  presenceChannel=client.channel("profile-presence-"+userId)
+    .on("postgres_changes",{event:"UPDATE",schema:"public",table:"profiles"},payload=>{
+      const p=payload.new;if(!p?.id)return;
+      document.querySelectorAll('.person-row[data-person-id="'+p.id+'"]').forEach(row=>{
+        const active=row.querySelector(".person-status");if(!active)return;
+        active.className="person-status "+(p.last_seen_at&&Date.now()-new Date(p.last_seen_at).getTime()<120000?"online":"offline");
+        active.textContent=personLastActive(p.last_seen_at);
+      });
+    }).subscribe();
+}
+function calculatePersonAge(birthday) {
+  if(!birthday)return null;
+  const birth=new Date(birthday+"T12:00:00");if(Number.isNaN(birth.getTime()))return null;
+  const now=new Date();let age=now.getFullYear()-birth.getFullYear();
+  if(now.getMonth()<birth.getMonth()||(now.getMonth()===birth.getMonth()&&now.getDate()<birth.getDate()))age--;
+  return age>=0&&age<=120?age:null;
+}
+function personLastActive(value) {
+  if(!value)return "Son aktiflik bilinmiyor";
+  const date=new Date(value);if(Number.isNaN(date.getTime()))return "Son aktiflik bilinmiyor";
+  const diff=Math.max(0,Date.now()-date.getTime());
+  if(diff<120000)return "● Şu an aktif";
+  if(diff<3600000)return "Son aktif: "+Math.floor(diff/60000)+" dk önce";
+  if(diff<86400000)return "Son aktif: "+date.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"});
+  return "Son aktif: "+date.toLocaleDateString("tr-TR",{day:"2-digit",month:"short"})+" "+date.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"});
+}
 function makePersonRow(person, buttonText, onAction, disabled = false) {
   const row = document.createElement("div");
   row.className = "person-row";
+  row.dataset.personId = person.id || "";
   row.dataset.searchText = [person.id, person.username, person.display_name].filter(Boolean).join(" ");
   const avatar = document.createElement("div");
   avatar.className = "person-avatar";
@@ -943,6 +995,12 @@ function makePersonRow(person, buttonText, onAction, disabled = false) {
   const name = document.createElement("b"); name.textContent = person.display_name || person.username || "LOW Üyesi";
   const handle = document.createElement("small"); handle.textContent = person.username ? "@" + person.username : "LOW üyesi";
   meta.append(name, handle);
+  const facts=document.createElement("div");facts.className="person-facts";
+  if(person.gender){const gender=document.createElement("span");gender.className="person-gender "+(person.gender==="female"?"female":"male");gender.textContent=person.gender==="female"?"♀ Kadın":"♂ Erkek";facts.appendChild(gender);}
+  const age=calculatePersonAge(person.birthday);if(age!==null){const ageEl=document.createElement("span");ageEl.textContent=age+" yaş";facts.appendChild(ageEl);}
+  const active=document.createElement("span");active.className="person-status "+(person.last_seen_at&&Date.now()-new Date(person.last_seen_at).getTime()<120000?"online":"offline");active.textContent=personLastActive(person.last_seen_at);facts.appendChild(active);
+  const location=[person.country,person.city].filter(Boolean).join(" · ");if(location){const place=document.createElement("span");place.className="person-location";place.textContent="📍 "+location;facts.appendChild(place);}
+  meta.appendChild(facts);
   row.append(avatar, meta);
   if (buttonText) {
     const actions = document.createElement("div"); actions.className = "person-actions";
@@ -990,7 +1048,7 @@ async function loadFriendData() {
     let profiles = [];
     if (ids.length) {
       const { data, error } = await client.from("profiles")
-        .select("id,username,display_name,avatar_url").in("id", ids);
+        .select("id,username,display_name,avatar_url,gender,birthday,country,city,last_seen_at").in("id", ids);
       if (error) throw error;
       profiles = data || [];
     }
@@ -1084,7 +1142,7 @@ async function loadSocialList(kind) {
       if(error)throw error; ids=(data||[]).map(x=>x.favorite_user_id);
     }
     if(!ids.length) { showRows("socialListRows",[],kind==="following"?"Henüz takip ettiğin kimse yok.":kind==="followers"?"Henüz takipçin yok.":"Henüz favorilerine kişi eklemedin."); return; }
-    const {data:people,error}=await client.from("profiles").select("id,username,display_name,avatar_url").in("id",ids);
+    const {data:people,error}=await client.from("profiles").select("id,username,display_name,avatar_url,gender,birthday,country,city,last_seen_at").in("id",ids);
     if(error)throw error;
     const byId=Object.fromEntries((people||[]).map(p=>[p.id,p]));
     const rows=ids.map(id=>byId[id]).filter(Boolean).map(person=>{
@@ -1120,14 +1178,14 @@ async function searchPeople() {
   friendSearchTimer = setTimeout(async () => {
   try {
     let query = client.from("profiles")
-      .select("id,username,display_name,avatar_url")
+      .select("id,username,display_name,avatar_url,gender,birthday,country,city,last_seen_at")
       .or("display_name.ilike.%"+term+"%,username.ilike.%"+term+"%")
       .neq("id",currentUser.id).limit(20);
     let {data,error}=await query;
     if(error)throw error;
     // Tam UUID girildiğinde kullanıcı ID'si üzerinden de ara.
     if (/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(term)) {
-      const byId = await client.from("profiles").select("id,username,display_name,avatar_url").eq("id",term).neq("id",currentUser.id).limit(1);
+      const byId = await client.from("profiles").select("id,username,display_name,avatar_url,gender,birthday,country,city,last_seen_at").eq("id",term).neq("id",currentUser.id).limit(1);
       if (byId.error) throw byId.error;
       data = [...(byId.data||[]), ...(data||[])].filter((p,i,a)=>a.findIndex(x=>x.id===p.id)===i);
     }
