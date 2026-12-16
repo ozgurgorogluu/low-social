@@ -421,8 +421,31 @@ function setSpecialAlbumProgress(percent,label){
  box.hidden=false;box.querySelector(".special-upload-progress-label").textContent=label;box.querySelector(".special-upload-progress-value").textContent=Math.round(percent)+"%";box.querySelector(".special-upload-progress-fill").style.width=Math.max(0,Math.min(100,percent))+"%";
 }
 function hideSpecialAlbumProgress(){const box=$("specialAlbumProgress");if(box)box.hidden=true;}
-function uploadWithProgress(bucket,path,file,contentType,onProgress){
- return client.storage.from(bucket).upload(path,file,{contentType,upsert:false,onUploadProgress:event=>onProgress(event.loaded,event.total||file.size)});
+async function uploadWithProgress(bucket,path,file,contentType,onProgress){
+ const {data:sessionData,error:sessionError}=await client.auth.getSession();
+ if(sessionError)throw sessionError;
+ const token=sessionData?.session?.access_token;
+ if(!token)throw new Error("Oturum süresi dolmuş. Lütfen tekrar giriş yap.");
+ const encodedPath=path.split("/").map(part=>encodeURIComponent(part)).join("/");
+ return await new Promise(resolve=>{
+  const xhr=new XMLHttpRequest();
+  xhr.open("POST",SUPABASE_URL+"/storage/v1/object/"+encodeURIComponent(bucket)+"/"+encodedPath);
+  xhr.setRequestHeader("apikey",SUPABASE_PUBLISHABLE_KEY);
+  xhr.setRequestHeader("Authorization","Bearer "+token);
+  xhr.setRequestHeader("Content-Type",contentType||file.type||"application/octet-stream");
+  xhr.setRequestHeader("x-upsert","false");
+  xhr.upload.addEventListener("progress",event=>{
+   if(event.lengthComputable&&typeof onProgress==="function")onProgress(event.loaded,event.total);
+  });
+  xhr.onload=()=>{
+   let body={};try{body=JSON.parse(xhr.responseText||"{}");}catch(_){}
+   if(xhr.status>=200&&xhr.status<300)resolve({data:body,error:null});
+   else resolve({data:null,error:new Error(body.message||body.error||"Fotoğraf yüklenemedi ("+xhr.status+").")});
+  };
+  xhr.onerror=()=>resolve({data:null,error:new Error("Ağ bağlantısı nedeniyle fotoğraf yüklenemedi.")});
+  xhr.onabort=()=>resolve({data:null,error:new Error("Fotoğraf yüklemesi iptal edildi.")});
+  xhr.send(file);
+ });
 }
 async function createSpecialAlbum(){
  if(!currentUser)return;
@@ -738,13 +761,14 @@ async function uploadGalleryPhoto(input){
   try{
     const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
     const path=currentUser.id+"/photo-"+Date.now()+"."+ext;
-    const {error}=await client.storage.from("avatars").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});
-    if(error)throw error;
-    const url=client.storage.from("avatars").getPublicUrl(path).data.publicUrl+"?v="+Date.now();
+    setSpecialAlbumProgress(0,"Profil fotoğrafı yükleniyor…");
+    const result=await uploadWithProgress("avatars",path,file,file.type,(loaded,size)=>setSpecialAlbumProgress(loaded/size*100,"Profil fotoğrafı yükleniyor…"));
+    if(result.error)throw result.error;
+    setSpecialAlbumProgress(100,"Fotoğraf yüklendi");
     await loadAvatarGallery();
     profileMessage("Fotoğraf galerine eklendi. Profil fotoğrafı yapmak için fotoğrafa dokun.");
   }catch(error){profileMessage(error.message||"Fotoğraf yüklenemedi.",true);}
-  finally{input.value="";}
+  finally{setTimeout(hideSpecialAlbumProgress,900);input.value="";}
 }
 
 const profileCities=["Adana","Adıyaman","Afyonkarahisar","Ağrı","Amasya","Ankara","Antalya","Artvin","Aydın","Balıkesir","Bilecik","Bingöl","Bitlis","Bolu","Burdur","Bursa","Çanakkale","Çankırı","Çorum","Denizli","Diyarbakır","Edirne","Elazığ","Erzincan","Erzurum","Eskişehir","Gaziantep","Giresun","Gümüşhane","Hakkari","Hatay","Isparta","Mersin","İstanbul","İzmir","Kars","Kastamonu","Kayseri","Kırklareli","Kırşehir","Kocaeli","Konya","Kütahya","Malatya","Manisa","Kahramanmaraş","Mardin","Muğla","Muş","Nevşehir","Niğde","Ordu","Rize","Sakarya","Samsun","Siirt","Sinop","Sivas","Tekirdağ","Tokat","Trabzon","Tunceli","Şanlıurfa","Uşak","Van","Yozgat","Zonguldak","Aksaray","Bayburt","Karaman","Kırıkkale","Batman","Şırnak","Bartın","Ardahan","Iğdır","Yalova","Karabük","Kilis","Osmaniye","Düzce"];
