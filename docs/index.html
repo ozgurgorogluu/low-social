@@ -226,6 +226,30 @@ body.is-authenticated .bottom-nav{display:flex}
 </nav>
 
 <script>
+(function(){
+  function report(message){
+    var box=document.getElementById("toast");
+    if(box){box.textContent="Teknik kontrol: "+message;box.style.display="block";box.style.borderColor="#a94365";box.style.background="#351725";}
+  }
+  window.addEventListener("error",function(event){
+    report("Sayfa kodu çalışırken hata oluştu: "+(event.message||"Bilinmeyen JavaScript hatası"));
+  });
+  window.addEventListener("unhandledrejection",function(event){
+    var reason=event.reason;
+    report("İşlenmeyen işlem hatası: "+(reason&&reason.message?reason.message:String(reason||"Bilinmeyen hata")));
+  });
+  document.addEventListener("DOMContentLoaded",function(){
+    var form=document.getElementById("authForm");
+    var button=document.getElementById("submitText");
+    if(!form||!button){report("Giriş formu bulunamadı.");return;}
+    form.addEventListener("submit",function(){
+      button.textContent="Form algılandı…";
+      report("Giriş formu algılandı; uygulama giriş işlemi başlatılıyor.");
+    },true);
+  });
+})();
+</script>
+<script>
 const SUPABASE_URL = "https://lcprwjgezkfuscijzkld.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_cSy7oj1ZcjYicti23VzE1g_vZbwNwh9";
 const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
