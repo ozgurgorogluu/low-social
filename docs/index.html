@@ -530,7 +530,7 @@ async function loadAvatarGallery(){
   if(!currentUser)return;
   const gallery=$("avatarGallery");
   gallery.replaceChildren();
-  const add=document.createElement("button");add.type="button";add.className="gallery-add";add.textContent="+";add.setAttribute("aria-label","Fotoğraf ekle");add.onclick=()=>$("avatarFile").click();gallery.appendChild(add);
+  const add=document.createElement("button");add.type="button";add.className="gallery-add";add.textContent="+";add.setAttribute("aria-label","Fotoğraf ekle");add.onclick=()=>$("photoSourceMenu").hidden=false;gallery.appendChild(add);
   try{
     const {data,error}=await client.storage.from("avatars").list(currentUser.id,{limit:60,sortBy:{column:"created_at",order:"desc"}});
     if(error)throw error;
