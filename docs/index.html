@@ -109,11 +109,12 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}button:focus-visib
 @media(min-width:700px){.bottom-nav{bottom:14px;border:1px solid var(--line);border-radius:18px}.home-welcome{padding-top:38px}}
 
 
-/* Arama alanlarında ortalanmış büyüteç simgesi */
-.search-input-wrap{position:relative;display:block}
-.search-input-wrap:before{content:"";position:absolute;left:16px;top:50%;width:13px;height:13px;border:2px solid #c69cff;border-radius:50%;transform:translateY(-60%);box-sizing:content-box;pointer-events:none;z-index:2}
-.search-input-wrap:after{content:"";position:absolute;left:30px;top:50%;width:7px;height:2.5px;border-radius:3px;background:#c69cff;transform:translateY(4px) rotate(45deg);transform-origin:left center;pointer-events:none;z-index:2}
-.search-input-wrap input{padding-left:45px}
+/* Arama alanlarında tek parça, tam ortalı büyüteç */
+.search-input-wrap{position:relative;display:block;width:100%;line-height:normal}
+.search-input-wrap:before{content:"";position:absolute;left:15px;top:50%;width:21px;height:21px;transform:translateY(-50%);background-repeat:no-repeat;background-position:center;background-size:21px 21px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23c99cff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='10.8' cy='10.8' r='6.8'/%3E%3Cpath d='m16 16 4.5 4.5'/%3E%3C/svg%3E");pointer-events:none;z-index:2}
+.search-input-wrap:after{content:none}
+.search-input-wrap input{display:block;width:100%;height:50px;min-height:50px;padding:0 14px 0 47px;line-height:normal}
+.social-search-wrap .search-hint{margin-top:7px}
 .standalone-page{padding:22px 0 100px;min-height:75vh}.standalone-head{display:flex;align-items:center;gap:14px;padding:15px 2px 23px}.people-page-head{position:relative;justify-content:center;text-align:center}.people-page-head>button{position:absolute;left:0;top:15px}.people-page-head h1{width:100%;text-align:center;margin:7px 0 4px}.standalone-head>button{width:42px;height:42px;border-radius:14px;border:1px solid var(--line);background:#21182f;color:#ead9ff;font-size:26px}.standalone-head h1{font-size:27px;letter-spacing:-.8px;margin:7px 0 4px}.standalone-head p{font-size:12px;color:var(--muted);margin:0}#friendsPageCard,#messagesPageCard{min-height:240px}#friendsPageCard .social-panel,#messagesPageCard .chat-panel{display:block;margin:0;padding:0;border:0}#friendsPageCard .social-panel input{margin-top:12px}#messagesPageCard .chat-messages{height:48vh}
 /* Ben sekmesi */
 .me-page{padding:30px 0 110px;min-height:75vh}
@@ -236,7 +237,7 @@ body.is-authenticated .bottom-nav{display:flex}
 <!-- Following, followers and favorites collections -->
 <section id="socialListPage" class="screen standalone-page">
   <div class="standalone-head people-page-head"><button type="button" onclick="navigate('me')">‹</button><div><h1 id="socialListTitle">Kişiler</h1></div></div>
-  <div class="card"><div class="social-search-wrap search-input-wrap"><input id="socialListSearch" type="search" placeholder="ID numarası / kullanıcı adı ile ara" oninput="filterSocialList()" autocomplete="off"><div class="search-hint">Yazdıkça listedeki kişiler filtrelenir.</div></div><div id="socialListRows" class="social-list-rows"><div class="empty-state">Yükleniyor…</div></div></div>
+  <div class="card"><div class="social-search-wrap"><div class="search-input-wrap"><input id="socialListSearch" type="search" placeholder="ID numarası / kullanıcı adı ile ara" oninput="filterSocialList()" autocomplete="off"></div><div class="search-hint">Yazdıkça listedeki kişiler filtrelenir.</div></div><div id="socialListRows" class="social-list-rows"><div class="empty-state">Yükleniyor…</div></div></div>
 </section>
 <section id="friendsPage" class="screen standalone-page">
   <div class="standalone-head people-page-head"><button type="button" onclick="navigate('home')">‹</button><div><h1>Kişiler</h1></div></div>
