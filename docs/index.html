@@ -142,6 +142,24 @@ body.is-authenticated .bottom-nav{display:flex}
 
 /* Temel bilgiler düzenleme sayfası */
 .edit-page{display:none;padding:18px 0 110px}.edit-page.open{display:block}#profile.editing .profile-photo-stage,#profile.editing .profile-gallery-wrap,#profile.editing .profile-identity,#profile.editing #avatarFile{display:none!important}#profile.editing #profileBio{display:none!important}.edit-page-head{display:flex;align-items:center;gap:13px;padding:4px 0 20px}.edit-page-head>button{width:42px;height:42px;border:1px solid var(--line);border-radius:13px;background:#21182f;color:#fff;font-size:25px}.edit-page-head h2{font-size:23px;margin:0 0 4px}.edit-page-head p{margin:0;color:var(--muted);font-size:12px}.edit-fields{padding:18px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(155deg,#191525,#100e18)}.edit-fields input,.edit-fields select,.edit-fields textarea{width:100%;margin:0 0 5px;background:#0b0911;border:1px solid rgba(199,174,231,.17);border-radius:13px;padding:14px;color:#fff;font:inherit;font-size:14px}.edit-fields select{color-scheme:dark}.edit-fields textarea{min-height:90px;resize:vertical}.edit-fields label{margin-top:17px}.location-row{display:flex;gap:8px}.location-row input{min-width:0;flex:1}.location-button{border:1px solid #68468d;border-radius:12px;background:#30203f;color:#ead9ff;padding:0 11px;font-size:11px;font-weight:800;white-space:nowrap}.edit-fields .primary{margin-top:20px}
+
+/* Profil kimlik kartı ve özel albüm alanı */
+.profile-public-info{padding:13px 2px 4px}
+.profile-name-line{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:3px 0 9px}
+.profile-name-line strong{font-size:19px;letter-spacing:-.4px}
+.gender-mark{font-size:13px;font-weight:900;padding:5px 9px;border-radius:20px;background:#17334b;color:#78c8ff}
+.gender-mark.female{background:#4a1d3d;color:#ff8acb}
+.vip-mark{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:20px;background:linear-gradient(110deg,#493016,#765020);border:1px solid #d9a64b66;color:#ffd98a;font-size:11px;font-weight:850}
+.profile-about{font-size:12px;line-height:1.65;color:#bdb3cb;margin:0 0 13px;overflow-wrap:anywhere}
+.profile-facts{display:flex;flex-wrap:wrap;gap:7px}
+.profile-fact{display:flex;align-items:center;gap:6px;padding:8px 9px;border-radius:11px;background:#171321;border:1px solid rgba(190,160,255,.12);font-size:11px;color:#e6ddef}
+.profile-fact span{color:#c59aff;font-size:14px}
+.profile-id{color:#c9a5ff;font-weight:850;letter-spacing:.4px}
+.private-albums{margin-top:19px;padding-top:16px;border-top:1px solid rgba(255,255,255,.08)}
+.private-albums h3{font-size:15px;margin:0 0 5px}
+.private-albums p{font-size:11px;line-height:1.6;color:var(--muted);margin:0}
+.album-empty{margin-top:12px;padding:19px 12px;text-align:center;border:1px dashed rgba(190,160,255,.22);border-radius:15px;color:#a99eb8;font-size:11px}
+
 </style>
 </head>
 <body><main class="shell">
@@ -197,6 +215,7 @@ body.is-authenticated .bottom-nav{display:flex}
   <div class="edit-page-head"><button type="button" onclick="closeEditPage()">‹</button><div><h2>Temel bilgiler</h2><p>Profilini tamamla ve kendini tanıt.</p></div></div>
   <div class="edit-fields">
     <label for="editDisplayName">Takma ad</label><input id="editDisplayName" maxlength="40" placeholder="Takma adın">
+    <label for="editGender">Cinsiyet</label><select id="editGender"><option value="">Seç</option><option value="male">Bay</option><option value="female">Bayan</option></select>
     <label for="editBirthday">Doğum günü</label><input id="editBirthday" type="date" max="2010-12-31">
     <label for="editBio">Durum</label><textarea id="editBio" maxlength="160" placeholder="Kendini kısaca tanıt veya nasıl olduğunu yaz..."></textarea><div class="field-hint">En fazla 160 karakter.</div>
     <label for="editHeight">Boy</label><select id="editHeight"><option value="">Boyunu seç</option></select>
@@ -204,12 +223,19 @@ body.is-authenticated .bottom-nav{display:flex}
     <label for="editProfession">Meslek</label><input id="editProfession" list="professionOptions" placeholder="Mesleğini ara veya yaz"><datalist id="professionOptions"><option>Öğrenci</option><option>Öğretmen</option><option>Mühendis</option><option>Doktor</option><option>Hemşire</option><option>Avukat</option><option>Yazılımcı</option><option>Tasarımcı</option><option>Esnaf</option><option>Girişimci</option><option>Sanatçı</option><option>İçerik üreticisi</option><option>Serbest çalışan</option><option>Emekli</option><option>İş arıyor</option><option>Diğer</option></datalist>
     <label for="editNationality">Uyruk</label><input id="editNationality" list="nationalityOptions" placeholder="Ülke veya vatandaşlık ara"><datalist id="nationalityOptions"></datalist>
     <label for="editLocation">Şu anki konum</label><div class="location-row"><input id="editLocation" placeholder="Şehir, ilçe veya konum ara"><button type="button" class="location-button" onclick="detectCurrentLocation()">Konumumu bul</button></div>
+    <label for="editVipLevel">VIP seviyesi</label><select id="editVipLevel"><option value="0">VIP 0</option><option value="1">VIP 1</option><option value="2">VIP 2</option><option value="3">VIP 3</option><option value="4">VIP 4</option><option value="5">VIP 5</option></select>
     <label for="editCity">İl</label><input id="editCity" list="cityOptions" placeholder="İlini ara ve seç"><datalist id="cityOptions"></datalist>
     <button class="primary" id="saveProfile" type="button" onclick="saveProfile()">Değişiklikleri kaydet</button>
     <button class="subtle" type="button" onclick="closeEditPage()">Vazgeç</button>
     <div class="toast" id="profileToast" role="status" aria-live="polite"></div>
   </div>
 </section><div id="profileBio" style="display:none;color:var(--muted);font-size:13px;line-height:1.5;margin:4px 0 14px"></div>
+  <section class="profile-public-info" aria-label="Üye bilgileri">
+    <div class="profile-name-line"><strong id="publicNickname">LOW Üyesi</strong><span class="gender-mark" id="publicGender" hidden></span><span class="vip-mark" id="publicVip">♛ VIP 0</span></div>
+    <p class="profile-about" id="publicBio" hidden></p>
+    <div class="profile-facts"><div class="profile-fact"><span>🆔</span><b class="profile-id" id="publicId">LOW-00000000</b></div><div class="profile-fact"><span>📏</span><b id="publicHeight">—</b></div><div class="profile-fact"><span>⚖️</span><b id="publicWeight">—</b></div><div class="profile-fact"><span>🌍</span><b id="publicNationality">—</b></div><div class="profile-fact"><span>🎂</span><b id="publicBirthday">—</b></div><div class="profile-fact"><span>♈</span><b id="publicZodiac">—</b></div></div>
+  </section>
+  <section class="private-albums"><h3>🔒 Özel Albümler</h3><p>Albüm fotoğrafları yalnızca senin izin verdiğin arkadaşlara veya belirlediğin VIP seviyesindeki üyelere gösterilir.</p><div class="album-empty">Henüz özel albüm eklenmedi.</div></section>
 </div>
 </section>
 <div class="footer">LOW SOCIAL · MADE TO CONNECT</div></main>
@@ -324,6 +350,8 @@ async function showProfile(user) {
   $("editDisplayName").value = displayName;
   $("editBio").value = bio;
   const extra=metadata.profile_details||{};
+  $("editGender").value=extra.gender||"";
+  $("editVipLevel").value=extra.vip_level||"0";
   $("editBirthday").value=extra.birthday||"";
   $("editHeight").value=extra.height||"";
   $("editWeight").value=extra.weight||"";
@@ -334,6 +362,35 @@ async function showProfile(user) {
   $("profileBio").textContent = bio;
   $("profileBio").style.display = bio ? "block" : "none";
   setAvatar(avatarUrl, displayName);
+  renderPublicProfile(user,displayName,bio,extra);
+}
+
+
+function zodiacSign(dateValue){
+  if(!dateValue)return "—";
+  const d=new Date(dateValue+"T12:00:00");if(Number.isNaN(d.getTime()))return "—";
+  const day=d.getDate(),month=d.getMonth()+1;
+  const signs=[["Oğlak",1,19],["Kova",1,20],["Balık",2,19],["Koç",3,21],["Boğa",4,20],["İkizler",5,21],["Yengeç",6,21],["Aslan",7,23],["Başak",8,23],["Terazi",9,23],["Akrep",10,23],["Yay",11,22],["Oğlak",12,22]];
+  for(let i=1;i<signs.length;i++){const [name,m,start]=signs[i];if(month===m&&day>=start)return name;}
+  for(let i=0;i<signs.length;i++){const [name,m,start]=signs[i];if(month===m&&day<start)return signs[i-1]?.[0]||"Yay";}
+  return "—";
+}
+function countryFlag(country){
+  const map={"Türkiye":"🇹🇷","Amerika Birleşik Devletleri":"🇺🇸","Almanya":"🇩🇪","Arnavutluk":"🇦🇱","Azerbaycan":"🇦🇿","Birleşik Arap Emirlikleri":"🇦🇪","Birleşik Krallık":"🇬🇧","Bulgaristan":"🇧🇬","Fransa":"🇫🇷","Gürcistan":"🇬🇪","Hollanda":"🇳🇱","Irak":"🇮🇶","İran":"🇮🇷","İspanya":"🇪🇸","İtalya":"🇮🇹","Kanada":"🇨🇦","Kazakistan":"🇰🇿","Kıbrıs":"🇨🇾","Mısır":"🇪🇬","Pakistan":"🇵🇰","Romanya":"🇷🇴","Rusya":"🇷🇺","Suriye":"🇸🇾","Ukrayna":"🇺🇦","Yunanistan":"🇬🇷"};
+  return map[country]||"🌐";
+}
+function renderPublicProfile(user,name,bio,details){
+  const d=details||{},gender=$("publicGender"),vip=Math.max(0,Math.min(5,Number(d.vip_level)||0));
+  $("publicNickname").textContent=name||"LOW Üyesi";
+  gender.hidden=!d.gender;gender.textContent=d.gender==="female"?"♀ Bayan":"♂ Bay";gender.classList.toggle("female",d.gender==="female");
+  $("publicVip").textContent="♛ VIP "+vip;
+  $("publicBio").textContent=bio||"";$("publicBio").hidden=!bio;
+  $("publicId").textContent="LOW-"+String(user.id||"").replace(/-/g,"").slice(0,8).toUpperCase();
+  $("publicHeight").textContent=d.height?d.height+" cm":"Boy belirtilmedi";
+  $("publicWeight").textContent=d.weight?d.weight+" kg":"Kilo belirtilmedi";
+  $("publicNationality").textContent=d.nationality?(countryFlag(d.nationality)+" "+d.nationality):"Uyruk belirtilmedi";
+  if(d.birthday){const date=new Date(d.birthday+"T12:00:00");$("publicBirthday").textContent=date.toLocaleDateString("tr-TR",{month:"long",year:"numeric"});$("publicZodiac").textContent=zodiacSign(d.birthday);}
+  else{$("publicBirthday").textContent="Belirtilmedi";$("publicZodiac").textContent="—";}
 }
 
 function openProfileView() {
@@ -544,7 +601,7 @@ async function saveProfile() {
   const button = $("saveProfile");
   const displayName = $("editDisplayName").value.trim();
   const bio = $("editBio").value.trim();
-  const profileDetails={birthday:$("editBirthday").value,height:$("editHeight").value,weight:$("editWeight").value,profession:$("editProfession").value.trim(),nationality:$("editNationality").value.trim(),location:$("editLocation").value.trim(),city:$("editCity").value.trim()};
+  const profileDetails={gender:$("editGender").value,vip_level:$("editVipLevel").value,birthday:$("editBirthday").value,height:$("editHeight").value,weight:$("editWeight").value,profession:$("editProfession").value.trim(),nationality:$("editNationality").value.trim(),location:$("editLocation").value.trim(),city:$("editCity").value.trim()};
   const file = $("avatarFile").files?.[0];
   if (displayName.length < 2) {
     profileMessage("Görünen ad en az 2 karakter olmalı.", true);
@@ -591,6 +648,7 @@ async function saveProfile() {
     $("profileBio").textContent = bio;
     $("profileBio").style.display = bio ? "block" : "none";
     setAvatar(avatarUrl, displayName);
+    renderPublicProfile(currentUser,displayName,bio,profileDetails);
     $("avatarFile").value = "";
     profileMessage("Temel bilgilerin başarıyla kaydedildi.");
     setTimeout(() => closeEditPage(), 900);
