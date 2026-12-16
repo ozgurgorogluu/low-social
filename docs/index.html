@@ -327,7 +327,7 @@ async function loadFriendData() {
       const friend = byId[id] || {id,display_name:"LOW üyesi"};
       return makePersonRow(friend,"Mesaj",async button=>{
         try { await openChat(friend); }
-        catch(error){ button.disabled=false; profileMessage("Sohbet açılamadı: "+(error.message||"Hata"),true); }
+        catch(error){ button.disabled=false; chatNotice("Sohbet açılamadı: "+(error.message||"Hata"),true); }
       });
     }), "Henüz arkadaşın yok. Yukarıdan kişi arayabilirsin.");
     $("friendCountPill").textContent = String(accepted.length);
@@ -415,6 +415,7 @@ async function openChat(friend){
   if(friendError)throw friendError;
   if(!friendship?.length)throw new Error("Mesajlaşmak için önce arkadaş olmalısınız.");
   $("messagesPanel").classList.add("open");messagesPanelOpen=true;
+  $("chatToast").style.display="none";
   $("chatTitle").textContent=friend.display_name||friend.username||"LOW Üyesi";
   $("chatMessages").innerHTML='<div class="empty-state">Sohbet açılıyor…</div>';
   if(chatChannel){client.removeChannel(chatChannel);chatChannel=null;}
@@ -453,7 +454,8 @@ async function openChat(friend){
 }
 $("chatForm").addEventListener("submit",async event=>{
   event.preventDefault();
-  if(!activeConversationId||!currentUser)return;
+  if(!currentUser){chatNotice("Mesaj göndermek için giriş yapmalısın.",true);return;}
+  if(!activeConversationId){chatNotice("Önce arkadaş listesinden Mesaj düğmesine basıp sohbeti açmalısın.",true);return;}
   const body=$("chatInput").value.trim();if(!body)return;
   const button=$("chatSend");button.disabled=true;
   try{
