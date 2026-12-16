@@ -371,7 +371,11 @@ $("authForm").addEventListener("submit", async (event) => {
     } else {
       const { data, error } = await client.auth.signInWithPassword({ email, password });
       if (error) throw error;
-      showProfile(data.user);
+      if (!data?.session || !data?.user) throw new Error("Giriş doğrulandı ancak oturum oluşturulamadı. Lütfen tekrar dene.");
+      const { data: verified, error: verifyError } = await client.auth.getSession();
+      if (verifyError) throw verifyError;
+      if (!verified?.session?.user) throw new Error("Oturum kaydedilemedi. Safari site verilerini engelliyor olabilir; hata ayrıntısı için tekrar dene.");
+      await showProfile(verified.session.user);
     }
   } catch (error) {
     showMessage(error?.message || "Bir hata oluştu. Lütfen tekrar dene.", true);
@@ -738,17 +742,17 @@ async function signOut() {
   showAuth();
   $("password").value = "";
 }
+let manualSignOutInProgress = false;
 client.auth.onAuthStateChange((event, session) => {
-  // Run UI work outside Supabase's auth callback to avoid holding its internal lock.
-  if (session?.user) {
+  // Never send the user back to login because of a transient/null auth event.
+  // Supabase auth callbacks must remain synchronous.
+  if (session?.user && (event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "USER_UPDATED")) {
     queueMicrotask(() => showProfile(session.user));
-  } else if (event === "SIGNED_OUT") {
-    queueMicrotask(() => showAuth());
   }
 });
 client.auth.getSession().then(({ data, error }) => {
-  if (error) showMessage(error.message, true);
-  if (data.session?.user) showProfile(data.session.user);
+  if (error) showMessage("Oturum kontrolü başarısız: " + error.message, true);
+  if (data?.session?.user) showProfile(data.session.user);
 });
 </script><!-- Pages redeploy after artifact retry -->
 </body></html>
