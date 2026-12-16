@@ -174,11 +174,10 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_cSy7oj1ZcjYicti23VzE1g_vZbwNwh9
 const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
 });
+const $ = (id) => document.getElementById(id);
 let mode = "signin";
 $("friendsPageCard").appendChild($("friendsPanel"));
 $("messagesPageCard").appendChild($("messagesPanel"));
-
-const $ = (id) => document.getElementById(id);
 function showMessage(message, isError = false) {
   const box = $("toast");
   box.textContent = message;
