@@ -162,7 +162,9 @@ body.is-authenticated .bottom-nav{display:flex}
 .album-empty{margin-top:12px;padding:19px 12px;text-align:center;border:1px dashed rgba(190,160,255,.22);border-radius:15px;color:#a99eb8;font-size:11px}
 
 #profile .profile-identity{display:none!important}
-\n.photo-source-backdrop{position:fixed;inset:0;z-index:1000;background:#000b;display:flex;align-items:flex-end;justify-content:center;padding:16px}.photo-source-backdrop[hidden]{display:none!important}.photo-source-sheet{width:min(100%,460px);padding:19px;border:1px solid #5b4475;border-radius:20px;background:#171221;box-shadow:0 12px 50px #0009}.photo-source-sheet h3{margin:0 0 13px;font-size:17px}.photo-source-sheet button{width:100%;padding:15px;margin-top:8px;border:1px solid #49345f;border-radius:13px;background:#251b32;color:#fff;text-align:left;font:inherit}.photo-source-sheet button.cancel{text-align:center;background:transparent;color:#b9adca}\n</style>
+
+.photo-source-backdrop{position:fixed;inset:0;z-index:1000;background:#000b;display:flex;align-items:flex-end;justify-content:center;padding:16px}.photo-source-backdrop[hidden]{display:none!important}.photo-source-sheet{width:min(100%,460px);padding:19px;border:1px solid #5b4475;border-radius:20px;background:#171221;box-shadow:0 12px 50px #0009}.photo-source-sheet h3{margin:0 0 13px;font-size:17px}.photo-source-sheet button{width:100%;padding:15px;margin-top:8px;border:1px solid #49345f;border-radius:13px;background:#251b32;color:#fff;text-align:left;font:inherit}.photo-source-sheet button.cancel{text-align:center;background:transparent;color:#b9adca}
+</style>
 </head>
 <body><main class="shell">
 
@@ -518,7 +520,12 @@ async function forgotPassword() {
 
 let pendingAvatarUrl = null;
 let galleryImages = [];
-function openAlbumPhotoMenu(){ $("photoSourceMenu").hidden=false; }\nfunction closeAlbumPhotoMenu(){ $("photoSourceMenu").hidden=true; }\nfunction chooseAlbumPhoto(){ closeAlbumPhotoMenu(); $("albumFile").click(); }\nfunction takeAlbumPhoto(){ closeAlbumPhotoMenu(); $("cameraFile").click(); }\n\nasync function loadAvatarGallery(){
+function openAlbumPhotoMenu(){ $("photoSourceMenu").hidden=false; }
+function closeAlbumPhotoMenu(){ $("photoSourceMenu").hidden=true; }
+function chooseAlbumPhoto(){ closeAlbumPhotoMenu(); $("albumFile").click(); }
+function takeAlbumPhoto(){ closeAlbumPhotoMenu(); $("cameraFile").click(); }
+
+async function loadAvatarGallery(){
   if(!currentUser)return;
   const gallery=$("avatarGallery");
   gallery.replaceChildren();
