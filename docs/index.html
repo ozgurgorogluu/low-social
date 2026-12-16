@@ -398,7 +398,7 @@ function renderPublicProfile(user,name,bio,details){
   $("publicId").textContent="LOW-"+String(user.id||"").replace(/-/g,"").slice(0,8).toUpperCase();
   $("publicHeight").textContent=d.height?d.height+" cm":"Boy belirtilmedi";
   $("publicWeight").textContent=d.weight?d.weight+" kg":"Kilo belirtilmedi";
-  $("publicNationality").textContent=d.nationality?(countryFlag(d.nationality)+" "+d.nationality):"Uyruk belirtilmedi";
+  $("publicNationality").textContent=(d.nationality?(countryFlag(d.nationality)+" "+d.nationality):"Uyruk belirtilmedi")+(d.city?" · "+d.city:"");
   if(d.birthday){const date=new Date(d.birthday+"T12:00:00");$("publicBirthday").textContent=date.toLocaleDateString("tr-TR",{month:"long",year:"numeric"});$("publicZodiac").textContent=zodiacSign(d.birthday);}
   else{$("publicBirthday").textContent="Belirtilmedi";$("publicZodiac").textContent="—";}
 }
