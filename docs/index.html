@@ -155,6 +155,10 @@ body.is-authenticated .bottom-nav{display:flex}
 
 /* Profile photo gallery */
 #profile .profile-card{padding:14px;margin-top:18px}
+.member-profile-back{display:flex;align-items:center;gap:12px;padding:4px 2px 13px;color:#d9c6f2;font-size:13px;font-weight:800}.member-profile-back[hidden]{display:none!important}.member-profile-back button{width:40px;height:40px;border-radius:13px;border:1px solid var(--line);background:#21182f;color:#fff;font-size:25px}
+#profile.viewing-member .profile-pencil,#profile.viewing-member .profile-gallery-wrap,#profile.viewing-member #avatarFile,#profile.viewing-member #albumFile,#profile.viewing-member #cameraFile,#profile.viewing-member #photoSourceMenu,#profile.viewing-member #galleryPhotoActions,#profile.viewing-member #editPage,#profile.viewing-member #specialAlbumsSection{display:none!important}
+#profile.viewing-member .profile-photo-stage{height:min(43vh,390px)}
+.person-row{cursor:pointer}
 .profile-photo-stage{height:min(43vh,390px);min-height:245px;position:relative;overflow:hidden;border-radius:17px;background:#0b0911;border:1px solid rgba(195,164,255,.18)}
 .profile-main-photo{width:100%;height:100%;border:0;border-radius:0;box-shadow:none;display:grid;place-items:center;font-size:58px}
 .profile-main-photo img{width:100%;height:100%;object-fit:cover;border-radius:0}
@@ -271,6 +275,7 @@ body.is-authenticated .bottom-nav{display:flex}
 <div class="toast" id="chatToast" role="status" aria-live="polite"></div></div></div>
 </section>
 <section id="profile" class="screen">
+<div id="memberProfileBack" class="member-profile-back" hidden><button type="button" onclick="closeMemberProfile()">‹</button><span>Kişi profili</span></div>
 <div class="card profile-card">
   <div class="profile-photo-stage"><div class="avatar profile-main-photo" id="avatarLetter">L</div><button class="profile-pencil" type="button" onclick="openEditPage()" aria-label="Profili düzenle" title="Profili düzenle">✎</button></div>
   <div class="profile-gallery-wrap"><div class="profile-gallery" id="avatarGallery"><button class="gallery-add" type="button" onclick="openAlbumPhotoMenu()" aria-label="Fotoğraf ekle">+</button></div></div>
@@ -603,7 +608,39 @@ function renderPublicProfile(user,name,bio,details){
   else{$("publicBirthday").textContent="Belirtilmedi";$("publicZodiac").textContent="—";}
 }
 
+let viewingMemberProfileId=null;
+let profileReturnRoute="friends";
+async function openMemberProfile(userId){
+  if(!userId||userId===currentUser?.id){openProfileView();return;}
+  profileReturnRoute=localStorage.getItem("low_last_route")||"friends";
+  if(!["friends","following","followers","favorites"].includes(profileReturnRoute))profileReturnRoute="friends";
+  const back=$("memberProfileBack");back.hidden=false;
+  $("profile").classList.add("viewing-member");$("profile").classList.remove("editing");$("editPage").classList.remove("open");
+  navigate("profile");
+  viewingMemberProfileId=userId;
+  $("profileName").textContent="Profil yükleniyor…";$("publicNickname").textContent="Profil yükleniyor…";
+  $("profileHint").textContent="";$("profileBio").style.display="none";
+  $("specialAlbumsList").textContent="";
+  try{
+    const {data:person,error}=await client.from("profiles").select("id,username,display_name,bio,avatar_url,gender,birthday,country,city").eq("id",userId).maybeSingle();
+    if(error)throw error;if(!person)throw new Error("Bu kullanıcının profili bulunamadı.");
+    if(viewingMemberProfileId!==userId)return;
+    const name=person.display_name||person.username||"LOW Üyesi";
+    $("profileName").textContent=name;$("profileHint").textContent=person.username?"@"+person.username:"LOW üyesi";
+    $("avatarGallery").replaceChildren();setAvatar(person.avatar_url,name);
+    $("profileBio").textContent=person.bio||"";$("profileBio").style.display=person.bio?"block":"none";
+    renderPublicProfile({id:person.id},name,person.bio||"",{gender:person.gender,birthday:person.birthday,country:person.country,city:person.city,nationality:person.country});
+    $("publicHeight").textContent="Belirtilmedi";$("publicWeight").textContent="Belirtilmedi";
+    $("publicNationality").textContent=[person.country,person.city].filter(Boolean).join(" · ")||"Konum belirtilmedi";
+    $("specialAlbumsSection").style.display="none";
+  }catch(error){$("profileName").textContent="Profil açılamadı";$("profileHint").textContent=error.message||"Bir hata oluştu.";$("publicNickname").textContent="";}
+}
+function closeMemberProfile(){
+  viewingMemberProfileId=null;$("profile").classList.remove("viewing-member");$("memberProfileBack").hidden=true;$("specialAlbumsSection").style.display="";
+  navigate(profileReturnRoute||"friends");
+}
 function openProfileView() {
+  viewingMemberProfileId=null;$("profile").classList.remove("viewing-member");$("memberProfileBack").hidden=true;$("specialAlbumsSection").style.display="";
   navigate("profile");
   toggleEdit(false);
 }
@@ -1013,6 +1050,10 @@ function makePersonRow(person, buttonText, onAction, disabled = false) {
   const location=[person.country,person.city].filter(Boolean).join(" · ");if(location){const place=document.createElement("span");place.className="person-location";place.textContent="📍 "+location;facts.appendChild(place);}
   meta.appendChild(facts);
   row.append(avatar, meta);
+  row.setAttribute("role","button");row.setAttribute("tabindex","0");row.setAttribute("aria-label",(person.display_name||person.username||"Kişi")+" profilini görüntüle");
+  const openThisProfile=()=>openMemberProfile(person.id);
+  row.addEventListener("click",event=>{if(event.target.closest("button"))return;openThisProfile();});
+  row.addEventListener("keydown",event=>{if((event.key==="Enter"||event.key===" ")&&!event.target.closest("button")){event.preventDefault();openThisProfile();}});
   if (buttonText) {
     const actions = document.createElement("div"); actions.className = "person-actions";
     const button = document.createElement("button");
