@@ -104,7 +104,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}button:focus-visib
 .bottom-nav button span{font-size:19px;line-height:1.1}.bottom-nav button.active{color:#d5b3ff;background:#9b5cff18}
 #profile{padding-bottom:88px}
 @media(min-width:700px){.bottom-nav{bottom:14px;border:1px solid var(--line);border-radius:18px}.home-welcome{padding-top:38px}}
-\n</style>
+\n.standalone-page{padding:22px 0 100px;min-height:75vh}.standalone-head{display:flex;align-items:center;gap:14px;padding:15px 2px 23px}.standalone-head>button{width:42px;height:42px;border-radius:14px;border:1px solid var(--line);background:#21182f;color:#ead9ff;font-size:26px}.standalone-head h1{font-size:27px;letter-spacing:-.8px;margin:7px 0 4px}.standalone-head p{font-size:12px;color:var(--muted);margin:0}#friendsPageCard,#messagesPageCard{min-height:240px}#friendsPageCard .social-panel,#messagesPageCard .chat-panel{display:block;margin:0;padding:0;border:0}#friendsPageCard .social-panel input{margin-top:12px}#messagesPageCard .chat-messages{height:48vh}</style>
 </head>
 <body><main class="shell">
 <header class="top"><div class="logo">LOW</div><div class="tag">CONNECT BEYOND</div></header>
@@ -130,12 +130,20 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}button:focus-visib
   <div class="post-composer"><div class="composer-avatar" id="composerAvatar">L</div><button type="button" onclick="navigate('profile')">Aklından neler geçiyor?</button><span>＋</span></div>
   <div class="feed-empty"><div class="feed-orb">✦</div><h3>Hikâyen burada başlasın</h3><p>LOW topluluğunun paylaşımları bu akışta görünecek. Şimdilik arkadaşlarını bulup bağlantı kurabilirsin.</p><button type="button" onclick="navigate('friends')">İnsanları keşfet <b>→</b></button></div>
 </section>
+<section id="friendsPage" class="screen standalone-page">
+  <div class="standalone-head"><button type="button" onclick="navigate('home')">‹</button><div><div class="tag">LOW SOCIAL</div><h1>Arkadaşlar</h1><p>Yeni insanlarla bağlantı kur.</p></div></div>
+  <div class="card" id="friendsPageCard"></div>
+</section>
+<section id="messagesPage" class="screen standalone-page">
+  <div class="standalone-head"><button type="button" onclick="navigate('home')">‹</button><div><div class="tag">LOW SOCIAL</div><h1>Mesajlar</h1><p>Özel sohbetlerin burada.</p></div></div>
+  <div class="card" id="messagesPageCard"></div>
+</section>
 <section id="profile" class="screen">
 <div class="hero" style="padding-top:35px;padding-bottom:22px;text-align:left"><div class="tag" style="margin-bottom:12px">LOW SOCIAL / HESABIN</div><h1>Tekrar hoş geldin.<br>Şimdi bağlan.</h1><p>LOW hesabınla giriş yaptın.</p></div>
 <div class="card"><div class="profile-head"><div class="avatar" id="avatarLetter">L</div><div style="min-width:0"><b id="profileName">LOW Üyesi</b><div class="handle" id="profileEmail"></div></div><span class="pill">AKTİF</span></div>
 <div class="profile-actions"><button class="subtle" type="button" onclick="toggleEdit()">Profili düzenle</button></div><div class="edit-panel" id="editPanel"><h2 class="edit-title">Profilini düzenle</h2><label>Profil fotoğrafı</label><input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp"><div class="field-hint">JPG, PNG veya WEBP · En fazla 2 MB</div><label>Görünen ad</label><input id="editDisplayName" maxlength="40" placeholder="Adın"><label>Hakkında</label><textarea id="editBio" maxlength="160" placeholder="Kendinden kısaca bahset..."></textarea><div class="field-hint">En fazla 160 karakter.</div><button class="primary" id="saveProfile" type="button" onclick="saveProfile()">Değişiklikleri kaydet</button><button class="subtle" type="button" onclick="toggleEdit(false)">Vazgeç</button><div class="toast" id="profileToast" role="status" aria-live="polite"></div></div><div id="profileBio" style="display:none;color:var(--muted);font-size:13px;line-height:1.5;margin:4px 0 14px"></div><div class="statrow"><div class="stat"><b>0</b><small>ARKADAŞ</small></div><div class="stat"><b>0</b><small>SOHBET</small></div><div class="stat"><b>0</b><small>ODA</small></div></div>
-<div class="feature" style="cursor:pointer" onclick="toggleFriends()"><div class="ico">👥</div><div><b>Arkadaşlar</b><small>Yeni insanlarla bağlantı kur</small></div><span class="pill" id="friendCountPill">Aç</span></div><div class="social-panel" id="friendsPanel"><h2 class="social-heading">Arkadaşlarını bul</h2><input id="friendSearch" type="search" placeholder="İsim veya kullanıcı adı ara"><button class="subtle" type="button" onclick="searchPeople()">Kişileri ara</button><div id="searchResults" aria-live="polite"></div><div class="section-label">GELEN İSTEKLER</div><div id="incomingRequests" class="empty-state">Yükleniyor…</div><div class="section-label">ARKADAŞLARIM</div><div id="myFriends" class="empty-state">Yükleniyor…</div></div>
-<div class="feature" style="cursor:pointer" onclick="toggleMessages()"><div class="ico">💬</div><div><b>Mesajlar</b><small>Arkadaşlarınla özel sohbet et</small></div><span class="pill" id="messageCountPill">Aç</span></div>
+<div class="feature" style="cursor:pointer" onclick="navigate('friends')"><div class="ico">👥</div><div><b>Arkadaşlar</b><small>Yeni insanlarla bağlantı kur</small></div><span class="pill" id="friendCountPill">Aç</span></div><div class="social-panel" id="friendsPanel"><h2 class="social-heading">Arkadaşlarını bul</h2><input id="friendSearch" type="search" placeholder="İsim veya kullanıcı adı ara"><button class="subtle" type="button" onclick="searchPeople()">Kişileri ara</button><div id="searchResults" aria-live="polite"></div><div class="section-label">GELEN İSTEKLER</div><div id="incomingRequests" class="empty-state">Yükleniyor…</div><div class="section-label">ARKADAŞLARIM</div><div id="myFriends" class="empty-state">Yükleniyor…</div></div>
+<div class="feature" style="cursor:pointer" onclick="navigate('messages')"><div class="ico">💬</div><div><b>Mesajlar</b><small>Arkadaşlarınla özel sohbet et</small></div><span class="pill" id="messageCountPill">Aç</span></div>
 <div class="feature"><div class="ico">🎙️</div><div><b>Sesli odalar</b><small>Topluluğa katıl ve konuş</small></div><span class="pill">Yakında</span></div>
 <div class="feature"><div class="ico">📹</div><div><b>Görüntülü sohbet</b><small>Yüz yüze bağlantı kur</small></div><span class="pill">Yakında</span></div>
 <div class="chat-panel" id="messagesPanel">
@@ -160,6 +168,9 @@ const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_K
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
 });
 let mode = "signin";
+$("friendsPageCard").appendChild($("friendsPanel"));
+$("messagesPageCard").appendChild($("messagesPanel"));
+
 const $ = (id) => document.getElementById(id);
 function showMessage(message, isError = false) {
   const box = $("toast");
@@ -232,20 +243,12 @@ async function showProfile(user) {
 function navigate(route) {
   const valid = ["home","friends","messages","profile"];
   if (!valid.includes(route)) route = "home";
-  ["home","profile","auth"].forEach(id => $(id)?.classList.remove("active"));
-  if (route === "friends" || route === "messages") {
-    $("profile").classList.add("active");
-    if (route === "friends") {
-      if (!friendPanelOpen) toggleFriends();
-      $("friendsPanel").scrollIntoView({behavior:"smooth",block:"start"});
-    } else {
-      if (!messagesPanelOpen) toggleMessages();
-      $("messagesPanel").scrollIntoView({behavior:"smooth",block:"start"});
-    }
-  } else {
-    $(route).classList.add("active");
-    window.scrollTo({top:0,behavior:"smooth"});
-  }
+  ["home","profile","auth","friendsPage","messagesPage"].forEach(id => $(id)?.classList.remove("active"));
+  const target = route === "friends" ? "friendsPage" : route === "messages" ? "messagesPage" : route;
+  $(target).classList.add("active");
+  if (route === "friends") { $("friendsPanel").classList.add("open"); friendPanelOpen = true; loadFriendData(); }
+  if (route === "messages") { $("messagesPanel").classList.add("open"); messagesPanelOpen = true; }
+  window.scrollTo({top:0,behavior:"smooth"});
   document.querySelectorAll(".bottom-nav button").forEach(button =>
     button.classList.toggle("active", button.dataset.route === route));
 }
