@@ -371,7 +371,7 @@ async function showProfile(user) {
   $("auth").classList.remove("active");
   let savedRoute = "home";
   try { savedRoute = localStorage.getItem("low_last_route") || "home"; } catch (_) {}
-  if (!["discover","rooms","messages","me","friends","profile","home","editPage"].includes(savedRoute)) savedRoute = "home";
+  if (!["discover","rooms","messages","me","friends","profile","home","editPage","following","followers","favorites"].includes(savedRoute)) savedRoute = "home";
   navigate(savedRoute);
   const metadata = user.user_metadata || {};
   let displayName = metadata.display_name || user.email?.split("@")[0] || "LOW Üyesi";
