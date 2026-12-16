@@ -76,7 +76,35 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}button:focus-visib
 @media(min-width:700px){.shell{padding-top:30px}#profile .card,#auth .card{padding:25px}}
 @media(max-width:380px){.shell{padding-left:14px;padding-right:14px}.card{padding:17px}.hero{padding-top:38px}.hero h1{font-size:28px}}
 
-</style>
+
+/* LOW SOCIAL — signed-in social home + persistent navigation */
+#home{padding-bottom:94px}
+.home-welcome{display:flex;align-items:center;justify-content:space-between;padding:27px 2px 20px}
+.home-welcome h1{font-size:31px;line-height:1.08;letter-spacing:-1.2px;margin:12px 0 8px;font-weight:900}
+.home-welcome p{margin:0;color:var(--muted);font-size:12px}
+.home-avatar,.composer-avatar{width:48px;height:48px;border:1px solid #a96ce955;border-radius:17px;background:linear-gradient(145deg,#c17aff,#6030a6);color:#fff;font-size:20px;font-weight:900;display:grid;place-items:center;overflow:hidden}
+.home-avatar img{width:100%;height:100%;object-fit:cover}
+.home-search{display:flex;align-items:center;gap:10px;padding:14px 15px;border-radius:15px;background:#171321;border:1px solid var(--line);color:#aaa2b8;font-size:12px}
+.home-search span{font-size:22px;color:#c58cff}.home-search b{margin-left:auto;color:#d4b4ff;font-size:19px}
+.home-section-head{display:flex;align-items:center;justify-content:space-between;margin:25px 2px 12px}
+.home-section-head h2{font-size:17px;margin:0;letter-spacing:-.3px}.home-section-head span{font-size:9px;letter-spacing:1.4px;color:#a98acb;font-weight:800}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.quick-grid button{border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#1b1628,#100e18);padding:15px;text-align:left;color:#fff;display:flex;flex-direction:column;gap:7px}
+.quick-grid button span{font-size:22px}.quick-grid button b{font-size:13px}.quick-grid button small{font-size:10px;color:var(--muted)}
+.post-composer{display:flex;align-items:center;gap:11px;padding:13px;border:1px solid var(--line);border-radius:17px;background:#15121e}
+.composer-avatar{width:38px;height:38px;border-radius:13px;font-size:16px;flex-shrink:0}
+.post-composer button{flex:1;text-align:left;border:0;background:transparent;color:#aaa2b8;font-size:12px;padding:9px 0}
+.post-composer>span{font-size:22px;color:#c58cff}
+.feed-empty{margin-top:12px;padding:27px 20px;text-align:center;border:1px solid var(--line);border-radius:20px;background:radial-gradient(ellipse at 50% 0%,#39204f66,transparent 65%),#12101a}
+.feed-orb{width:54px;height:54px;border-radius:18px;margin:0 auto 13px;display:grid;place-items:center;background:linear-gradient(145deg,#9e5be0,#40205e);font-size:25px;box-shadow:0 8px 30px #9b5cff35}
+.feed-empty h3{font-size:16px;margin:0 0 8px}.feed-empty p{font-size:11px;line-height:1.65;color:var(--muted);margin:0 auto 16px;max-width:270px}
+.feed-empty button{border:1px solid #8155ac;background:#30203f;color:#ead9ff;border-radius:12px;padding:11px 15px;font-size:11px;font-weight:800}
+.bottom-nav{position:fixed;z-index:20;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,520px);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);gap:5px;background:rgba(12,10,18,.94);border-top:1px solid rgba(190,160,255,.16);backdrop-filter:blur(22px)}
+.bottom-nav button{border:0;background:transparent;color:#8f879d;border-radius:12px;padding:7px 3px 5px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:9px;font-weight:750}
+.bottom-nav button span{font-size:19px;line-height:1.1}.bottom-nav button.active{color:#d5b3ff;background:#9b5cff18}
+#profile{padding-bottom:88px}
+@media(min-width:700px){.bottom-nav{bottom:14px;border:1px solid var(--line);border-radius:18px}.home-welcome{padding-top:38px}}
+\n</style>
 </head>
 <body><main class="shell">
 <header class="top"><div class="logo">LOW</div><div class="tag">CONNECT BEYOND</div></header>
@@ -89,6 +117,18 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}button:focus-visib
 <button class="primary" type="submit" id="submitText">LOW'a giriş yap</button></form>
 <button class="subtle" type="button" onclick="forgotPassword()">Şifremi unuttum</button><div class="toast" id="toast" role="status" aria-live="polite"></div></div>
 <p class="note">Devam ederek Kullanım Koşulları ve Gizlilik Politikası'nı kabul etmiş olursun.</p>
+</section>
+<section id="home" class="screen">
+  <div class="home-welcome"><div><div class="tag">LOW SOCIAL / AKIŞIN</div><h1>Keşfet.<br>Bağlan. Paylaş.</h1><p>Topluluğunda neler oluyor, göz at.</p></div><button class="home-avatar" type="button" onclick="navigate('profile')" id="homeAvatar">L</button></div>
+  <div class="home-search" onclick="navigate('friends')"><span>⌕</span> Yeni insanları keşfet <b>›</b></div>
+  <div class="home-section-head"><h2>Topluluğun</h2><span>LOW SOCIAL</span></div>
+  <div class="quick-grid">
+    <button type="button" onclick="navigate('friends')"><span>👥</span><b>Arkadaşlar</b><small>Yeni bağlantılar kur</small></button>
+    <button type="button" onclick="navigate('messages')"><span>💬</span><b>Mesajlar</b><small>Sohbetine devam et</small></button>
+  </div>
+  <div class="home-section-head"><h2>Akış</h2><span>YAKINDA</span></div>
+  <div class="post-composer"><div class="composer-avatar" id="composerAvatar">L</div><button type="button" onclick="navigate('profile')">Aklından neler geçiyor?</button><span>＋</span></div>
+  <div class="feed-empty"><div class="feed-orb">✦</div><h3>Hikâyen burada başlasın</h3><p>LOW topluluğunun paylaşımları bu akışta görünecek. Şimdilik arkadaşlarını bulup bağlantı kurabilirsin.</p><button type="button" onclick="navigate('friends')">İnsanları keşfet <b>→</b></button></div>
 </section>
 <section id="profile" class="screen">
 <div class="hero" style="padding-top:35px;padding-bottom:22px;text-align:left"><div class="tag" style="margin-bottom:12px">LOW SOCIAL / HESABIN</div><h1>Tekrar hoş geldin.<br>Şimdi bağlan.</h1><p>LOW hesabınla giriş yaptın.</p></div>
@@ -106,6 +146,13 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}button:focus-visib
 <button class="primary" onclick="signOut()">Güvenli çıkış yap</button></div>
 </section>
 <div class="footer">LOW SOCIAL · MADE TO CONNECT</div></main>
+<nav class="bottom-nav" id="bottomNav" aria-label="Ana gezinme">
+  <button type="button" data-route="home" class="active" onclick="navigate('home')"><span>⌂</span>Ana Sayfa</button>
+  <button type="button" data-route="friends" onclick="navigate('friends')"><span>♧</span>Arkadaşlar</button>
+  <button type="button" data-route="messages" onclick="navigate('messages')"><span>▤</span>Mesajlar</button>
+  <button type="button" data-route="profile" onclick="navigate('profile')"><span>◉</span>Profil</button>
+</nav>
+
 <script>
 const SUPABASE_URL = "https://lcprwjgezkfuscijzkld.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_cSy7oj1ZcjYicti23VzE1g_vZbwNwh9";
@@ -149,7 +196,7 @@ async function showProfile(user) {
   if (!user) return;
   currentUser = user;
   $("auth").classList.remove("active");
-  $("profile").classList.add("active");
+  navigate("home");
   const metadata = user.user_metadata || {};
   let displayName = metadata.display_name || user.email?.split("@")[0] || "LOW Üyesi";
   let bio = metadata.bio || "";
@@ -169,6 +216,10 @@ async function showProfile(user) {
     console.warn("Profil bilgileri yüklenemedi:", error.message);
   }
   currentAvatarUrl = avatarUrl;
+  $("homeAvatar").innerHTML = "";
+  if (avatarUrl) { const homeImg = document.createElement("img"); homeImg.src = avatarUrl; homeImg.alt = ""; $("homeAvatar").appendChild(homeImg); }
+  else $("homeAvatar").textContent = (displayName || "L").trim().charAt(0).toUpperCase() || "L";
+  $("composerAvatar").textContent = (displayName || "L").trim().charAt(0).toUpperCase() || "L";
   $("profileName").textContent = displayName;
   $("profileEmail").textContent = user.email || "";
   $("editDisplayName").value = displayName;
@@ -178,6 +229,26 @@ async function showProfile(user) {
   setAvatar(avatarUrl, displayName);
 }
 
+function navigate(route) {
+  const valid = ["home","friends","messages","profile"];
+  if (!valid.includes(route)) route = "home";
+  ["home","profile","auth"].forEach(id => $(id)?.classList.remove("active"));
+  if (route === "friends" || route === "messages") {
+    $("profile").classList.add("active");
+    if (route === "friends") {
+      if (!friendPanelOpen) toggleFriends();
+      $("friendsPanel").scrollIntoView({behavior:"smooth",block:"start"});
+    } else {
+      if (!messagesPanelOpen) toggleMessages();
+      $("messagesPanel").scrollIntoView({behavior:"smooth",block:"start"});
+    }
+  } else {
+    $(route).classList.add("active");
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+  document.querySelectorAll(".bottom-nav button").forEach(button =>
+    button.classList.toggle("active", button.dataset.route === route));
+}
 function showAuth() {
   $("profile").classList.remove("active");
   $("auth").classList.add("active");
@@ -292,6 +363,10 @@ async function saveProfile() {
     }, { onConflict: "id" });
     if (profileError) throw profileError;
     currentAvatarUrl = avatarUrl;
+    $("homeAvatar").innerHTML = "";
+    if (avatarUrl) { const homeImg = document.createElement("img"); homeImg.src = avatarUrl; homeImg.alt = ""; $("homeAvatar").appendChild(homeImg); }
+    else $("homeAvatar").textContent = displayName.charAt(0).toUpperCase();
+    $("composerAvatar").textContent = displayName.charAt(0).toUpperCase();
     $("profileName").textContent = displayName;
     $("profileBio").textContent = bio;
     $("profileBio").style.display = bio ? "block" : "none";
