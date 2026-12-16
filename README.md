@@ -18,7 +18,7 @@ LOW, siyah ve mor neon kimliğine sahip sosyal sohbet uygulamasının mobil baş
 - `.env` dosyasını GitHub'a yükleme.
 - Supabase secret/service_role anahtarını mobil uygulamaya kesinlikle koyma.
 - Bu depo ilk kaynak iskeletidir; henüz derlenmiş, cihazda test edilmiş veya mağazaya gönderilmiş değildir.
-- E-posta doğrulama yönlendirmesi, şifre sıfırlama, profil düzenleme, arkadaşlık, mesajlaşma, sesli/görüntülü oda ve moderasyon sonraki aşamalarda tamamlanacaktır.
+- E-posta doğrulama yönlendirmesi, şifre sıfırlama, profil düzenleme, profil fotoğrafı yükleme ve temel arkadaş arama/istek akışı kaynak koduna eklendi; cihazda uçtan uca test henüz yapılmadı. Mesajlaşma, sesli/görüntülü oda ve moderasyon sonraki aşamalardadır.
 - Gerçek ses/görüntü aktarımı için ayrıca LiveKit veya WebRTC altyapısı kurulmalıdır.
 
 ## Supabase Auth redirect setup
