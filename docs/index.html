@@ -602,6 +602,7 @@ function navigate(route) {
     messagesPanelOpen = true;
   }
   if (["following","followers","favorites"].includes(route)) loadSocialList(route);
+  if (route === "me") loadSocialCounts();
   document.querySelectorAll(".bottom-nav button").forEach(button =>
     button.classList.toggle("active", button.dataset.route === route || (route === "home" && button.dataset.route === "discover") || (route === "profile" && button.dataset.route === "me")));
   window.scrollTo({top:0,behavior:"instant"});
