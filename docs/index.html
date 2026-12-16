@@ -218,6 +218,7 @@ body.is-authenticated .bottom-nav{display:flex}
   <input id="albumFile" type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="uploadGalleryPhoto(this)">
   <input id="cameraFile" type="file" accept="image/*" capture="user" hidden onchange="uploadGalleryPhoto(this)">
   <div class="photo-source-backdrop" id="photoSourceMenu" hidden onclick="if(event.target===this)closeAlbumPhotoMenu()"><div class="photo-source-sheet"><h3>Fotoğraf ekle</h3><button type="button" onclick="chooseAlbumPhoto()">▧ &nbsp; Galeriden seç</button><button type="button" onclick="takeAlbumPhoto()">◎ &nbsp; Fotoğraf çek</button><button type="button" class="cancel" onclick="closeAlbumPhotoMenu()">Vazgeç</button></div></div>
+  <div class="photo-source-backdrop" id="galleryPhotoActions" hidden onclick="if(event.target===this)closeGalleryPhotoActions()"><div class="photo-source-sheet"><h3>Fotoğraf işlemleri</h3><p id="galleryActionCaption">Bu fotoğrafı profil fotoğrafı yapmak ister misin?</p><button type="button" onclick="confirmGalleryProfilePhoto()">✓ &nbsp; Profil fotoğrafı yap</button><button type="button" class="cancel" onclick="deleteGalleryPhoto()">Sil</button><button type="button" class="cancel" onclick="closeGalleryPhotoActions()">Vazgeç</button></div></div>
   <section class="edit-page" id="editPage" aria-label="Temel bilgiler">
   <div class="edit-page-head"><button type="button" onclick="closeEditPage()">‹</button><div><h2>Temel bilgiler</h2><p>Profilini tamamla ve kendini tanıt.</p></div></div>
   <div class="edit-fields">
@@ -539,9 +540,50 @@ async function loadAvatarGallery(){
     });
     galleryImages.forEach(item=>{
       const b=document.createElement("button");b.type="button";b.className="gallery-thumb"+(item.url===currentAvatarUrl?" selected":"");
-      const img=document.createElement("img");img.src=item.url;img.alt="Yüklenen fotoğraf";b.appendChild(img);b.onclick=()=>selectGalleryPhoto(item.url);gallery.appendChild(b);
+      const img=document.createElement("img");img.src=item.url;img.alt="Yüklenen fotoğraf";b.appendChild(img);b.onclick=()=>openGalleryPhotoActions(item);gallery.appendChild(b);
     });
   }catch(error){console.warn("Fotoğraf galerisi yüklenemedi:",error.message);}
+}
+let activeGalleryItem=null;
+function openGalleryPhotoActions(item){
+  activeGalleryItem=item;
+  $("galleryActionCaption").textContent=item.url===currentAvatarUrl?"Bu fotoğraf profil fotoğrafın. Silmek istersen aşağıdan seçebilirsin.":"Bu fotoğrafı profil fotoğrafın yapmak ister misin?";
+  $("galleryPhotoActions").hidden=false;
+}
+function closeGalleryPhotoActions(){ $("galleryPhotoActions").hidden=true;activeGalleryItem=null; }
+async function confirmGalleryProfilePhoto(){
+  if(!activeGalleryItem)return;
+  const url=activeGalleryItem.url;
+  closeGalleryPhotoActions();
+  await selectGalleryPhoto(url);
+  await loadAvatarGallery();
+}
+async function deleteGalleryPhoto(){
+  if(!activeGalleryItem||!currentUser)return;
+  const item=activeGalleryItem;
+  if(!confirm("Bu fotoğrafı galerinden kalıcı olarak silmek istiyor musun?"))return;
+  closeGalleryPhotoActions();
+  try{
+    const {error}=await client.storage.from("avatars").remove([item.path]);
+    if(error)throw error;
+    if(item.url===currentAvatarUrl){
+      const {data,error:authError}=await client.auth.updateUser({data:{avatar_url:null}});
+      if(authError)throw authError;
+      const meta=data?.user?.user_metadata||currentUser.user_metadata||{};
+      const {error:profileError}=await client.from("profiles").upsert({
+        id:currentUser.id,display_name:meta.display_name||$("profileName").textContent||"LOW Üyesi",
+        bio:meta.bio||"",avatar_url:null,updated_at:new Date().toISOString()
+      },{onConflict:"id"});
+      if(profileError)throw profileError;
+      if(data?.user)currentUser=data.user;
+      currentAvatarUrl=null;
+      setAvatar(null,$("profileName").textContent);
+      $("homeAvatar").textContent=($("profileName").textContent||"L").trim().charAt(0).toUpperCase();
+      $("meAvatar").textContent=($("profileName").textContent||"L").trim().charAt(0).toUpperCase();
+    }
+    await loadAvatarGallery();
+    profileMessage("Fotoğraf galerinden silindi.");
+  }catch(error){profileMessage(error.message||"Fotoğraf silinemedi.",true);}
 }
 async function selectGalleryPhoto(url){
   if(!currentUser)return;
@@ -579,8 +621,7 @@ async function uploadGalleryPhoto(input){
     if(error)throw error;
     const url=client.storage.from("avatars").getPublicUrl(path).data.publicUrl+"?v="+Date.now();
     await loadAvatarGallery();
-    await selectGalleryPhoto(url);
-    await loadAvatarGallery();
+    profileMessage("Fotoğraf galerine eklendi. Profil fotoğrafı yapmak için fotoğrafa dokun.");
   }catch(error){profileMessage(error.message||"Fotoğraf yüklenemedi.",true);}
   finally{input.value="";}
 }
