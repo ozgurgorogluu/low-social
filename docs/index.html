@@ -172,6 +172,7 @@ body.is-authenticated .bottom-nav{display:flex}
 <div class="hero"><div class="orb"><span>LOW</span></div><h1>Bağlantının yeni<br>haliyle tanış.</h1><p>Yeni insanlarla tanış, sohbet et ve<br>kendi topluluğunu oluştur.</p></div>
 <div class="card"><div class="tabs"><button id="signinTab" class="active" onclick="setMode('signin')">Giriş yap</button><button id="signupTab" onclick="setMode('signup')">Hesap oluştur</button></div>
 <form id="authForm"><div id="nameField" style="display:none"><label>Görünen ad</label><input id="name" placeholder="Adın"></div>
+<div id="signupGenderField" style="display:none"><label for="signupGender">Cinsiyet</label><select id="signupGender"><option value="">Seçimini yap</option><option value="male">Bay</option><option value="female">Kadın</option></select><p class="field-hint">Cinsiyet seçimin hesabına kalıcı olarak kaydedilir ve üyelik sonrasında değiştirilemez.</p></div>
 <label>E-posta</label><input id="email" type="email" placeholder="ornek@mail.com" required>
 <label>Şifre</label><input id="password" type="password" placeholder="En az 8 karakter" required>
 <button class="primary" type="submit" id="submitText">LOW'a giriş yap</button></form>
@@ -223,8 +224,7 @@ body.is-authenticated .bottom-nav{display:flex}
   <div class="edit-page-head"><button type="button" onclick="closeEditPage()">‹</button><div><h2>Temel bilgiler</h2><p>Profilini tamamla ve kendini tanıt.</p></div></div>
   <div class="edit-fields">
     <label for="editDisplayName">Takma ad</label><input id="editDisplayName" maxlength="40" placeholder="Takma adın">
-    <label for="editGender">Cinsiyet</label><select id="editGender"><option value="">Seç</option><option value="male">Bay</option><option value="female">Bayan</option></select>
-    <label for="editBirthday">Doğum günü</label><input id="editBirthday" type="date" max="2010-12-31">
+        <label for="editBirthday">Doğum günü</label><input id="editBirthday" type="date" max="2010-12-31">
     <label for="editBio">Durum</label><textarea id="editBio" maxlength="160" placeholder="Kendini kısaca tanıt veya nasıl olduğunu yaz..."></textarea><div class="field-hint">En fazla 160 karakter.</div>
     <label for="editHeight">Boy</label><select id="editHeight"><option value="">Boyunu seç</option></select>
     <label for="editWeight">Kilo</label><select id="editWeight"><option value="">Kilonu seç</option></select>
@@ -300,6 +300,8 @@ function setMode(next) {
   $("signinTab").classList.toggle("active", next === "signin");
   $("signupTab").classList.toggle("active", next === "signup");
   $("nameField").style.display = next === "signup" ? "block" : "none";
+  $("signupGenderField").style.display = next === "signup" ? "block" : "none";
+  $("signupGender").required = next === "signup";
   $("submitText").textContent = next === "signup" ? "Hesabını oluştur" : "LOW'a giriş yap";
   $("toast").style.display = "none";
   $("name").required = next === "signup";
@@ -361,7 +363,6 @@ async function showProfile(user) {
   $("editDisplayName").value = displayName;
   $("editBio").value = bio;
   const extra=metadata.profile_details||{};
-  $("editGender").value=extra.gender||"";
   $("editVipLevel").value=extra.vip_level||"0";
   $("editBirthday").value=extra.birthday||"";
   $("editHeight").value=extra.height||"";
@@ -471,11 +472,15 @@ $("authForm").addEventListener("submit", async (event) => {
   try {
     if (mode === "signup") {
       const displayName = $("name").value.trim();
+      const gender = $("signupGender").value;
+      if (!gender) throw new Error("Üyeliğe devam etmek için cinsiyet seçimini yap.");
+      const confirmation = "Cinsiyet seçiminizi dikkatlice yapın. Seçtiğiniz cinsiyet üyeliğiniz oluşturulduktan sonra hesabınıza kalıcı olarak tanımlanacaktır. Üyelik sonrasında bu bilgiyi değiştiremezsiniz. Devam etmeden önce seçiminizi kontrol edin.";
+      if (!window.confirm(confirmation)) return;
       const { data, error } = await client.auth.signUp({
         email,
         password,
         options: {
-          data: { display_name: displayName },
+          data: { display_name: displayName, profile_details: { gender } },
           emailRedirectTo: window.location.origin + window.location.pathname
         }
       });
@@ -680,7 +685,7 @@ async function saveProfile() {
   const button = $("saveProfile");
   const displayName = $("editDisplayName").value.trim();
   const bio = $("editBio").value.trim();
-  const profileDetails={gender:$("editGender").value,vip_level:$("editVipLevel").value,birthday:$("editBirthday").value,height:$("editHeight").value,weight:$("editWeight").value,profession:$("editProfession").value.trim(),nationality:$("editNationality").value.trim(),location:$("editLocation").value.trim(),city:$("editCity").value.trim()};
+  const profileDetails={...(currentUser.user_metadata?.profile_details||{}),vip_level:$("editVipLevel").value,birthday:$("editBirthday").value,height:$("editHeight").value,weight:$("editWeight").value,profession:$("editProfession").value.trim(),nationality:$("editNationality").value.trim(),location:$("editLocation").value.trim(),city:$("editCity").value.trim()};
   const file = $("avatarFile").files?.[0];
   if (displayName.length < 2) {
     profileMessage("Görünen ad en az 2 karakter olmalı.", true);
