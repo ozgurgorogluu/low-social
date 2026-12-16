@@ -209,7 +209,7 @@ body.is-authenticated .bottom-nav{display:flex}
   <div class="feed-empty"><div class="feed-orb">✦</div><h3>Hikâyen burada başlasın</h3><p>LOW topluluğunun paylaşımları bu akışta görünecek. Şimdilik arkadaşlarını bulup bağlantı kurabilirsin.</p><button type="button" onclick="navigate('friends')">İnsanları keşfet <b>→</b></button></div>
 </section>
 <section id="mePage" class="screen me-page">
-  <div class="me-identity"><button class="me-avatar" id="meAvatar" type="button" onclick="openProfileView()" aria-label="Profili görüntüle">L</button><div class="me-name" id="meName">LOW Üyesi</div><div class="me-handle" id="meHandle"></div></div>
+  <div class="me-identity"><button class="me-avatar" id="meAvatar" type="button" onclick="openProfileView()" aria-label="Profili görüntüle">L</button><div class="me-name" id="meName">LOW Üyesi</div><div class="me-handle" id="meHandle">Profilini görüntülemek ve düzenlemek için profil fotoğrafına dokun.</div></div>
 </section>
 <section id="friendsPage" class="screen standalone-page">
   <div class="standalone-head"><button type="button" onclick="navigate('home')">‹</button><div><div class="tag">LOW SOCIAL</div><h1>Arkadaşlar</h1><p>Yeni insanlarla bağlantı kur.</p></div></div>
@@ -378,7 +378,7 @@ async function showProfile(user) {
   else $("homeAvatar").textContent = (displayName || "L").trim().charAt(0).toUpperCase() || "L";
   $("composerAvatar").textContent = (displayName || "L").trim().charAt(0).toUpperCase() || "L";
   $("meName").textContent = displayName;
-  $("meHandle").textContent = user.email || "";
+  $("meHandle").textContent = "Profilini görüntülemek ve düzenlemek için profil fotoğrafına dokun.";
   $("meAvatar").innerHTML = "";
   if (avatarUrl) { const meImg = document.createElement("img"); meImg.src = avatarUrl; meImg.alt = "Profil fotoğrafı"; $("meAvatar").appendChild(meImg); }
   else $("meAvatar").textContent = (displayName || "L").trim().charAt(0).toUpperCase() || "L";
