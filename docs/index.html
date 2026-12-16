@@ -231,7 +231,7 @@ body.is-authenticated .bottom-nav{display:flex}
 <div class="card profile-card">
   <div class="profile-photo-stage"><div class="avatar profile-main-photo" id="avatarLetter">L</div><button class="profile-pencil" type="button" onclick="openEditPage()" aria-label="Profili düzenle" title="Profili düzenle">✎</button></div>
   <div class="profile-gallery-wrap"><div class="profile-gallery" id="avatarGallery"><button class="gallery-add" type="button" onclick="openAlbumPhotoMenu()" aria-label="Fotoğraf ekle">+</button></div></div>
-  <div class="profile-identity"><div style="min-width:0"><b id="profileName">LOW Üyesi</b></div><span class="pill">AKTİF</span></div>
+  <div class="profile-identity"><div style="min-width:0"><b id="profileName">LOW Üyesi</b><div class="handle" id="profileHint">Profilini görüntülemek ve düzenlemek için profil fotoğrafına dokun.</div></div><span class="pill">AKTİF</span></div>
   <input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp" hidden onchange="uploadGalleryPhoto(this)">
   <input id="albumFile" type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="uploadGalleryPhoto(this)">
   <input id="cameraFile" type="file" accept="image/*" capture="user" hidden onchange="uploadGalleryPhoto(this)">
