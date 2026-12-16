@@ -113,6 +113,11 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}button:focus-visib
 .me-avatar img{width:100%;height:100%;object-fit:cover}
 .me-name{font-size:21px;font-weight:850;margin:16px 0 5px}
 .me-handle{font-size:12px;color:var(--muted);margin:0 0 20px}
+.me-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 0}
+.me-stat{min-width:0;padding:14px 4px 13px;text-align:center;border:1px solid var(--line);border-radius:15px;background:linear-gradient(150deg,#191525,#100e18)}
+.me-stat b{display:block;font-size:20px;font-weight:900;line-height:1.2;color:#fff;font-variant-numeric:tabular-nums}
+.me-stat span{display:block;margin-top:6px;font-size:9px;line-height:1.2;color:var(--muted);font-weight:750;overflow-wrap:anywhere}
+
 .me-actions{display:flex;gap:10px;width:100%;max-width:320px}
 .me-actions button{flex:1;border-radius:13px;padding:12px 8px;font-size:12px;font-weight:800}
 .me-view{background:#30203f;border:1px solid #8155ac;color:#ead9ff}
@@ -210,6 +215,12 @@ body.is-authenticated .bottom-nav{display:flex}
 </section>
 <section id="mePage" class="screen me-page">
   <div class="me-identity"><button class="me-avatar" id="meAvatar" type="button" onclick="openProfileView()" aria-label="Profili görüntüle">L</button><div class="me-name" id="meName">LOW Üyesi</div><div class="me-handle" id="meHandle">Profilini görüntülemek ve düzenlemek için profil fotoğrafına dokun.</div></div>
+  <div class="me-stats" aria-label="Sosyal istatistikler">
+    <div class="me-stat"><b id="meFollowingCount">0</b><span>Takip edilen</span></div>
+    <div class="me-stat"><b id="meFriendsCount">0</b><span>Arkadaşlar</span></div>
+    <div class="me-stat"><b id="meFollowersCount">0</b><span>Takipçiler</span></div>
+    <div class="me-stat"><b id="meFavoritesCount">0</b><span>Favoriler</span></div>
+  </div>
 </section>
 <section id="friendsPage" class="screen standalone-page">
   <div class="standalone-head"><button type="button" onclick="navigate('home')">‹</button><div><div class="tag">LOW SOCIAL</div><h1>Arkadaşlar</h1><p>Yeni insanlarla bağlantı kur.</p></div></div>
@@ -379,6 +390,8 @@ async function showProfile(user) {
   $("composerAvatar").textContent = (displayName || "L").trim().charAt(0).toUpperCase() || "L";
   $("meName").textContent = displayName;
   $("meHandle").textContent = "Profilini görüntülemek ve düzenlemek için profil fotoğrafına dokun.";
+  ["meFollowingCount","meFriendsCount","meFollowersCount","meFavoritesCount"].forEach(id=>{if($(id))$(id).textContent="0";});
+  loadFriendData();
   $("meAvatar").innerHTML = "";
   if (avatarUrl) { const meImg = document.createElement("img"); meImg.src = avatarUrl; meImg.alt = "Profil fotoğrafı"; $("meAvatar").appendChild(meImg); }
   else $("meAvatar").textContent = (displayName || "L").trim().charAt(0).toUpperCase() || "L";
@@ -956,9 +969,13 @@ async function loadFriendData() {
       });
     }), "Henüz arkadaşın yok. Yukarıdan kişi arayabilirsin.");
     $("friendCountPill").textContent = String(accepted.length);
+    const meFriendsCount = $("meFriendsCount");
+    if (meFriendsCount) meFriendsCount.textContent = String(accepted.length);
   } catch (error) {
     $("incomingRequests").textContent = "Arkadaşlar yüklenemedi: " + (error.message || "Bilinmeyen hata");
     $("myFriends").textContent = "";
+    const meFriendsCount = $("meFriendsCount");
+    if (meFriendsCount) meFriendsCount.textContent = "0";
   }
 }
 async function searchPeople() {
