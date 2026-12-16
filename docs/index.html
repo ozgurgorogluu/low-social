@@ -154,7 +154,7 @@ body.is-authenticated .bottom-nav{display:flex}
 .special-album-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;min-height:92px}
 .special-album-photos img{width:100%;height:112px;object-fit:cover;display:block;background:#0b0911}
 .special-album-photos img.blurred{filter:blur(8px);transform:scale(1.08)}
-.special-album-actions{display:grid;grid-template-columns:1fr;gap:7px;padding:0 9px 10px}.special-album-actions button{display:flex;align-items:center;justify-content:center;width:100%;min-width:0;min-height:38px;padding:9px 10px;font-size:12px;line-height:1.25;white-space:normal;overflow:visible;visibility:visible;opacity:1}
+.special-album-open{display:block;width:100%;padding:13px 11px;text-align:left;background:#211a2d;border:0;color:#fff;font-size:14px;font-weight:800}.special-album-detail{padding:7px 9px}.special-album-photo-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.special-album-photo-row img{width:76px;height:76px;object-fit:cover;border-radius:9px;flex:0 0 76px}.special-album-photo-row .special-photo-delete{margin-left:auto;flex:0 0 auto;background:#49202b;border-color:#a34b5c;color:#fff}.special-album-actions{display:grid;grid-template-columns:1fr;gap:7px;padding:0 9px 10px}.special-album-actions button{display:flex;align-items:center;justify-content:center;width:100%;min-width:0;min-height:38px;padding:9px 10px;font-size:12px;line-height:1.25;white-space:normal;overflow:visible;visibility:visible;opacity:1}
 .special-album-toast{font-size:12px;color:#e6d6ff;margin-top:9px}
 @media(max-width:380px){.special-albums-grid{grid-template-columns:1fr}}
 /* Profil kimlik kartı ve özel albüm alanı */
@@ -429,26 +429,39 @@ async function loadSpecialAlbums(){
  list.className="special-albums-grid";
  for(const album of albums){
   const card=document.createElement("article");card.className="special-album-card";
-  const title=document.createElement("h4");title.textContent=album.title;card.appendChild(title);
-  const photos=document.createElement("div");photos.className="special-album-photos";card.appendChild(photos);
   const {data:items,error:photoError}=await client.from("special_album_photos").select("id,preview_path,created_at").eq("album_id",album.id).order("created_at",{ascending:false});
-  if(photoError){const msg=document.createElement("small");msg.textContent="Fotoğraflar yüklenemedi";card.appendChild(msg);}
-  else for(const item of (items||[])){
-   const img=document.createElement("img");img.alt="Özel albüm fotoğrafı";
+  const head=document.createElement("button");head.type="button";head.className="special-album-open";head.textContent=album.title+"  ·  "+(items||[]).length+" fotoğraf  ▾";head.setAttribute("aria-expanded","false");
+  const detail=document.createElement("div");detail.className="special-album-detail";detail.hidden=true;
+  head.onclick=()=>{detail.hidden=!detail.hidden;head.setAttribute("aria-expanded",String(!detail.hidden));head.textContent=album.title+"  ·  "+(items||[]).length+" fotoğraf  "+(detail.hidden?"▾":"▴");};
+  card.append(head,detail);
+  if(photoError){const msg=document.createElement("small");msg.textContent="Fotoğraflar yüklenemedi";detail.appendChild(msg);}
+  else if(!(items||[]).length){const msg=document.createElement("small");msg.textContent="Bu albümde henüz fotoğraf yok.";detail.appendChild(msg);}
+  else for(const item of items){
+   const row=document.createElement("div");row.className="special-album-photo-row";
+   const img=document.createElement("img");img.alt="Albüm fotoğrafı";
    const {data:original,error:originalError}=await client.from("special_album_originals").select("original_path").eq("photo_id",item.id).maybeSingle();
-   if(!originalError&&original?.original_path){
-    const signed=await client.storage.from("special-album-originals").createSignedUrl(original.original_path,3600);
-    if(!signed.error&&signed.data?.signedUrl){img.src=signed.data.signedUrl;img.title="Orijinal fotoğraf";img.className="";} 
-   }
+   if(!originalError&&original?.original_path){const signed=await client.storage.from("special-album-originals").createSignedUrl(original.original_path,3600);if(!signed.error&&signed.data?.signedUrl)img.src=signed.data.signedUrl;}
    if(!img.src){img.src=client.storage.from("special-album-previews").getPublicUrl(item.preview_path).data.publicUrl;img.className="blurred";}
-   img.style.cursor="zoom-in";img.onclick=()=>{if(img.src)window.open(img.src,"_blank","noopener");};
-   photos.appendChild(img);
+   img.onclick=()=>{if(img.src)window.open(img.src,"_blank","noopener");};
+   const remove=document.createElement("button");remove.type="button";remove.className="special-photo-delete";remove.textContent="Fotoğrafı sil";
+   remove.onclick=async()=>{
+    if(!confirm("Bu fotoğrafı albümden silmek istiyor musun?"))return;
+    const {data:orig}=await client.from("special_album_originals").select("original_path").eq("photo_id",item.id).maybeSingle();
+    const paths=[item.preview_path];if(orig?.original_path)paths.push(orig.original_path);
+    const a=await client.storage.from("special-album-previews").remove([item.preview_path]);
+    if(a.error){specialAlbumNotice(a.error.message,true);return;}
+    if(orig?.original_path){const b=await client.storage.from("special-album-originals").remove([orig.original_path]);if(b.error){specialAlbumNotice(b.error.message,true);return;}}
+    const d=await client.from("special_album_photos").delete().eq("id",item.id);
+    if(d.error){specialAlbumNotice(d.error.message,true);return;}
+    specialAlbumNotice("Fotoğraf silindi.");await loadSpecialAlbums();
+   };
+   row.append(img,remove);detail.appendChild(row);
   }
-  const count=document.createElement("small");count.textContent=(items||[]).length+" fotoğraf · kendi albümünde orijinal fotoğrafları görüyorsun";card.appendChild(count);
+  const count=document.createElement("small");count.textContent="Albümü açarak fotoğraflarını görüntüleyebilir ve tek tek silebilirsin.";card.appendChild(count);
   const actions=document.createElement("div");actions.className="special-album-actions";
   const add=document.createElement("button");add.type="button";add.textContent="Fotoğraf ekle";add.onclick=()=>{activeSpecialAlbumId=album.id;$("specialAlbumPhotoInput").click();};
   const rename=document.createElement("button");rename.type="button";rename.textContent="Adı değiştir";rename.onclick=async()=>{const next=prompt("Yeni albüm adı:",album.title);if(next===null)return;const v=next.trim();if(!v||v.length>60)return specialAlbumNotice("Albüm adı 1-60 karakter olmalı.",true);const r=await client.from("special_albums").update({title:v,updated_at:new Date().toISOString()}).eq("id",album.id);if(r.error)specialAlbumNotice(r.error.message,true);else loadSpecialAlbums();};
-  const del=document.createElement("button");del.type="button";del.textContent="Sil";del.onclick=async()=>{if(!confirm("Bu albümü ve içindeki fotoğrafları silmek istiyor musun?"))return;const r=await client.from("special_albums").delete().eq("id",album.id);if(r.error)specialAlbumNotice(r.error.message,true);else loadSpecialAlbums();};
+  const del=document.createElement("button");del.type="button";del.textContent="Albümü sil";del.onclick=async()=>{if(!confirm("Bu albümü ve içindeki fotoğrafları silmek istiyor musun?"))return;const r=await client.from("special_albums").delete().eq("id",album.id);if(r.error)specialAlbumNotice(r.error.message,true);else loadSpecialAlbums();};
   actions.append(add,rename,del);card.appendChild(actions);list.appendChild(card);
  }
 }
