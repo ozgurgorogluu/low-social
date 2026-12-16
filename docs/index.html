@@ -2,7 +2,8 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#090711"><title>LOW — Connect Beyond</title>
+<meta name="theme-color" content="#090711"><meta name="description" content="LOW Social — Connect Beyond"><title>LOW — Connect Beyond</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#090711;--panel:#151222;--panel2:#1d1830;--purple:#9b5cff;--pink:#d65cff;--muted:#aaa2bd;--line:#302744}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#38205c 0,transparent 42%),var(--bg);color:#fff;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
@@ -29,23 +30,126 @@ label{display:block;font-size:12px;color:#c9c0d8;margin:14px 0 7px}input{width:1
 <label>E-posta</label><input id="email" type="email" placeholder="ornek@mail.com" required>
 <label>Şifre</label><input id="password" type="password" placeholder="En az 8 karakter" required>
 <button class="primary" type="submit" id="submitText">LOW'a giriş yap</button></form>
-<button class="subtle" onclick="showProfile()">Uygulamayı keşfet · Demo</button><div class="toast" id="toast"></div></div>
+<button class="subtle" type="button" onclick="forgotPassword()">Şifremi unuttum</button><div class="toast" id="toast" role="status" aria-live="polite"></div></div>
 <p class="note">Devam ederek Kullanım Koşulları ve Gizlilik Politikası'nı kabul etmiş olursun.</p>
 </section>
 <section id="profile" class="screen">
-<div class="hero" style="padding-top:35px;padding-bottom:22px;text-align:left"><div class="tag" style="margin-bottom:12px">LOW SOCIAL / ÖN İZLEME</div><h1>Profilin hazır.<br>Şimdi bağlan.</h1><p>Bu ekran, uygulamanın tasarım demosudur.</p></div>
-<div class="card"><div class="profile-head"><div class="avatar">L</div><div><b id="profileName">LOW Üyesi</b><div class="handle">@low_member</div></div><span class="pill">DEMO</span></div>
-<div class="statrow"><div class="stat"><b>128</b><small>ARKADAŞ</small></div><div class="stat"><b>12</b><small>SOHBET</small></div><div class="stat"><b>03</b><small>ODA</small></div></div>
+<div class="hero" style="padding-top:35px;padding-bottom:22px;text-align:left"><div class="tag" style="margin-bottom:12px">LOW SOCIAL / HESABIN</div><h1>Tekrar hoş geldin.<br>Şimdi bağlan.</h1><p>LOW hesabınla giriş yaptın.</p></div>
+<div class="card"><div class="profile-head"><div class="avatar" id="avatarLetter">L</div><div style="min-width:0"><b id="profileName">LOW Üyesi</b><div class="handle" id="profileEmail"></div></div><span class="pill">AKTİF</span></div>
+<div class="statrow"><div class="stat"><b>0</b><small>ARKADAŞ</small></div><div class="stat"><b>0</b><small>SOHBET</small></div><div class="stat"><b>0</b><small>ODA</small></div></div>
 <div class="feature"><div class="ico">👥</div><div><b>Arkadaşlar</b><small>Yeni insanlarla bağlantı kur</small></div><span class="pill">Yakında</span></div>
 <div class="feature"><div class="ico">💬</div><div><b>Mesajlar</b><small>Sohbetlerini tek yerde gör</small></div><span class="pill">Yakında</span></div>
 <div class="feature"><div class="ico">🎙️</div><div><b>Sesli odalar</b><small>Topluluğa katıl ve konuş</small></div><span class="pill">Yakında</span></div>
 <div class="feature"><div class="ico">📹</div><div><b>Görüntülü sohbet</b><small>Yüz yüze bağlantı kur</small></div><span class="pill">Yakında</span></div>
-<button class="primary" onclick="backAuth()">Giriş ekranına dön</button></div>
+<button class="primary" onclick="signOut()">Güvenli çıkış yap</button></div>
 </section>
 <div class="footer">LOW SOCIAL · MADE TO CONNECT</div></main>
 <script>
-let mode='signin';function setMode(next){mode=next;document.getElementById('signinTab').classList.toggle('active',next==='signin');document.getElementById('signupTab').classList.toggle('active',next==='signup');document.getElementById('nameField').style.display=next==='signup'?'block':'none';document.getElementById('submitText').textContent=next==='signup'?'Hesabını oluştur':'LOW’a giriş yap';document.getElementById('toast').style.display='none'}
-document.getElementById('authForm').addEventListener('submit',e=>{e.preventDefault();document.getElementById('toast').textContent='Bu sayfa görsel ön izlemedir. Gerçek hesap girişi için mobil uygulama bağlantısı henüz etkinleştirilmedi.';document.getElementById('toast').style.display='block'});
-function showProfile(){document.getElementById('auth').classList.remove('active');document.getElementById('profile').classList.add('active');let n=document.getElementById('name').value.trim();document.getElementById('profileName').textContent=n||'LOW Üyesi'}
-function backAuth(){document.getElementById('profile').classList.remove('active');document.getElementById('auth').classList.add('active')}
+const SUPABASE_URL = "https://lcprwjgezkfuscijzkld.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_cSy7oj1ZcjYicti23VzE1g_vZbwNwh9";
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+});
+let mode = "signin";
+const $ = (id) => document.getElementById(id);
+function showMessage(message, isError = false) {
+  const box = $("toast");
+  box.textContent = message;
+  box.style.display = "block";
+  box.style.borderColor = isError ? "#a94365" : "#68449a";
+  box.style.background = isError ? "#351725" : "#2c2140";
+}
+function setMode(next) {
+  mode = next;
+  $("signinTab").classList.toggle("active", next === "signin");
+  $("signupTab").classList.toggle("active", next === "signup");
+  $("nameField").style.display = next === "signup" ? "block" : "none";
+  $("submitText").textContent = next === "signup" ? "Hesabını oluştur" : "LOW'a giriş yap";
+  $("toast").style.display = "none";
+  $("name").required = next === "signup";
+}
+function showProfile(user) {
+  $("auth").classList.remove("active");
+  $("profile").classList.add("active");
+  const displayName = user?.user_metadata?.display_name || user?.email?.split("@")[0] || "LOW Üyesi";
+  $("profileName").textContent = displayName;
+  $("profileEmail").textContent = user?.email || "";
+  $("avatarLetter").textContent = displayName.trim().charAt(0).toUpperCase() || "L";
+}
+function showAuth() {
+  $("profile").classList.remove("active");
+  $("auth").classList.add("active");
+}
+$("authForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = $("submitText");
+  const email = $("email").value.trim().toLowerCase();
+  const password = $("password").value;
+  button.disabled = true;
+  button.textContent = "İşleniyor…";
+  $("toast").style.display = "none";
+  try {
+    if (mode === "signup") {
+      const displayName = $("name").value.trim();
+      const { data, error } = await client.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { display_name: displayName },
+          emailRedirectTo: window.location.origin + window.location.pathname
+        }
+      });
+      if (error) throw error;
+      if (data.session) {
+        showProfile(data.user);
+        showMessage("LOW hesabın oluşturuldu. Hoş geldin!");
+      } else {
+        showMessage("Kayıt isteğin alındı. E-posta kutuna gelen doğrulama bağlantısına tıkla; ardından bu sayfaya geri dön.");
+      }
+    } else {
+      const { data, error } = await client.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      showProfile(data.user);
+    }
+  } catch (error) {
+    showMessage(error?.message || "Bir hata oluştu. Lütfen tekrar dene.", true);
+  } finally {
+    button.disabled = false;
+    button.textContent = mode === "signup" ? "Hesabını oluştur" : "LOW'a giriş yap";
+  }
+});
+async function forgotPassword() {
+  const email = $("email").value.trim().toLowerCase();
+  if (!email) {
+    showMessage("Şifre sıfırlama bağlantısı için önce e-posta adresini yaz.", true);
+    $("email").focus();
+    return;
+  }
+  try {
+    const { error } = await client.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin + window.location.pathname
+    });
+    if (error) throw error;
+    showMessage("Şifre sıfırlama bağlantısı e-posta adresine gönderildiyse gelen kutunu kontrol et.");
+  } catch (error) {
+    showMessage(error?.message || "Şifre sıfırlama isteği gönderilemedi.", true);
+  }
+}
+async function signOut() {
+  const { error } = await client.auth.signOut();
+  if (error) {
+    showMessage(error.message, true);
+    return;
+  }
+  showAuth();
+  $("password").value = "";
+}
+client.auth.onAuthStateChange((_event, session) => {
+  if (session?.user) showProfile(session.user);
+  else showAuth();
+});
+client.auth.getSession().then(({ data, error }) => {
+  if (error) showMessage(error.message, true);
+  if (data.session?.user) showProfile(data.session.user);
+});
 </script></body></html>
