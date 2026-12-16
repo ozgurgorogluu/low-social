@@ -1055,7 +1055,7 @@ async function loadSocialList(kind) {
   if (!currentUser) return;
   const titles={following:["Takip ettiklerim","Takip ettiğin kişiler"],followers:["Takipçilerim","Seni takip eden kişiler"],favorites:["Favorilerim","Favorilerine eklediğin kişiler"]};
   const [title]=titles[kind]||titles.following;
-  $("socialListTitle").textContent=(kind==="following"||kind==="followers")?"":title;
+  $("socialListTitle").textContent="";
   $("socialListSearch").value="";
   $("socialListRows").innerHTML='<div class="empty-state">Yükleniyor…</div>';
   try {
