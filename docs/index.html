@@ -738,9 +738,13 @@ async function signOut() {
   showAuth();
   $("password").value = "";
 }
-client.auth.onAuthStateChange((_event, session) => {
-  if (session?.user) showProfile(session.user);
-  else showAuth();
+client.auth.onAuthStateChange((event, session) => {
+  // Run UI work outside Supabase's auth callback to avoid holding its internal lock.
+  if (session?.user) {
+    queueMicrotask(() => showProfile(session.user));
+  } else if (event === "SIGNED_OUT") {
+    queueMicrotask(() => showAuth());
+  }
 });
 client.auth.getSession().then(({ data, error }) => {
   if (error) showMessage(error.message, true);
