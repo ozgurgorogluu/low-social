@@ -162,7 +162,7 @@ body.is-authenticated .bottom-nav{display:flex}
 .album-empty{margin-top:12px;padding:19px 12px;text-align:center;border:1px dashed rgba(190,160,255,.22);border-radius:15px;color:#a99eb8;font-size:11px}
 
 #profile .profile-identity{display:none!important}
-</style>
+\n.photo-source-backdrop{position:fixed;inset:0;z-index:1000;background:#000b;display:flex;align-items:flex-end;justify-content:center;padding:16px}.photo-source-backdrop[hidden]{display:none!important}.photo-source-sheet{width:min(100%,460px);padding:19px;border:1px solid #5b4475;border-radius:20px;background:#171221;box-shadow:0 12px 50px #0009}.photo-source-sheet h3{margin:0 0 13px;font-size:17px}.photo-source-sheet button{width:100%;padding:15px;margin-top:8px;border:1px solid #49345f;border-radius:13px;background:#251b32;color:#fff;text-align:left;font:inherit}.photo-source-sheet button.cancel{text-align:center;background:transparent;color:#b9adca}\n</style>
 </head>
 <body><main class="shell">
 
@@ -210,9 +210,12 @@ body.is-authenticated .bottom-nav{display:flex}
 <section id="profile" class="screen">
 <div class="card profile-card">
   <div class="profile-photo-stage"><div class="avatar profile-main-photo" id="avatarLetter">L</div><button class="profile-pencil" type="button" onclick="openEditPage()" aria-label="Profili düzenle" title="Profili düzenle">✎</button></div>
-  <div class="profile-gallery-wrap"><div class="profile-gallery" id="avatarGallery"><button class="gallery-add" type="button" onclick="document.getElementById('avatarFile').click()" aria-label="Fotoğraf ekle">+</button></div></div>
+  <div class="profile-gallery-wrap"><div class="profile-gallery" id="avatarGallery"><button class="gallery-add" type="button" onclick="openAlbumPhotoMenu()" aria-label="Fotoğraf ekle">+</button></div></div>
   <div class="profile-identity"><div style="min-width:0"><b id="profileName">LOW Üyesi</b><div class="handle" id="profileEmail"></div></div><span class="pill">AKTİF</span></div>
   <input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp" hidden onchange="uploadGalleryPhoto(this)">
+  <input id="albumFile" type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="uploadGalleryPhoto(this)">
+  <input id="cameraFile" type="file" accept="image/*" capture="user" hidden onchange="uploadGalleryPhoto(this)">
+  <div class="photo-source-backdrop" id="photoSourceMenu" hidden onclick="if(event.target===this)closeAlbumPhotoMenu()"><div class="photo-source-sheet"><h3>Fotoğraf ekle</h3><button type="button" onclick="chooseAlbumPhoto()">▧ &nbsp; Galeriden seç</button><button type="button" onclick="takeAlbumPhoto()">◎ &nbsp; Fotoğraf çek</button><button type="button" class="cancel" onclick="closeAlbumPhotoMenu()">Vazgeç</button></div></div>
   <section class="edit-page" id="editPage" aria-label="Temel bilgiler">
   <div class="edit-page-head"><button type="button" onclick="closeEditPage()">‹</button><div><h2>Temel bilgiler</h2><p>Profilini tamamla ve kendini tanıt.</p></div></div>
   <div class="edit-fields">
@@ -515,7 +518,7 @@ async function forgotPassword() {
 
 let pendingAvatarUrl = null;
 let galleryImages = [];
-async function loadAvatarGallery(){
+function openAlbumPhotoMenu(){ $("photoSourceMenu").hidden=false; }\nfunction closeAlbumPhotoMenu(){ $("photoSourceMenu").hidden=true; }\nfunction chooseAlbumPhoto(){ closeAlbumPhotoMenu(); $("albumFile").click(); }\nfunction takeAlbumPhoto(){ closeAlbumPhotoMenu(); $("cameraFile").click(); }\n\nasync function loadAvatarGallery(){
   if(!currentUser)return;
   const gallery=$("avatarGallery");
   gallery.replaceChildren();
