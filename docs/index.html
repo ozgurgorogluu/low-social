@@ -209,7 +209,7 @@ body.is-authenticated .bottom-nav{display:flex}
     <button class="subtle" type="button" onclick="closeEditPage()">Vazgeç</button>
     <div class="toast" id="profileToast" role="status" aria-live="polite"></div>
   </div>
-</section><div id="profileBio" style="display:none;color:var(--muted);font-size:13px;line-height:1.5;margin:4px 0 14px"></div><div class="statrow"><div class="stat"><b>0</b><small>ARKADAŞ</small></div><div class="stat"><b>0</b><small>SOHBET</small></div><div class="stat"><b>0</b><small>ODA</small></div></div>
+</section><div id="profileBio" style="display:none;color:var(--muted);font-size:13px;line-height:1.5;margin:4px 0 14px"></div>
 </div>
 </section>
 <div class="footer">LOW SOCIAL · MADE TO CONNECT</div></main>
@@ -674,7 +674,6 @@ async function loadFriendData() {
       });
     }), "Henüz arkadaşın yok. Yukarıdan kişi arayabilirsin.");
     $("friendCountPill").textContent = String(accepted.length);
-    document.querySelector(".statrow .stat:first-child b").textContent = String(accepted.length);
   } catch (error) {
     $("incomingRequests").textContent = "Arkadaşlar yüklenemedi: " + (error.message || "Bilinmeyen hata");
     $("myFriends").textContent = "";
