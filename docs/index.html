@@ -231,7 +231,6 @@ body.is-authenticated .bottom-nav{display:flex}
     <label for="editProfession">Meslek</label><input id="editProfession" list="professionOptions" placeholder="Mesleğini ara veya yaz"><datalist id="professionOptions"><option>Öğrenci</option><option>Öğretmen</option><option>Mühendis</option><option>Doktor</option><option>Hemşire</option><option>Avukat</option><option>Yazılımcı</option><option>Tasarımcı</option><option>Esnaf</option><option>Girişimci</option><option>Sanatçı</option><option>İçerik üreticisi</option><option>Serbest çalışan</option><option>Emekli</option><option>İş arıyor</option><option>Diğer</option></datalist>
     <label for="editNationality">Uyruk</label><input id="editNationality" list="nationalityOptions" placeholder="Ülke veya vatandaşlık ara"><datalist id="nationalityOptions"></datalist>
     <label for="editLocation">Şu anki konum</label><div class="location-row"><input id="editLocation" placeholder="Şehir, ilçe veya konum ara"><button type="button" class="location-button" onclick="detectCurrentLocation()">Konumumu bul</button></div>
-    <label for="editVipLevel">VIP seviyesi</label><select id="editVipLevel"><option value="0">VIP 0</option><option value="1">VIP 1</option><option value="2">VIP 2</option><option value="3">VIP 3</option><option value="4">VIP 4</option><option value="5">VIP 5</option></select>
     <label for="editCity">İl</label><input id="editCity" list="cityOptions" placeholder="İlini ara ve seç"><datalist id="cityOptions"></datalist>
     <button class="primary" id="saveProfile" type="button" onclick="saveProfile()">Değişiklikleri kaydet</button>
     <button class="subtle" type="button" onclick="closeEditPage()">Vazgeç</button>
@@ -363,7 +362,6 @@ async function showProfile(user) {
   $("editDisplayName").value = displayName;
   $("editBio").value = bio;
   const extra=metadata.profile_details||{};
-  $("editVipLevel").value=extra.vip_level||"0";
   $("editBirthday").value=extra.birthday||"";
   $("editHeight").value=extra.height||"";
   $("editWeight").value=extra.weight||"";
@@ -685,7 +683,7 @@ async function saveProfile() {
   const button = $("saveProfile");
   const displayName = $("editDisplayName").value.trim();
   const bio = $("editBio").value.trim();
-  const profileDetails={...(currentUser.user_metadata?.profile_details||{}),vip_level:$("editVipLevel").value,birthday:$("editBirthday").value,height:$("editHeight").value,weight:$("editWeight").value,profession:$("editProfession").value.trim(),nationality:$("editNationality").value.trim(),location:$("editLocation").value.trim(),city:$("editCity").value.trim()};
+  const profileDetails={...(currentUser.user_metadata?.profile_details||{}),birthday:$("editBirthday").value,height:$("editHeight").value,weight:$("editWeight").value,profession:$("editProfession").value.trim(),nationality:$("editNationality").value.trim(),location:$("editLocation").value.trim(),city:$("editCity").value.trim()};
   const file = $("avatarFile").files?.[0];
   if (displayName.length < 2) {
     profileMessage("Görünen ad en az 2 karakter olmalı.", true);
