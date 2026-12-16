@@ -230,7 +230,7 @@ body.is-authenticated .bottom-nav{display:flex}
 <!-- Following, followers and favorites collections -->
 <section id="socialListPage" class="screen standalone-page">
   <div class="standalone-head"><button type="button" onclick="navigate('me')">‹</button><div><div class="tag">LOW SOCIAL</div><h1 id="socialListTitle">Takip ettiklerim</h1><p id="socialListSubtitle">Bağlantıların burada listelenir.</p></div></div>
-  <div class="card"><div id="socialListRows" class="social-list-rows"><div class="empty-state">Yükleniyor…</div></div></div>
+  <div class="card"><div class="social-search-wrap"><input id="socialListSearch" type="search" placeholder="ID numarası / kullanıcı adı ile ara" oninput="filterSocialList()" autocomplete="off"><div class="search-hint">Yazdıkça listedeki kişiler filtrelenir.</div></div><div id="socialListRows" class="social-list-rows"><div class="empty-state">Yükleniyor…</div></div></div>
 </section>
 <section id="friendsPage" class="screen standalone-page">
   <div class="standalone-head"><button type="button" onclick="navigate('home')">‹</button><div><div class="tag">LOW SOCIAL</div><h1>Arkadaşlar</h1><p>Yeni insanlarla bağlantı kur.</p></div></div>
@@ -1033,12 +1033,31 @@ async function loadSocialCounts() {
     console.warn("Sosyal sayılar yüklenemedi:",error);
   }
 }
+function filterSocialList() {
+  const input = $("socialListSearch");
+  const target = $("socialListRows");
+  if (!input || !target) return;
+  const term = input.value.trim().toLocaleLowerCase("tr-TR").replace(/^@/,"");
+  let visible = 0;
+  target.querySelectorAll(".person-row").forEach(row => {
+    const haystack = (row.dataset.searchText || "").toLocaleLowerCase("tr-TR");
+    const match = !term || haystack.includes(term);
+    row.hidden = !match;
+    if (match) visible++;
+  });
+  let note = target.querySelector(".social-filter-empty");
+  if (term && visible === 0) {
+    if (!note) { note = document.createElement("div"); note.className = "empty-state social-filter-empty"; target.appendChild(note); }
+    note.textContent = "Bu listede eşleşen kişi bulunamadı.";
+  } else if (note) note.remove();
+}
 async function loadSocialList(kind) {
   if (!currentUser) return;
   const titles={following:["Takip ettiklerim","Takip ettiğin kişiler"],followers:["Takipçilerim","Seni takip eden kişiler"],favorites:["Favorilerim","Favorilerine eklediğin kişiler"]};
   const [title,subtitle]=titles[kind]||titles.following;
   $("socialListTitle").textContent=title;
   $("socialListSubtitle").textContent=subtitle;
+  $("socialListSearch").value="";
   $("socialListRows").innerHTML='<div class="empty-state">Yükleniyor…</div>';
   try {
     let ids=[];
@@ -1068,6 +1087,10 @@ async function loadSocialList(kind) {
         await loadSocialList(kind); await loadSocialCounts();
       });
       return makePersonRow(person,null,null);
+    });
+    rows.forEach((row,index)=>{
+      const person=ids.map(id=>byId[id]).filter(Boolean)[index];
+      row.dataset.searchText=[person?.id,person?.username,person?.display_name].filter(Boolean).join(" ");
     });
     showRows("socialListRows",rows,"Bu listede gösterilecek kişi yok.");
   } catch(error) {
