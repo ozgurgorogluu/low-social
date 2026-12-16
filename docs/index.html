@@ -951,41 +951,63 @@ async function loadFriendData() {
   $("incomingRequests").textContent = "Yükleniyor…";
   $("myFriends").textContent = "Yükleniyor…";
   try {
+    // Always use the user verified by Supabase Auth; the UI user object can be stale.
+    const { data: authData, error: authError } = await client.auth.getUser();
+    if (authError) throw authError;
+    const viewer = authData?.user;
+    if (!viewer) throw new Error("Oturum doğrulanamadı. Lütfen tekrar giriş yap.");
+    currentUser = viewer;
+
     const { data: requests, error: requestError } = await client.from("friend_requests")
       .select("id,sender_id,receiver_id,status,created_at")
-      .or("sender_id.eq." + currentUser.id + ",receiver_id.eq." + currentUser.id)
+      .or("sender_id.eq." + viewer.id + ",receiver_id.eq." + viewer.id)
       .order("created_at", { ascending: false });
     if (requestError) throw requestError;
-    const incoming = (requests || []).filter(r => r.receiver_id === currentUser.id && r.status === "pending");
-    const accepted = (requests || []).filter(r => r.status === "accepted");
-    const ids = [...new Set([...incoming.map(r => r.sender_id), ...accepted.map(r => r.sender_id === currentUser.id ? r.receiver_id : r.sender_id)])];
+
+    const rows = requests || [];
+    const incoming = rows.filter(r => r.receiver_id === viewer.id && r.status === "pending");
+    // Treat an accepted request as a friendship in either direction.
+    const accepted = rows.filter(r => r.status === "accepted" &&
+      (r.sender_id === viewer.id || r.receiver_id === viewer.id));
+    const ids = [...new Set([
+      ...incoming.map(r => r.sender_id),
+      ...accepted.map(r => r.sender_id === viewer.id ? r.receiver_id : r.sender_id)
+    ])].filter(id => id && id !== viewer.id);
+
     let profiles = [];
     if (ids.length) {
-      const { data, error } = await client.from("profiles").select("id,username,display_name,avatar_url").in("id", ids);
+      const { data, error } = await client.from("profiles")
+        .select("id,username,display_name,avatar_url").in("id", ids);
       if (error) throw error;
       profiles = data || [];
     }
-    const byId = Object.fromEntries(profiles.map(p => [p.id,p]));
+    const byId = Object.fromEntries(profiles.map(p => [p.id, p]));
+
     showRows("incomingRequests", incoming.map(r => {
-      const p = byId[r.sender_id] || {display_name:"LOW üyesi"};
-      return makePersonRow(p,"Kabul et",async button=>{
-        const {error}=await client.from("friend_requests").update({status:"accepted",updated_at:new Date().toISOString()}).eq("id",r.id);
-        if(error){button.textContent="Hata";button.disabled=false;profileMessage(error.message,true);return;}
+      const person = byId[r.sender_id] || { id:r.sender_id, display_name:"LOW üyesi" };
+      return makePersonRow(person, "Kabul et", async button => {
+        const { error } = await client.from("friend_requests")
+          .update({ status:"accepted", updated_at:new Date().toISOString() }).eq("id",r.id);
+        if (error) { button.textContent="Hata"; button.disabled=false; profileMessage(error.message,true); return; }
         await loadFriendData();
       });
     }), "Bekleyen arkadaşlık isteğin yok.");
-    showRows("myFriends", accepted.map(r => {
-      const id = r.sender_id === currentUser.id ? r.receiver_id : r.sender_id;
-      const friend = byId[id] || {id,display_name:"LOW üyesi"};
-      return makePersonRow(friend,"Mesaj",async button=>{
-        try { await openChat(friend); }
-        catch(error){ button.disabled=false; chatNotice("Sohbet açılamadı: "+(error.message||"Hata"),true); }
-      });
-    }), "Henüz arkadaşın yok. Yukarıdan kişi arayabilirsin.");
-    $("friendCountPill").textContent = String(accepted.length);
+
+    const uniqueFriends = [...new Map(accepted.map(r => {
+      const id = r.sender_id === viewer.id ? r.receiver_id : r.sender_id;
+      return [id, byId[id] || { id, display_name:"LOW üyesi" }];
+    })).values()];
+
+    showRows("myFriends", uniqueFriends.map(friend => makePersonRow(friend, "Mesaj", async button => {
+      try { await openChat(friend); }
+      catch (error) { button.disabled=false; chatNotice("Sohbet açılamadı: "+(error.message||"Hata"),true); }
+    })), "Henüz arkadaşın yok. Yukarıdan kişi arayabilirsin.");
+
+    $("friendCountPill").textContent = String(uniqueFriends.length);
     const meFriendsCount = $("meFriendsCount");
-    if (meFriendsCount) meFriendsCount.textContent = String(accepted.length);
+    if (meFriendsCount) meFriendsCount.textContent = String(uniqueFriends.length);
   } catch (error) {
+    console.error("Arkadaş listesi yüklenemedi:", error);
     $("incomingRequests").textContent = "Arkadaşlar yüklenemedi: " + (error.message || "Bilinmeyen hata");
     $("myFriends").textContent = "";
     const meFriendsCount = $("meFriendsCount");
