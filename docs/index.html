@@ -16,7 +16,7 @@ label{display:block;font-size:12px;color:#c9c0d8;margin:14px 0 7px}input{width:1
 .primary{width:100%;border:0;border-radius:14px;padding:15px;margin-top:19px;background:linear-gradient(100deg,#9149ed,#c04de4);color:white;font-size:15px;font-weight:800;box-shadow:0 8px 28px #9b5cff35}.subtle{width:100%;border:1px solid var(--line);background:#171222;color:#d9cde9;border-radius:13px;padding:13px;margin-top:10px;font-weight:650}
 .note{text-align:center;color:var(--muted);font-size:11px;line-height:1.5;margin:16px 8px 0}.screen{display:none}.screen.active{display:block}
 .profile-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}.avatar{width:64px;height:64px;border-radius:22px;background:linear-gradient(140deg,#c45cff,#5b2aa8);display:grid;place-items:center;font-size:25px;font-weight:900}.handle{color:var(--muted);font-size:12px;margin-top:4px}.statrow{display:flex;gap:9px;margin:17px 0}.stat{flex:1;background:#0e0b17;border:1px solid var(--line);border-radius:14px;padding:13px;text-align:center}.stat b{display:block;font-size:19px}.stat small{color:var(--muted);font-size:10px}.feature{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #2a2238}.feature:last-child{border:0}.ico{width:38px;height:38px;border-radius:12px;background:#302044;display:grid;place-items:center;font-size:18px}.feature small{display:block;color:var(--muted);margin-top:3px}.pill{margin-left:auto;color:#c9a1ff;background:#382454;border-radius:20px;padding:6px 9px;font-size:10px}
-.edit-panel{display:none;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}.edit-panel.open{display:block}.edit-title{font-size:17px;font-weight:800;margin:0 0 8px}.field-hint{font-size:11px;color:var(--muted);margin-top:6px}.avatar-img{width:100%;height:100%;object-fit:cover;border-radius:inherit}.avatar{overflow:hidden;flex-shrink:0}.profile-actions{display:flex;gap:8px;margin:10px 0 16px}.profile-actions button{flex:1}.edit-panel textarea{width:100%;min-height:92px;resize:vertical;background:#0d0a16;border:1px solid #39304b;border-radius:13px;padding:13px;color:white;font:inherit;font-size:14px;outline:none}.edit-panel textarea:focus{border-color:var(--purple);box-shadow:0 0 0 3px #9b5cff20}.footer{text-align:center;color:#6f687d;font-size:10px;margin-top:auto;padding-top:25px;letter-spacing:1px}
+.social-panel{display:none;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}.social-panel.open{display:block}.social-heading{font-size:17px;font-weight:850;margin:0 0 10px}.person-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #2a2238}.person-avatar{width:42px;height:42px;border-radius:14px;background:linear-gradient(140deg,#b85cff,#5426a5);display:grid;place-items:center;font-weight:850;overflow:hidden;flex-shrink:0}.person-avatar img{width:100%;height:100%;object-fit:cover}.person-meta{min-width:0;flex:1}.person-meta b{display:block;font-size:13px}.person-meta small{display:block;color:var(--muted);font-size:11px;margin-top:3px;overflow-wrap:anywhere}.person-row button{border:1px solid #63438d;background:#2c1d42;color:#e8d7ff;border-radius:10px;padding:9px 11px;font-weight:700;font-size:11px}.person-row button:disabled{opacity:.55}.empty-state{color:var(--muted);font-size:12px;padding:12px 0}.social-panel input{margin:8px 0 10px}.section-label{font-size:11px;letter-spacing:1px;color:#c9a1ff;margin:18px 0 4px;font-weight:800}.edit-panel{display:none;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}.edit-panel.open{display:block}.edit-title{font-size:17px;font-weight:800;margin:0 0 8px}.field-hint{font-size:11px;color:var(--muted);margin-top:6px}.avatar-img{width:100%;height:100%;object-fit:cover;border-radius:inherit}.avatar{overflow:hidden;flex-shrink:0}.profile-actions{display:flex;gap:8px;margin:10px 0 16px}.profile-actions button{flex:1}.edit-panel textarea{width:100%;min-height:92px;resize:vertical;background:#0d0a16;border:1px solid #39304b;border-radius:13px;padding:13px;color:white;font:inherit;font-size:14px;outline:none}.edit-panel textarea:focus{border-color:var(--purple);box-shadow:0 0 0 3px #9b5cff20}.footer{text-align:center;color:#6f687d;font-size:10px;margin-top:auto;padding-top:25px;letter-spacing:1px}
 .toast{display:none;background:#2c2140;border:1px solid #68449a;padding:12px;border-radius:12px;font-size:12px;margin-top:12px}
 @media(min-height:850px){.hero{padding-top:65px;padding-bottom:36px}.card{padding:25px}}
 </style>
@@ -37,7 +37,7 @@ label{display:block;font-size:12px;color:#c9c0d8;margin:14px 0 7px}input{width:1
 <div class="hero" style="padding-top:35px;padding-bottom:22px;text-align:left"><div class="tag" style="margin-bottom:12px">LOW SOCIAL / HESABIN</div><h1>Tekrar hoş geldin.<br>Şimdi bağlan.</h1><p>LOW hesabınla giriş yaptın.</p></div>
 <div class="card"><div class="profile-head"><div class="avatar" id="avatarLetter">L</div><div style="min-width:0"><b id="profileName">LOW Üyesi</b><div class="handle" id="profileEmail"></div></div><span class="pill">AKTİF</span></div>
 <div class="profile-actions"><button class="subtle" type="button" onclick="toggleEdit()">Profili düzenle</button></div><div class="edit-panel" id="editPanel"><h2 class="edit-title">Profilini düzenle</h2><label>Profil fotoğrafı</label><input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp"><div class="field-hint">JPG, PNG veya WEBP · En fazla 2 MB</div><label>Görünen ad</label><input id="editDisplayName" maxlength="40" placeholder="Adın"><label>Hakkında</label><textarea id="editBio" maxlength="160" placeholder="Kendinden kısaca bahset..."></textarea><div class="field-hint">En fazla 160 karakter.</div><button class="primary" id="saveProfile" type="button" onclick="saveProfile()">Değişiklikleri kaydet</button><button class="subtle" type="button" onclick="toggleEdit(false)">Vazgeç</button><div class="toast" id="profileToast" role="status" aria-live="polite"></div></div><div id="profileBio" style="display:none;color:var(--muted);font-size:13px;line-height:1.5;margin:4px 0 14px"></div><div class="statrow"><div class="stat"><b>0</b><small>ARKADAŞ</small></div><div class="stat"><b>0</b><small>SOHBET</small></div><div class="stat"><b>0</b><small>ODA</small></div></div>
-<div class="feature"><div class="ico">👥</div><div><b>Arkadaşlar</b><small>Yeni insanlarla bağlantı kur</small></div><span class="pill">Yakında</span></div>
+<div class="feature" style="cursor:pointer" onclick="toggleFriends()"><div class="ico">👥</div><div><b>Arkadaşlar</b><small>Yeni insanlarla bağlantı kur</small></div><span class="pill" id="friendCountPill">Aç</span></div><div class="social-panel" id="friendsPanel"><h2 class="social-heading">Arkadaşlarını bul</h2><input id="friendSearch" type="search" placeholder="İsim veya kullanıcı adı ara"><button class="subtle" type="button" onclick="searchPeople()">Kişileri ara</button><div id="searchResults" aria-live="polite"></div><div class="section-label">GELEN İSTEKLER</div><div id="incomingRequests" class="empty-state">Yükleniyor…</div><div class="section-label">ARKADAŞLARIM</div><div id="myFriends" class="empty-state">Yükleniyor…</div></div>
 <div class="feature"><div class="ico">💬</div><div><b>Mesajlar</b><small>Sohbetlerini tek yerde gör</small></div><span class="pill">Yakında</span></div>
 <div class="feature"><div class="ico">🎙️</div><div><b>Sesli odalar</b><small>Topluluğa katıl ve konuş</small></div><span class="pill">Yakında</span></div>
 <div class="feature"><div class="ico">📹</div><div><b>Görüntülü sohbet</b><small>Yüz yüze bağlantı kur</small></div><span class="pill">Yakında</span></div>
@@ -244,6 +244,114 @@ async function saveProfile() {
     button.textContent = "Değişiklikleri kaydet";
   }
 }
+
+let friendPanelOpen = false;
+function toggleFriends() {
+  friendPanelOpen = !friendPanelOpen;
+  $("friendsPanel").classList.toggle("open", friendPanelOpen);
+  if (friendPanelOpen) loadFriendData();
+}
+function safeText(value) { return String(value ?? ""); }
+function makePersonRow(person, buttonText, onAction, disabled = false) {
+  const row = document.createElement("div");
+  row.className = "person-row";
+  const avatar = document.createElement("div");
+  avatar.className = "person-avatar";
+  if (person.avatar_url) {
+    const img = document.createElement("img");
+    img.src = person.avatar_url; img.alt = ""; avatar.appendChild(img);
+  } else avatar.textContent = (person.display_name || person.username || "?").trim().charAt(0).toUpperCase();
+  const meta = document.createElement("div"); meta.className = "person-meta";
+  const name = document.createElement("b"); name.textContent = person.display_name || person.username || "LOW Üyesi";
+  const handle = document.createElement("small"); handle.textContent = person.username ? "@" + person.username : "LOW üyesi";
+  meta.append(name, handle);
+  row.append(avatar, meta);
+  if (buttonText) {
+    const button = document.createElement("button");
+    button.type = "button"; button.textContent = buttonText; button.disabled = disabled;
+    button.addEventListener("click", async () => { button.disabled = true; await onAction(button); });
+    row.appendChild(button);
+  }
+  return row;
+}
+function showRows(targetId, rows, emptyText) {
+  const target = $(targetId); target.replaceChildren();
+  if (!rows.length) { target.className = "empty-state"; target.textContent = emptyText; return; }
+  target.className = "";
+  rows.forEach(row => target.appendChild(row));
+}
+async function loadFriendData() {
+  if (!currentUser) return;
+  $("incomingRequests").textContent = "Yükleniyor…";
+  $("myFriends").textContent = "Yükleniyor…";
+  try {
+    const { data: requests, error: requestError } = await client.from("friend_requests")
+      .select("id,sender_id,receiver_id,status,created_at")
+      .or("sender_id.eq." + currentUser.id + ",receiver_id.eq." + currentUser.id)
+      .order("created_at", { ascending: false });
+    if (requestError) throw requestError;
+    const incoming = (requests || []).filter(r => r.receiver_id === currentUser.id && r.status === "pending");
+    const accepted = (requests || []).filter(r => r.status === "accepted");
+    const ids = [...new Set([...incoming.map(r => r.sender_id), ...accepted.map(r => r.sender_id === currentUser.id ? r.receiver_id : r.sender_id)])];
+    let profiles = [];
+    if (ids.length) {
+      const { data, error } = await client.from("profiles").select("id,username,display_name,avatar_url").in("id", ids);
+      if (error) throw error;
+      profiles = data || [];
+    }
+    const byId = Object.fromEntries(profiles.map(p => [p.id,p]));
+    showRows("incomingRequests", incoming.map(r => {
+      const p = byId[r.sender_id] || {display_name:"LOW üyesi"};
+      return makePersonRow(p,"Kabul et",async button=>{
+        const {error}=await client.from("friend_requests").update({status:"accepted",updated_at:new Date().toISOString()}).eq("id",r.id);
+        if(error){button.textContent="Hata";button.disabled=false;profileMessage(error.message,true);return;}
+        await loadFriendData();
+      });
+    }), "Bekleyen arkadaşlık isteğin yok.");
+    showRows("myFriends", accepted.map(r => {
+      const id = r.sender_id === currentUser.id ? r.receiver_id : r.sender_id;
+      return makePersonRow(byId[id] || {display_name:"LOW üyesi"},null,null);
+    }), "Henüz arkadaşın yok. Yukarıdan kişi arayabilirsin.");
+    $("friendCountPill").textContent = String(accepted.length);
+    document.querySelector(".statrow .stat:first-child b").textContent = String(accepted.length);
+  } catch (error) {
+    $("incomingRequests").textContent = "Arkadaşlar yüklenemedi: " + (error.message || "Bilinmeyen hata");
+    $("myFriends").textContent = "";
+  }
+}
+async function searchPeople() {
+  if (!currentUser) return;
+  const term = $("friendSearch").value.trim().replace(/^@/,"");
+  if (term.length < 2) { showRows("searchResults",[], "En az 2 karakter yaz."); return; }
+  $("searchResults").textContent = "Aranıyor…";
+  try {
+    const {data,error}=await client.from("profiles")
+      .select("id,username,display_name,avatar_url")
+      .or("display_name.ilike.%"+term+"%,username.ilike.%"+term+"%")
+      .neq("id",currentUser.id).limit(20);
+    if(error)throw error;
+    const {data:existing,error:requestError}=await client.from("friend_requests")
+      .select("id,sender_id,receiver_id,status")
+      .or("sender_id.eq."+currentUser.id+",receiver_id.eq."+currentUser.id);
+    if(requestError)throw requestError;
+    const rows=(data||[]).map(person=>{
+      const rel=(existing||[]).find(r=>(r.sender_id===person.id||r.receiver_id===person.id));
+      let label="İstek gönder";
+      let disabled=false;
+      if(rel?.status==="accepted"){label="Arkadaşsınız";disabled=true;}
+      else if(rel?.status==="pending"){label=rel.sender_id===currentUser.id?"İstek gönderildi":"Sana istek gönderdi";disabled=true;}
+      return makePersonRow(person,label,async button=>{
+        const {error:sendError}=await client.from("friend_requests").insert({sender_id:currentUser.id,receiver_id:person.id,status:"pending"});
+        if(sendError){button.textContent="Gönderilemedi";button.disabled=false;profileMessage(sendError.message,true);return;}
+        button.textContent="İstek gönderildi";button.disabled=true;
+      },disabled);
+    });
+    showRows("searchResults",rows,"Eşleşen kullanıcı bulunamadı.");
+  } catch(error) {
+    showRows("searchResults",[], "Arama yapılamadı: "+(error.message||"Bilinmeyen hata"));
+  }
+}
+
 async function signOut() {
   const { error } = await client.auth.signOut();
   if (error) {
