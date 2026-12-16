@@ -108,7 +108,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}button:focus-visib
 #profile{padding-bottom:88px}
 @media(min-width:700px){.bottom-nav{bottom:14px;border:1px solid var(--line);border-radius:18px}.home-welcome{padding-top:38px}}
 
-.standalone-page{padding:22px 0 100px;min-height:75vh}.standalone-head{display:flex;align-items:center;gap:14px;padding:15px 2px 23px}.standalone-head>button{width:42px;height:42px;border-radius:14px;border:1px solid var(--line);background:#21182f;color:#ead9ff;font-size:26px}.standalone-head h1{font-size:27px;letter-spacing:-.8px;margin:7px 0 4px}.standalone-head p{font-size:12px;color:var(--muted);margin:0}#friendsPageCard,#messagesPageCard{min-height:240px}#friendsPageCard .social-panel,#messagesPageCard .chat-panel{display:block;margin:0;padding:0;border:0}#friendsPageCard .social-panel input{margin-top:12px}#messagesPageCard .chat-messages{height:48vh}
+.standalone-page{padding:22px 0 100px;min-height:75vh}.standalone-head{display:flex;align-items:center;gap:14px;padding:15px 2px 23px}.people-page-head{position:relative;justify-content:center;text-align:center}.people-page-head>button{position:absolute;left:0;top:15px}.people-page-head h1{width:100%;text-align:center;margin:7px 0 4px}.standalone-head>button{width:42px;height:42px;border-radius:14px;border:1px solid var(--line);background:#21182f;color:#ead9ff;font-size:26px}.standalone-head h1{font-size:27px;letter-spacing:-.8px;margin:7px 0 4px}.standalone-head p{font-size:12px;color:var(--muted);margin:0}#friendsPageCard,#messagesPageCard{min-height:240px}#friendsPageCard .social-panel,#messagesPageCard .chat-panel{display:block;margin:0;padding:0;border:0}#friendsPageCard .social-panel input{margin-top:12px}#messagesPageCard .chat-messages{height:48vh}
 /* Ben sekmesi */
 .me-page{padding:30px 0 110px;min-height:75vh}
 .me-identity{display:flex;flex-direction:column;align-items:center;text-align:center;padding:30px 18px 24px;border:1px solid var(--line);border-radius:22px;background:radial-gradient(ellipse at 50% 0%,#39204f66,transparent 68%),#12101a}
@@ -229,11 +229,11 @@ body.is-authenticated .bottom-nav{display:flex}
 </section>
 <!-- Following, followers and favorites collections -->
 <section id="socialListPage" class="screen standalone-page">
-  <div class="standalone-head"><button type="button" onclick="navigate('me')">‹</button><div><h1 id="socialListTitle">Takip ettiklerim</h1></div></div>
+  <div class="standalone-head people-page-head"><button type="button" onclick="navigate('me')">‹</button><div><h1 id="socialListTitle">Kişiler</h1></div></div>
   <div class="card"><div class="social-search-wrap"><input id="socialListSearch" type="search" placeholder="ID numarası / kullanıcı adı ile ara" oninput="filterSocialList()" autocomplete="off"><div class="search-hint">Yazdıkça listedeki kişiler filtrelenir.</div></div><div id="socialListRows" class="social-list-rows"><div class="empty-state">Yükleniyor…</div></div></div>
 </section>
 <section id="friendsPage" class="screen standalone-page">
-  <div class="standalone-head"><button type="button" onclick="navigate('home')">‹</button><div><h1>Kişiler</h1></div></div>
+  <div class="standalone-head people-page-head"><button type="button" onclick="navigate('home')">‹</button><div><h1>Kişiler</h1></div></div>
   <div class="card" id="friendsPageCard"><div class="social-panel" id="friendsPanel"><h2 class="social-heading">Arkadaşlarını bul</h2><input id="friendSearch" type="search" placeholder="ID numarası / kullanıcı adı ile ara" oninput="searchPeople()" autocomplete="off"><div class="search-hint">Yazdıkça eşleşen kişiler burada görünür.</div><div id="searchResults" aria-live="polite"></div><div class="section-label">GELEN İSTEKLER</div><div id="incomingRequests" class="empty-state">Yükleniyor…</div><div class="section-label">ARKADAŞLARIM <span id="friendCountPill">0</span></div><div id="myFriends" class="empty-state">Yükleniyor…</div></div></div>
 </section>
 <section id="roomsPage" class="screen standalone-page">
