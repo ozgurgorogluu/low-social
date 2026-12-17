@@ -1894,6 +1894,28 @@ function updateChatBackUnreadBadge(){
   badge.textContent=total>99?"99+":String(total);
   badge.hidden=total<=0;
 }
+let chatReadReceiptIds = new Set();
+function updateMessageReadIndicator(messageId){
+  const indicator=document.querySelector('.chat-message-read-indicator[data-message-id="'+messageId+'"]');
+  if(!indicator)return;
+  indicator.classList.add("read");
+  indicator.textContent="✓✓";
+  indicator.setAttribute("aria-label","Okundu");
+}
+async function markIncomingChatMessagesRead(conversationId,friendId){
+  if(!currentUser||!conversationId||!friendId||activeConversationId!==conversationId)return;
+  try{
+    const {data:incoming,error}=await client.from("messages").select("id")
+      .eq("conversation_id",conversationId).eq("sender_id",friendId);
+    if(error)throw error;
+    const unread=(incoming||[]).filter(message=>!chatReadReceiptIds.has(message.id));
+    if(!unread.length)return;
+    const rows=unread.map(message=>({message_id:message.id,conversation_id:conversationId,reader_id:currentUser.id}));
+    const {error:insertError}=await client.from("message_read_receipts").upsert(rows,{onConflict:"message_id",ignoreDuplicates:true});
+    if(insertError)throw insertError;
+    unread.forEach(message=>chatReadReceiptIds.add(message.id));
+  }catch(error){console.warn("Okundu bilgisi kaydedilemedi:",error.message);}
+}
 let activeConversationId = null;
 let activeChatFriend = null;
 let chatChannel = null;
@@ -1971,7 +1993,16 @@ async function renderMessage(message){
   }else{
     const body=document.createElement("div");body.textContent=message.body;bubble.append(body);
   }
-  if(mine){line.append(bubble,avatar);}else{line.append(avatar,bubble);}
+  if(mine){
+    const receipt=document.createElement("span");
+    receipt.className="chat-message-read-indicator"+(chatReadReceiptIds.has(message.id)?" read":"");
+    receipt.dataset.messageId=message.id;
+    receipt.textContent=chatReadReceiptIds.has(message.id)?"✓✓":"✓";
+    receipt.setAttribute("aria-label",chatReadReceiptIds.has(message.id)?"Okundu":"Gönderildi");
+    bubble.appendChild(receipt);
+    line.append(bubble,avatar);
+  }else{line.append(avatar,bubble);}
+  line.dataset.messageId=message.id||"";
   chatMessages.appendChild(line);
 }
 let chatGiftCatalogCache=[],chatSelectedGiftId=null,chatCoinPackagesCache=[];
@@ -2238,9 +2269,14 @@ async function sendChatMessage(event){
 }
 async function loadChatMessages(){
   if(!activeConversationId)return;
+  chatReadReceiptIds=new Set();
+  const conversationId=activeConversationId;
   const {data,error}=await client.from("messages").select("id,sender_id,body,message_type,gift_data,created_at")
-    .eq("conversation_id",activeConversationId).order("created_at",{ascending:true}).limit(100);
+    .eq("conversation_id",conversationId).order("created_at",{ascending:true}).limit(100);
   if(error)throw error;
+  const {data:receipts,error:receiptError}=await client.from("message_read_receipts").select("message_id").eq("conversation_id",conversationId).eq("reader_id",activeChatFriend.id);
+  if(receiptError)throw receiptError;
+  chatReadReceiptIds=new Set((receipts||[]).map(receipt=>receipt.message_id));
   $("chatMessages").replaceChildren();
   if(!data?.length){$("chatMessages").innerHTML='<div class="empty-state">Henüz mesaj yok. İlk mesajı sen gönder.</div>';return;}
   for(const message of data) await renderMessage(message);
@@ -2390,12 +2426,21 @@ async function openChat(friend,options={}){
   const cachedPerson=messagePeopleCache.find(p=>p.id===friend.id);if(cachedPerson)cachedPerson.unreadCount=0;
   updateChatBackUnreadBadge();
   await loadChatMessages();
+  await markIncomingChatMessagesRead(conversationId,friend.id);
   chatChannel=client.channel("low-chat-"+conversationId)
     .on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"conversation_id=eq."+conversationId},async payload=>{
       const msg=payload.new;
       if(msg.sender_id!==currentUser.id && activeConversationId===conversationId){
         const empty=$("chatMessages").querySelector(".empty-state");if(empty)empty.remove();
         await renderMessage(msg);$("chatMessages").scrollTop=$("chatMessages").scrollHeight;
+        await markIncomingChatMessagesRead(conversationId,friend.id);
+      }
+    })
+    .on("postgres_changes",{event:"INSERT",schema:"public",table:"message_read_receipts",filter:"conversation_id=eq."+conversationId},payload=>{
+      const receipt=payload.new;
+      if(receipt.reader_id===friend.id && activeConversationId===conversationId){
+        chatReadReceiptIds.add(receipt.message_id);
+        updateMessageReadIndicator(receipt.message_id);
       }
     }).subscribe();
 }
@@ -2895,6 +2940,10 @@ body .member-profile-actions.member-actions-floating button{min-height:42px}
 }
 </style>
 
+<style id="chat-message-read-indicator-style">
+.chat-message-read-indicator{display:block;margin-top:4px;text-align:right;font-size:12px;line-height:1;font-weight:900;letter-spacing:-2px;color:#a69bb5;opacity:.9}
+.chat-message-read-indicator.read{color:#36e58a;text-shadow:0 0 7px rgba(54,229,138,.28)}
+</style>
 <style id="messages-inbox-layout">
 #messagesPage .messages-page-head{padding-bottom:18px}
 #messagesInbox .social-heading{margin:0 0 14px;font-size:24px}
