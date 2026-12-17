@@ -397,6 +397,17 @@ body.is-authenticated .bottom-nav[hidden],
 .low-room-form-note{font-size:10px;line-height:1.5;color:#a99bb9;margin:12px 2px 0}
 .low-room-list{display:grid;gap:10px;margin-bottom:22px}
 .low-live-room-card{padding:16px;border-radius:20px;background:linear-gradient(150deg,#241832,#15111f);border:1px solid rgba(190,160,255,.2);text-align:center;overflow:hidden}
+.low-live-room-card.low-room-chat{background:linear-gradient(145deg,rgba(24,115,67,.34),rgba(12,48,34,.92));border-color:rgba(74,222,128,.58);box-shadow:inset 0 0 24px rgba(34,197,94,.08)}
+.low-live-room-card.low-room-music{background:linear-gradient(145deg,rgba(109,57,160,.34),rgba(39,22,61,.94));border-color:rgba(192,132,252,.58)}
+.low-live-room-card.low-room-meet{background:linear-gradient(145deg,rgba(164,55,111,.34),rgba(62,25,48,.94));border-color:rgba(244,114,182,.58)}
+.low-live-room-card.low-room-game{background:linear-gradient(145deg,rgba(35,91,166,.36),rgba(17,35,67,.94));border-color:rgba(96,165,250,.62)}
+.low-live-room-card.low-room-other{background:linear-gradient(145deg,rgba(164,94,32,.34),rgba(65,39,19,.94));border-color:rgba(251,191,36,.58)}
+.low-live-room-category{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:999px;font-weight:800;background:rgba(255,255,255,.12)}
+.low-room-chat .low-live-room-category{color:#86efac;background:rgba(34,197,94,.18)}
+.low-room-music .low-live-room-category{color:#d8b4fe;background:rgba(168,85,247,.18)}
+.low-room-meet .low-live-room-category{color:#f9a8d4;background:rgba(236,72,153,.18)}
+.low-room-game .low-live-room-category{color:#93c5fd;background:rgba(59,130,246,.18)}
+.low-room-other .low-live-room-category{color:#fcd34d;background:rgba(245,158,11,.18)}
 .low-live-room-cover{width:116px;height:116px;margin:0 auto 13px;border-radius:20px;display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#7544a0,#34204d);box-shadow:0 8px 24px #0005}
 .low-live-room-cover img{width:100%;height:100%;object-fit:cover;display:block}
 .low-live-room-cover-fallback{font-size:42px}
@@ -1660,10 +1671,19 @@ async function lowLoadRooms(){
   host.innerHTML=rooms.map(room=>{
     const count=counts[room.id]||{total:0,listeners:0,speakers:0};
     const safeTitle=lowEscapeRoomText(room.title);
-    const safeCategory=lowEscapeRoomText(room.category||room.topic||"Sohbet");
+    const category=String(room.category||room.topic||"Sohbet");
+    const categoryThemes={
+      "Sohbet":{emoji:"💬",theme:"chat"},
+      "Müzik":{emoji:"🎵",theme:"music"},
+      "Tanışma":{emoji:"💗",theme:"meet"},
+      "Oyun":{emoji:"🎮",theme:"game"},
+      "Diğer":{emoji:"✨",theme:"other"}
+    };
+    const categoryStyle=categoryThemes[category]||{emoji:"🎙",theme:"other"};
+    const safeCategory=lowEscapeRoomText(category);
     const safeDesc=lowEscapeRoomText(room.description||"");
     const cover=room.image_url?'<img src="'+lowEscapeRoomText(room.image_url)+'" alt="'+safeTitle+' oda fotoğrafı">':'<span class="low-live-room-cover-fallback">🎙</span>';
-    return '<article class="low-live-room-card"><div class="low-live-room-cover">'+cover+'</div><div class="low-live-room-info"><b>'+safeTitle+'</b></div><p class="low-live-room-desc">'+safeDesc+'</p><div class="low-live-room-meta"><span>'+safeCategory+'</span><span>Lv. '+Number(room.level||1)+'</span><span>Toplam kişi '+count.total+'</span></div><div class="low-live-room-footer"><button class="low-live-room-join" type="button" onclick="lowJoinRoom(&quot;'+room.id+'&quot;)">Odaya katıl</button></div></article>';
+    return '<article class="low-live-room-card low-room-'+categoryStyle.theme+'"><div class="low-live-room-cover">'+cover+'</div><div class="low-live-room-info"><b>'+safeTitle+'</b></div><p class="low-live-room-desc">'+safeDesc+'</p><div class="low-live-room-meta"><span class="low-live-room-category">'+categoryStyle.emoji+' '+safeCategory+'</span><span>Lv. '+Number(room.level||1)+'</span><span>Toplam kişi '+count.total+'</span></div><div class="low-live-room-footer"><button class="low-live-room-join" type="button" onclick="lowJoinRoom(&quot;'+room.id+'&quot;)">Odaya katıl</button></div></article>';
   }).join("");
 }
 function lowEscapeRoomText(value){
