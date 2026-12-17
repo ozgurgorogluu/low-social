@@ -1127,7 +1127,7 @@ function setMode(next) {
   $("toast").style.display = "none";
   $("name").required = next === "signup";
 }
-var currentUser = null; // Tüm klasik script blokları ve inline olaylar tarafından erişilebilir.
+window.window.currentUser = null;
 let currentAvatarUrl = "";
 let presenceHeartbeat = null;
 let presenceDisplayTimer = null;
@@ -1151,7 +1151,7 @@ async function showProfile(user) {
   if(presenceDisplayTimer)clearInterval(presenceDisplayTimer);
   if(presenceChannel){client.removeChannel(presenceChannel);presenceChannel=null;}
   document.body.classList.add("is-authenticated");
-  currentUser = user;
+  window.currentUser = user;
   $("auth").classList.remove("active");
   // Önce oturum sahibinin temel profil verilerini hazırla. Başka üyenin profilini
   // bundan sonra aç ki aşağıdaki asenkron işlemler onun ekranını ezmesin.
@@ -1284,17 +1284,17 @@ async function uploadWithProgress(bucket,path,file,contentType,onProgress){
  });
 }
 async function createSpecialAlbum(){
- if(!currentUser)return;
+ if(!window.currentUser)return;
  const title=prompt("Albüm adı:");if(title===null)return;
  const clean=title.trim();if(!clean||clean.length>60){specialAlbumNotice("Albüm adı 1-60 karakter olmalı.",true);return;}
- const {data,error}=await client.from("special_albums").insert({owner_id:currentUser.id,title:clean}).select("id").single();
+ const {data,error}=await client.from("special_albums").insert({owner_id:window.currentUser.id,title:clean}).select("id").single();
  if(error){specialAlbumNotice("Albüm oluşturulamadı: "+error.message,true);return;}
  await loadSpecialAlbums();specialAlbumNotice("Albüm oluşturuldu. Şimdi fotoğraf ekleyebilirsin.");
 }
 async function loadSpecialAlbums(){
- const list=$("specialAlbumsList");if(!list||!currentUser)return;
+ const list=$("specialAlbumsList");if(!list||!window.currentUser)return;
  list.replaceChildren();
- const {data:albums,error}=await client.from("special_albums").select("id,owner_id,title,created_at").eq("owner_id",currentUser.id).order("created_at",{ascending:false});
+ const {data:albums,error}=await client.from("special_albums").select("id,owner_id,title,created_at").eq("owner_id",window.currentUser.id).order("created_at",{ascending:false});
  if(error){list.textContent="Albümler yüklenemedi: "+error.message;return;}
  if(!albums?.length){list.className="special-albums-grid empty-state";list.textContent="Henüz özel albümün yok. İlk albümünü oluştur.";return;}
  list.className="special-albums-grid";
@@ -1341,21 +1341,21 @@ async function makeBlurredPreview(file){
  return await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Önizleme hazırlanamadı.")),"image/jpeg",0.78));
 }
 async function uploadSpecialAlbumPhotos(input){
- const files=Array.from(input.files||[]);if(!files.length||!currentUser||!activeSpecialAlbumId)return;
+ const files=Array.from(input.files||[]);if(!files.length||!window.currentUser||!activeSpecialAlbumId)return;
  const total=files.length;let completed=0;
  try{
   for(let index=0;index<total;index++){
    const file=files[index];
    if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>10*1024*1024)throw new Error("Fotoğraflar JPG, PNG veya WEBP ve en fazla 10 MB olmalı.");
    const id=crypto.randomUUID(),ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
-   const originalPath=currentUser.id+"/"+activeSpecialAlbumId+"/"+id+"."+ext;
-   const previewPath=currentUser.id+"/"+activeSpecialAlbumId+"/"+id+".jpg";
+   const originalPath=window.currentUser.id+"/"+activeSpecialAlbumId+"/"+id+"."+ext;
+   const previewPath=window.currentUser.id+"/"+activeSpecialAlbumId+"/"+id+".jpg";
    setSpecialAlbumProgress(completed/total*100,"Fotoğraf "+(index+1)+"/"+total+" hazırlanıyor…");
    const preview=await makeBlurredPreview(file);
    let r=await uploadWithProgress("special-album-previews",previewPath,preview,"image/jpeg",(loaded,size)=>setSpecialAlbumProgress((completed+(loaded/size)*0.45)/total*100,"Fotoğraf "+(index+1)+"/"+total+" yükleniyor…"));if(r.error)throw r.error;
-   r=await client.from("special_album_photos").insert({id,album_id:activeSpecialAlbumId,owner_id:currentUser.id,preview_path:previewPath});if(r.error)throw r.error;
+   r=await client.from("special_album_photos").insert({id,album_id:activeSpecialAlbumId,owner_id:window.currentUser.id,preview_path:previewPath});if(r.error)throw r.error;
    r=await uploadWithProgress("special-album-originals",originalPath,file,file.type,(loaded,size)=>setSpecialAlbumProgress((completed+0.5+(loaded/size)*0.5)/total*100,"Fotoğraf "+(index+1)+"/"+total+" yükleniyor…"));if(r.error)throw r.error;
-   r=await client.from("special_album_originals").insert({photo_id:id,album_id:activeSpecialAlbumId,owner_id:currentUser.id,original_path:originalPath});if(r.error)throw r.error;
+   r=await client.from("special_album_originals").insert({photo_id:id,album_id:activeSpecialAlbumId,owner_id:window.currentUser.id,original_path:originalPath});if(r.error)throw r.error;
    completed++;
    setSpecialAlbumProgress(completed/total*100,total+" fotoğraftan "+completed+" tanesi yüklendi");
   }
@@ -1387,7 +1387,7 @@ function renderPublicProfile(user,name,bio,details){
 let viewingMemberProfileId=null;
 let profileReturnRoute="friends";
 async function openMemberProfile(userId,options={}){
-  if(!userId||userId===currentUser?.id){openProfileView();return;}
+  if(!userId||userId===window.currentUser?.id){openProfileView();return;}
   profileReturnRoute=options.returnRoute||history.state?.lowRoute||localStorage.getItem("low_last_route")||"friends";
   if(!["discover","rooms","messages","me","friends","profile","home","editPage","following","followers","favorites","visitorsPage"].includes(profileReturnRoute)||profileReturnRoute==="profile")profileReturnRoute="friends";
   const back=$("memberProfileBack");back.hidden=false;
@@ -1402,7 +1402,7 @@ async function openMemberProfile(userId,options={}){
     const {data:person,error}=await client.from("profiles").select("id,username,display_name,bio,avatar_url,gender,birthday,country,city,last_seen_at,vip_level").eq("id",userId).maybeSingle();
     if(error)throw error;if(!person)throw new Error("Bu kullanıcının profili bulunamadı.");
     if(viewingMemberProfileId!==userId)return;
-    client.from("profile_visits").insert({visitor_id:currentUser.id,visited_user_id:userId}).then(({error:visitError})=>{if(visitError)console.warn("Profil ziyareti kaydedilemedi:",visitError);});
+    client.from("profile_visits").insert({visitor_id:window.currentUser.id,visited_user_id:userId}).then(({error:visitError})=>{if(visitError)console.warn("Profil ziyareti kaydedilemedi:",visitError);});
     const name=person.display_name||person.username||"";
     const nameEl=$("profileName");nameEl.textContent=name;
     const flag=document.createElement("span");flag.className="member-country-flag";flag.textContent=countryFlag(person.country);
@@ -1542,7 +1542,7 @@ function submitLowRoomCreate(event){
   event.preventDefault();
   const form=$("lowRoomCreateForm");
   if(!form||!form.reportValidity())return;
-  if(!currentUser){showMessage("Oda oluşturmak için önce giriş yapmalısın.",true);navigate("home");return;}
+  if(!window.currentUser){showMessage("Oda oluşturmak için önce giriş yapmalısın.",true);navigate("home");return;}
   const data=Object.fromEntries(new FormData(form).entries());
   const button=form.querySelector('button[type="submit"]');
   button.disabled=true;button.textContent="Oda oluşturuluyor…";
@@ -1606,7 +1606,7 @@ function lowEscapeRoomText(value){
   return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 }
 async function lowJoinRoom(roomId){
-  if(!currentUser){showMessage("Katılmak için önce giriş yapmalısın.",true);return;}
+  if(!window.currentUser){showMessage("Katılmak için önce giriş yapmalısın.",true);return;}
   const {data:userData,error:userError}=await client.auth.getUser();
   if(userError||!userData.user){showMessage("Oturum doğrulanamadı.",true);return;}
   const {error}=await client.from("room_participants").insert({room_id:roomId,user_id:userData.user.id,role:"listener"});
@@ -1822,7 +1822,7 @@ window.addEventListener("popstate",event=>{
 });
 
 function showAuth() {
-  currentUser = null;
+  window.currentUser = null;
   document.body.classList.remove("is-authenticated");
   ["home","roomsPage","mePage","friendsPage","messagesPage","profile","socialListPage"].forEach(id => {
     const screen = $(id);
@@ -1914,15 +1914,15 @@ function chooseAlbumPhoto(){ closeAlbumPhotoMenu(); $("albumFile").click(); }
 function takeAlbumPhoto(){ closeAlbumPhotoMenu(); $("cameraFile").click(); }
 
 async function loadAvatarGallery(){
-  if(!currentUser)return;
+  if(!window.currentUser)return;
   const gallery=$("avatarGallery");
   gallery.replaceChildren();
   const add=document.createElement("button");add.type="button";add.className="gallery-add";add.textContent="+";add.setAttribute("aria-label","Fotoğraf ekle");add.onclick=()=>$("photoSourceMenu").hidden=false;gallery.appendChild(add);
   try{
-    const {data,error}=await client.storage.from("avatars").list(currentUser.id,{limit:60,sortBy:{column:"created_at",order:"desc"}});
+    const {data,error}=await client.storage.from("avatars").list(window.currentUser.id,{limit:60,sortBy:{column:"created_at",order:"desc"}});
     if(error)throw error;
     galleryImages=(data||[]).filter(x=>x.name && !x.name.startsWith("." )).map(x=>{
-      const path=currentUser.id+"/"+x.name;const pub=client.storage.from("avatars").getPublicUrl(path).data.publicUrl;
+      const path=window.currentUser.id+"/"+x.name;const pub=client.storage.from("avatars").getPublicUrl(path).data.publicUrl;
       return {path,url:pub};
     });
     // Profil fotoğrafı olarak seçili olmayan görselleri ana fotoğrafın sol altına yerleştir.
@@ -1957,7 +1957,7 @@ async function confirmGalleryProfilePhoto(){
   await loadAvatarGallery();
 }
 async function deleteGalleryPhoto(){
-  if(!activeGalleryItem||!currentUser)return;
+  if(!activeGalleryItem||!window.currentUser)return;
   const item=activeGalleryItem;
   if(!confirm("Bu fotoğrafı galerinden kalıcı olarak silmek istiyor musun?"))return;
   closeGalleryPhotoActions();
@@ -1967,13 +1967,13 @@ async function deleteGalleryPhoto(){
     if(item.url===currentAvatarUrl){
       const {data,error:authError}=await client.auth.updateUser({data:{avatar_url:null}});
       if(authError)throw authError;
-      const meta=data?.user?.user_metadata||currentUser.user_metadata||{};
+      const meta=data?.user?.user_metadata||window.currentUser.user_metadata||{};
       const {error:profileError}=await client.from("profiles").upsert({
-        id:currentUser.id,display_name:meta.display_name||$("profileName").textContent||"LOW Üyesi",
+        id:window.currentUser.id,display_name:meta.display_name||$("profileName").textContent||"LOW Üyesi",
         bio:meta.bio||"",avatar_url:null,updated_at:new Date().toISOString()
       },{onConflict:"id"});
       if(profileError)throw profileError;
-      if(data?.user)currentUser=data.user;
+      if(data?.user)window.currentUser=data.user;
       currentAvatarUrl=null;
       setAvatar(null,$("profileName").textContent);
       $("homeAvatar").textContent=($("profileName").textContent||"L").trim().charAt(0).toUpperCase();
@@ -1984,19 +1984,19 @@ async function deleteGalleryPhoto(){
   }catch(error){profileMessage(error.message||"Fotoğraf silinemedi.",true);}
 }
 async function selectGalleryPhoto(url){
-  if(!currentUser)return;
+  if(!window.currentUser)return;
   pendingAvatarUrl=url;
   document.querySelectorAll(".gallery-thumb").forEach(b=>b.classList.toggle("selected",b.querySelector("img")?.src===url));
   try{
     const {data,error}=await client.auth.updateUser({data:{avatar_url:url}});
     if(error)throw error;
-    const meta=currentUser.user_metadata||{};
+    const meta=window.currentUser.user_metadata||{};
     const {error:profileError}=await client.from("profiles").upsert({
-      id:currentUser.id,display_name:meta.display_name||$("profileName").textContent||"LOW Üyesi",
+      id:window.currentUser.id,display_name:meta.display_name||$("profileName").textContent||"LOW Üyesi",
       bio:meta.bio||"",avatar_url:url,updated_at:new Date().toISOString()
     },{onConflict:"id"});
     if(profileError)throw profileError;
-    if(data?.user)currentUser=data.user;
+    if(data?.user)window.currentUser=data.user;
     currentAvatarUrl=url;pendingAvatarUrl=null;
     setAvatar(url,$("profileName").textContent);
     $("homeAvatar").innerHTML="";
@@ -2010,11 +2010,11 @@ async function selectGalleryPhoto(url){
   }
 }
 async function uploadGalleryPhoto(input){
-  const file=input.files?.[0];if(!file||!currentUser)return;
+  const file=input.files?.[0];if(!file||!window.currentUser)return;
   if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>2*1024*1024){profileMessage("JPG, PNG veya WEBP formatında, en fazla 2 MB fotoğraf seç.",true);input.value="";return;}
   try{
     const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
-    const path=currentUser.id+"/photo-"+Date.now()+"."+ext;
+    const path=window.currentUser.id+"/photo-"+Date.now()+"."+ext;
     setSpecialAlbumProgress(0,"Profil fotoğrafı yükleniyor…");
     const result=await uploadWithProgress("avatars",path,file,file.type,(loaded,size)=>setSpecialAlbumProgress(loaded/size*100,"Profil fotoğrafı yükleniyor…"));
     if(result.error)throw result.error;
@@ -2073,11 +2073,11 @@ function profileMessage(message, isError = false) {
   box.style.background = isError ? "#351725" : "#2c2140";
 }
 async function saveProfile() {
-  if (!currentUser) return;
+  if (!window.currentUser) return;
   const button = $("saveProfile");
   const displayName = $("editDisplayName").value.trim();
   const bio = $("editBio").value.trim();
-  const profileDetails={...(currentUser.user_metadata?.profile_details||{}),birthday:$("editBirthday").value,height:$("editHeight").value,weight:$("editWeight").value,profession:$("editProfession").value.trim(),nationality:$("editNationality").value.trim(),country:$("editCountry").value.trim(),location:$("editLocation").value.trim(),city:$("editCity").value.trim()};
+  const profileDetails={...(window.currentUser.user_metadata?.profile_details||{}),birthday:$("editBirthday").value,height:$("editHeight").value,weight:$("editWeight").value,profession:$("editProfession").value.trim(),nationality:$("editNationality").value.trim(),country:$("editCountry").value.trim(),location:$("editLocation").value.trim(),city:$("editCity").value.trim()};
   const file = $("avatarFile").files?.[0];
   if (displayName.length < 2) {
     profileMessage("Görünen ad en az 2 karakter olmalı.", true);
@@ -2097,7 +2097,7 @@ async function saveProfile() {
     let avatarUrl = currentAvatarUrl;
     if (file) {
       const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
-      const path = currentUser.id + "/avatar." + ext;
+      const path = window.currentUser.id + "/avatar." + ext;
       const { error: uploadError } = await client.storage.from("avatars").upload(path, file, {
         cacheControl: "3600", upsert: true, contentType: file.type
       });
@@ -2110,7 +2110,7 @@ async function saveProfile() {
     });
     if (authError) throw authError;
     const { error: profileError } = await client.from("profiles").upsert({
-      id: currentUser.id, display_name: displayName, bio, avatar_url: avatarUrl || null,
+      id: window.currentUser.id, display_name: displayName, bio, avatar_url: avatarUrl || null,
       gender: profileDetails.gender || null, birthday: profileDetails.birthday || null, country: profileDetails.country || null, city: profileDetails.city || null,
       updated_at: new Date().toISOString()
     }, { onConflict: "id" });
@@ -2125,7 +2125,7 @@ async function saveProfile() {
     $("profileBio").textContent = bio;
     $("profileBio").style.display = bio ? "block" : "none";
     setAvatar(avatarUrl, displayName);
-    renderPublicProfile(currentUser,displayName,bio,profileDetails);
+    renderPublicProfile(window.currentUser,displayName,bio,profileDetails);
     $("avatarFile").value = "";
     profileMessage("Temel bilgilerin başarıyla kaydedildi.");
     setTimeout(() => closeEditPage(), 900);
@@ -2150,7 +2150,7 @@ function normalizeSocialSearch(value) {
     .replace(/ı/g, "i").replace(/İ/g, "i").trim();
 }
 function startPresenceTracking(userId) {
-  const beat=async()=>{if(document.visibilityState!=="visible"||!currentUser||currentUser.id!==userId)return;try{const {error}=await client.from("profiles").update({last_seen_at:new Date().toISOString()}).eq("id",userId);if(error)console.warn("Aktiflik güncellenemedi:",error.message);}catch(e){console.warn(e);}};
+  const beat=async()=>{if(document.visibilityState!=="visible"||!window.currentUser||window.currentUser.id!==userId)return;try{const {error}=await client.from("profiles").update({last_seen_at:new Date().toISOString()}).eq("id",userId);if(error)console.warn("Aktiflik güncellenemedi:",error.message);}catch(e){console.warn(e);}};
   presenceHeartbeat=setInterval(beat,60000);
   presenceDisplayTimer=setInterval(()=>{document.querySelectorAll(".person-row[data-person-id]").forEach(row=>{const active=row.querySelector(".person-status");if(!active)return;const last=row.dataset.lastSeenAt;const online=last&&Date.now()-new Date(last).getTime()<120000;active.className="person-status "+(online?"online":"offline");active.textContent=personLastActive(last);});if(viewingMemberProfileId&&activeMemberProfile)updateMemberProfilePresence(activeMemberProfile.last_seen_at);},30000);
   document.addEventListener("visibilitychange",beat);
@@ -2241,7 +2241,7 @@ function showRows(targetId, rows, emptyText) {
   rows.forEach(row => target.appendChild(row));
 }
 async function loadFriendData() {
-  if (!currentUser) return;
+  if (!window.currentUser) return;
   $("incomingRequests").textContent = "Yükleniyor…";
   $("myFriends").textContent = "Yükleniyor…";
   try {
@@ -2250,7 +2250,7 @@ async function loadFriendData() {
     if (authError) throw authError;
     const viewer = authData?.user;
     if (!viewer) throw new Error("Oturum doğrulanamadı. Lütfen tekrar giriş yap.");
-    currentUser = viewer;
+    window.currentUser = viewer;
 
     const { data: requests, error: requestError } = await client.from("friend_requests")
       .select("id,sender_id,receiver_id,status,created_at")
@@ -2310,12 +2310,12 @@ async function loadFriendData() {
   }
 }
 async function loadSocialCounts() {
-  if (!currentUser) return;
+  if (!window.currentUser) return;
   try {
     const [followingRes, followersRes, favoritesRes] = await Promise.all([
-      client.from("user_follows").select("following_id", {count:"exact",head:true}).eq("follower_id",currentUser.id),
-      client.from("user_follows").select("follower_id", {count:"exact",head:true}).eq("following_id",currentUser.id),
-      client.from("user_favorites").select("favorite_user_id", {count:"exact",head:true}).eq("user_id",currentUser.id)
+      client.from("user_follows").select("following_id", {count:"exact",head:true}).eq("follower_id",window.currentUser.id),
+      client.from("user_follows").select("follower_id", {count:"exact",head:true}).eq("following_id",window.currentUser.id),
+      client.from("user_favorites").select("favorite_user_id", {count:"exact",head:true}).eq("user_id",window.currentUser.id)
     ]);
     if (followingRes.error) throw followingRes.error;
     if (followersRes.error) throw followersRes.error;
@@ -2346,7 +2346,7 @@ function filterSocialList() {
   } else if (note) note.remove();
 }
 async function loadSocialList(kind) {
-  if (!currentUser) return;
+  if (!window.currentUser) return;
   const titles={following:["Takip ettiklerim","Takip ettiğin kişiler"],followers:["Takipçilerim","Seni takip eden kişiler"],favorites:["Favorilerim","Favorilerine eklediğin kişiler"]};
   const [title]=titles[kind]||titles.following;
   $("socialListTitle").textContent="Kişiler";
@@ -2355,13 +2355,13 @@ async function loadSocialList(kind) {
   try {
     let ids=[];
     if(kind==="following") {
-      const {data,error}=await client.from("user_follows").select("following_id").eq("follower_id",currentUser.id).order("created_at",{ascending:false});
+      const {data,error}=await client.from("user_follows").select("following_id").eq("follower_id",window.currentUser.id).order("created_at",{ascending:false});
       if(error)throw error; ids=(data||[]).map(x=>x.following_id);
     } else if(kind==="followers") {
-      const {data,error}=await client.from("user_follows").select("follower_id").eq("following_id",currentUser.id).order("created_at",{ascending:false});
+      const {data,error}=await client.from("user_follows").select("follower_id").eq("following_id",window.currentUser.id).order("created_at",{ascending:false});
       if(error)throw error; ids=(data||[]).map(x=>x.follower_id);
     } else {
-      const {data,error}=await client.from("user_favorites").select("favorite_user_id").eq("user_id",currentUser.id).order("created_at",{ascending:false});
+      const {data,error}=await client.from("user_favorites").select("favorite_user_id").eq("user_id",window.currentUser.id).order("created_at",{ascending:false});
       if(error)throw error; ids=(data||[]).map(x=>x.favorite_user_id);
     }
     if(!ids.length) { showRows("socialListRows",[],kind==="following"?"Henüz takip ettiğin kimse yok.":kind==="followers"?"Henüz takipçin yok.":"Henüz favorilerine kişi eklemedin."); return; }
@@ -2370,12 +2370,12 @@ async function loadSocialList(kind) {
     const byId=Object.fromEntries((people||[]).map(p=>[p.id,p]));
     const rows=ids.map(id=>byId[id]).filter(Boolean).map(person=>{
       if(kind==="following") return makePersonRow(person,"Takibi bırak",async button=>{
-        const {error}=await client.from("user_follows").delete().eq("follower_id",currentUser.id).eq("following_id",person.id);
+        const {error}=await client.from("user_follows").delete().eq("follower_id",window.currentUser.id).eq("following_id",person.id);
         if(error){button.disabled=false;profileMessage(error.message,true);return;}
         await loadSocialList(kind); await loadSocialCounts();
       });
       if(kind==="favorites") return makePersonRow(person,"Favoriden çıkar",async button=>{
-        const {error}=await client.from("user_favorites").delete().eq("user_id",currentUser.id).eq("favorite_user_id",person.id);
+        const {error}=await client.from("user_favorites").delete().eq("user_id",window.currentUser.id).eq("favorite_user_id",person.id);
         if(error){button.disabled=false;profileMessage(error.message,true);return;}
         await loadSocialList(kind); await loadSocialCounts();
       });
@@ -2393,7 +2393,7 @@ async function loadSocialList(kind) {
 
 let friendSearchTimer = null;
 async function searchPeople() {
-  if (!currentUser) return;
+  if (!window.currentUser) return;
   const term = $("friendSearch").value.trim().replace(/^@/,"");
   clearTimeout(friendSearchTimer);
   if (term.length < 2) { showRows("searchResults",[], "Kişi bulmak için en az 2 karakter yaz."); return; }
@@ -2403,22 +2403,22 @@ async function searchPeople() {
     let query = client.from("profiles")
       .select("id,username,display_name,avatar_url,gender,birthday,country,city,last_seen_at")
       .or("display_name.ilike.%"+term+"%,username.ilike.%"+term+"%")
-      .neq("id",currentUser.id).limit(20);
+      .neq("id",window.currentUser.id).limit(20);
     let {data,error}=await query;
     if(error)throw error;
     // Tam UUID girildiğinde kullanıcı ID'si üzerinden de ara.
     if (/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(term)) {
-      const byId = await client.from("profiles").select("id,username,display_name,avatar_url,gender,birthday,country,city,last_seen_at").eq("id",term).neq("id",currentUser.id).limit(1);
+      const byId = await client.from("profiles").select("id,username,display_name,avatar_url,gender,birthday,country,city,last_seen_at").eq("id",term).neq("id",window.currentUser.id).limit(1);
       if (byId.error) throw byId.error;
       data = [...(byId.data||[]), ...(data||[])].filter((p,i,a)=>a.findIndex(x=>x.id===p.id)===i);
     }
     const {data:existing,error:requestError}=await client.from("friend_requests")
       .select("id,sender_id,receiver_id,status")
-      .or("sender_id.eq."+currentUser.id+",receiver_id.eq."+currentUser.id);
+      .or("sender_id.eq."+window.currentUser.id+",receiver_id.eq."+window.currentUser.id);
     if(requestError)throw requestError;
     const [followRes,favoriteRes]=await Promise.all([
-      client.from("user_follows").select("following_id").eq("follower_id",currentUser.id),
-      client.from("user_favorites").select("favorite_user_id").eq("user_id",currentUser.id)
+      client.from("user_follows").select("following_id").eq("follower_id",window.currentUser.id),
+      client.from("user_favorites").select("favorite_user_id").eq("user_id",window.currentUser.id)
     ]);
     if(followRes.error)throw followRes.error;
     if(favoriteRes.error)throw favoriteRes.error;
@@ -2429,9 +2429,9 @@ async function searchPeople() {
       let label="İstek gönder";
       let disabled=false;
       if(rel?.status==="accepted"){label="Arkadaşsınız";disabled=true;}
-      else if(rel?.status==="pending"){label=rel.sender_id===currentUser.id?"İstek gönderildi":"Sana istek gönderdi";disabled=true;}
+      else if(rel?.status==="pending"){label=rel.sender_id===window.currentUser.id?"İstek gönderildi":"Sana istek gönderdi";disabled=true;}
       const row=makePersonRow(person,label,async button=>{
-        const {error:sendError}=await client.from("friend_requests").insert({sender_id:currentUser.id,receiver_id:person.id,status:"pending"});
+        const {error:sendError}=await client.from("friend_requests").insert({sender_id:window.currentUser.id,receiver_id:person.id,status:"pending"});
         if(sendError){button.textContent="Gönderilemedi";button.disabled=false;profileMessage(sendError.message,true);return;}
         button.textContent="İstek gönderildi";button.disabled=true;
       },disabled);
@@ -2442,8 +2442,8 @@ async function searchPeople() {
         followButton.disabled=true;
         const isFollowing=followingIds.has(person.id);
         const result=isFollowing
-          ? await client.from("user_follows").delete().eq("follower_id",currentUser.id).eq("following_id",person.id)
-          : await client.from("user_follows").insert({follower_id:currentUser.id,following_id:person.id});
+          ? await client.from("user_follows").delete().eq("follower_id",window.currentUser.id).eq("following_id",person.id)
+          : await client.from("user_follows").insert({follower_id:window.currentUser.id,following_id:person.id});
         if(result.error){followButton.disabled=false;profileMessage(result.error.message,true);return;}
         followingIds[isFollowing?"delete":"add"](person.id);
         followButton.textContent=isFollowing?"Takip et":"Takip ediliyor";
@@ -2455,8 +2455,8 @@ async function searchPeople() {
         favoriteButton.disabled=true;
         const isFavorite=favoriteIds.has(person.id);
         const result=isFavorite
-          ? await client.from("user_favorites").delete().eq("user_id",currentUser.id).eq("favorite_user_id",person.id)
-          : await client.from("user_favorites").insert({user_id:currentUser.id,favorite_user_id:person.id});
+          ? await client.from("user_favorites").delete().eq("user_id",window.currentUser.id).eq("favorite_user_id",person.id)
+          : await client.from("user_favorites").insert({user_id:window.currentUser.id,favorite_user_id:person.id});
         if(result.error){favoriteButton.disabled=false;profileMessage(result.error.message,true);return;}
         favoriteIds[isFavorite?"delete":"add"](person.id);
         favoriteButton.textContent=isFavorite?"♡ Favorile":"♥ Favoride";
@@ -2484,23 +2484,23 @@ function setMessageInboxTab(tab){
   renderMessagePeople();
 }
 async function loadMessageInbox(){
-  if(!currentUser)return;
+  if(!window.currentUser)return;
   const target=$("messagePeopleRows");
   target.textContent="Mesaj atan kişiler yükleniyor…";
   try{
-    const {data:followingRows,error:followingError}=await client.from("user_follows").select("following_id").eq("follower_id",currentUser.id);
+    const {data:followingRows,error:followingError}=await client.from("user_follows").select("following_id").eq("follower_id",window.currentUser.id);
     if(followingError)throw followingError;
     messageFollowingIds=new Set((followingRows||[]).map(x=>x.following_id));
-    const {data:members,error:memberError}=await client.from("conversation_members").select("conversation_id").eq("user_id",currentUser.id);
+    const {data:members,error:memberError}=await client.from("conversation_members").select("conversation_id").eq("user_id",window.currentUser.id);
     if(memberError)throw memberError;
     const conversationIds=[...new Set((members||[]).map(x=>x.conversation_id).filter(Boolean))];
     if(!conversationIds.length){messagePeopleCache=[];renderMessagePeople();return;}
-    const {data:messages,error:messageError}=await client.from("messages").select("conversation_id,sender_id,body,created_at").in("conversation_id",conversationIds).neq("sender_id",currentUser.id).order("created_at",{ascending:false}).limit(500);
+    const {data:messages,error:messageError}=await client.from("messages").select("conversation_id,sender_id,body,created_at").in("conversation_id",conversationIds).neq("sender_id",window.currentUser.id).order("created_at",{ascending:false}).limit(500);
     if(messageError)throw messageError;
     const latestBySender=new Map(), unreadBySender=new Map();
     for(const message of messages||[]){
       if(!latestBySender.has(message.sender_id))latestBySender.set(message.sender_id,message);
-      const readAt=localStorage.getItem("low_last_read_"+currentUser.id+"_"+message.sender_id);
+      const readAt=localStorage.getItem("low_last_read_"+window.currentUser.id+"_"+message.sender_id);
       if(!readAt||new Date(message.created_at).getTime()>new Date(readAt).getTime())unreadBySender.set(message.sender_id,(unreadBySender.get(message.sender_id)||0)+1);
     }
     const ids=[...latestBySender.keys()];
@@ -2587,14 +2587,14 @@ function updateMessageReadIndicator(messageId){
   indicator.setAttribute("aria-label","Okundu");
 }
 async function markIncomingChatMessagesRead(conversationId,friendId){
-  if(!currentUser||!conversationId||!friendId||activeConversationId!==conversationId)return;
+  if(!window.currentUser||!conversationId||!friendId||activeConversationId!==conversationId)return;
   try{
     const {data:incoming,error}=await client.from("messages").select("id")
       .eq("conversation_id",conversationId).eq("sender_id",friendId);
     if(error)throw error;
     const unread=(incoming||[]).filter(message=>!chatReadReceiptIds.has(message.id));
     if(!unread.length)return;
-    const rows=unread.map(message=>({message_id:message.id,conversation_id:conversationId,reader_id:currentUser.id}));
+    const rows=unread.map(message=>({message_id:message.id,conversation_id:conversationId,reader_id:window.currentUser.id}));
     const {error:insertError}=await client.from("message_read_receipts").upsert(rows,{onConflict:"message_id",ignoreDuplicates:true});
     if(insertError)throw insertError;
     unread.forEach(message=>chatReadReceiptIds.add(message.id));
@@ -2635,7 +2635,7 @@ async function renderMessage(message){
     separator.textContent=date.toLocaleString("tr-TR",{day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"});
     chatMessages.appendChild(separator);
   }
-  const mine=message.sender_id===currentUser.id;
+  const mine=message.sender_id===window.currentUser.id;
   const line=document.createElement("div");
   line.className="chat-message-row"+(mine?" mine":"");
   const avatar=document.createElement("div");
@@ -2681,7 +2681,7 @@ async function renderMessage(message){
     const parent=chatMessageCache.get(message.reply_to_message_id);
     if(parent){
       const quote=document.createElement("div");quote.className="low-reply-quote";
-      const who=parent.sender_id===currentUser.id?"Sen":(activeChatFriend?.display_name||activeChatFriend?.username||"Kişi");
+      const who=parent.sender_id===window.currentUser.id?"Sen":(activeChatFriend?.display_name||activeChatFriend?.username||"Kişi");
       quote.textContent=who+": "+lowReplyText(parent);
       bubble.insertBefore(quote,bubble.firstChild);
     }
@@ -2712,7 +2712,7 @@ async function refreshCoinWallet(){
   return balance;
 }
 async function openChatGiftPanel(){
-  if(!currentUser||!activeConversationId){chatNotice("Önce bir sohbet açmalısın.",true);return;}
+  if(!window.currentUser||!activeConversationId){chatNotice("Önce bir sohbet açmalısın.",true);return;}
   $("chatGiftBackdrop").hidden=false;document.body.classList.add("gift-sheet-open");
   chatSelectedGiftId=null;$("sendSelectedGiftButton").disabled=true;$("sendSelectedGiftButton").textContent="Hediye seç";
   setGiftStatus("");
@@ -2830,17 +2830,17 @@ function closeChatImageMenu(){$("chatImageMenu").hidden=true;}
 function chooseChatGallery(){closeChatImageMenu();$("chatGalleryInput").click();}
 function takeChatPhoto(){closeChatImageMenu();$("chatCameraInput").click();}
 async function uploadChatMedia(file,type){
-  if(!file||!currentUser||!activeConversationId)return;
+  if(!file||!window.currentUser||!activeConversationId)return;
   const max=type==="image"?12*1024*1024:25*1024*1024;
   if(file.size>max){chatNotice(type==="image"?"Fotoğraf en fazla 12 MB olabilir.":"Ses kaydı en fazla 25 MB olabilir.",true);return;}
   const extension=(file.name?.split(".").pop()||"").toLowerCase();
   const fallback=type==="image"?(file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg"):(file.type.includes("mp4")?"mp4":file.type.includes("ogg")?"ogg":file.type.includes("mpeg")?"mp3":"webm");
   const ext=/^[a-z0-9]{2,5}$/.test(extension)?extension:fallback;
-  const path=activeConversationId+"/"+currentUser.id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+ext;
+  const path=activeConversationId+"/"+window.currentUser.id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+ext;
   chatNotice(type==="image"?"Fotoğraf gönderiliyor…":"Ses kaydı gönderiliyor…");
   const {error:uploadError}=await client.storage.from("chat-media").upload(path,file,{contentType:file.type|| (type==="image"?"image/jpeg":"audio/webm"),upsert:false});
   if(uploadError)throw uploadError;
-  const {data,error}=await client.from("messages").insert({conversation_id:activeConversationId,sender_id:currentUser.id,body:path,message_type:type,reply_to_message_id:chatReplyToMessage?.id||null}).select("id,sender_id,body,message_type,created_at,reply_to_message_id").single();
+  const {data,error}=await client.from("messages").insert({conversation_id:activeConversationId,sender_id:window.currentUser.id,body:path,message_type:type,reply_to_message_id:chatReplyToMessage?.id||null}).select("id,sender_id,body,message_type,created_at,reply_to_message_id").single();
   if(error)throw error;
   chatMessageCache.set(data.id,data);clearChatReply();
   const empty=$("chatMessages").querySelector(".empty-state");if(empty)empty.remove();
@@ -2946,12 +2946,12 @@ async function sendChatMessage(event){
   event?.preventDefault();
   const input=$("chatMessageInput"),button=$("chatComposeForm")?.querySelector('button[type="submit"]');
   const body=(input?.value||"").trim();
-  if(!body||!currentUser||!activeConversationId)return;
+  if(!body||!window.currentUser||!activeConversationId)return;
   if(button)button.disabled=true;
   try{
     const {data,error}=await client.from("messages").insert({
       conversation_id:activeConversationId,
-      sender_id:currentUser.id,
+      sender_id:window.currentUser.id,
       body,
       message_type:"text",
       reply_to_message_id:chatReplyToMessage?.id||null
@@ -3017,14 +3017,14 @@ async function loadChatProfilePhotos(userId,mainAvatarUrl){
   });
 }
 async function openChat(friend,options={}){
-  if(!currentUser||!friend?.id)return;
+  if(!window.currentUser||!friend?.id)return;
   activeChatFriend=friend;
   activeMemberProfile=friend;
   const allowNonFriend=options.allowNonFriend===true;
   if(!allowNonFriend){
     const {data:friendship,error:friendError}=await client.from("friend_requests").select("id")
       .eq("status","accepted")
-      .or("and(sender_id.eq."+currentUser.id+",receiver_id.eq."+friend.id+"),and(sender_id.eq."+friend.id+",receiver_id.eq."+currentUser.id+")").limit(1);
+      .or("and(sender_id.eq."+window.currentUser.id+",receiver_id.eq."+friend.id+"),and(sender_id.eq."+friend.id+",receiver_id.eq."+window.currentUser.id+")").limit(1);
     if(friendError)throw friendError;
     if(!friendship?.length)throw new Error("Mesajlaşmak için önce arkadaş olmalısınız.");
   }
@@ -3099,10 +3099,10 @@ async function openChat(friend,options={}){
   activeChatFriend=friend;
   chatAvatarById={[friend.id]:chatProfile?.avatar_url||friend.avatar_url||""};
   try{
-    const {data:ownProfile}=await client.from("profiles").select("avatar_url").eq("id",currentUser.id).maybeSingle();
-    chatAvatarById[currentUser.id]=ownProfile?.avatar_url||currentUser.user_metadata?.avatar_url||"";
-  }catch(e){chatAvatarById[currentUser.id]=currentUser.user_metadata?.avatar_url||"";}
-  const {data:mine,error:mineError}=await client.from("conversation_members").select("conversation_id").eq("user_id",currentUser.id);
+    const {data:ownProfile}=await client.from("profiles").select("avatar_url").eq("id",window.currentUser.id).maybeSingle();
+    chatAvatarById[window.currentUser.id]=ownProfile?.avatar_url||window.currentUser.user_metadata?.avatar_url||"";
+  }catch(e){chatAvatarById[window.currentUser.id]=window.currentUser.user_metadata?.avatar_url||"";}
+  const {data:mine,error:mineError}=await client.from("conversation_members").select("conversation_id").eq("user_id",window.currentUser.id);
   if(mineError)throw mineError;
   const ids=(mine||[]).map(x=>x.conversation_id);
   let conversationId=null;
@@ -3117,19 +3117,19 @@ async function openChat(friend,options={}){
     if(authError)throw authError;
     const authenticatedUser=authData?.user;
     if(!authenticatedUser)throw new Error("Oturum doğrulanamadı. Lütfen çıkış yapıp tekrar giriş yap.");
-    currentUser=authenticatedUser;
+    window.currentUser=authenticatedUser;
     const {data:conversation,error:createError}=await client.from("conversations")
       .insert({conversation_type:"direct",created_by:authenticatedUser.id,title:null}).select("id").single();
     if(createError)throw createError;
     conversationId=conversation.id;
     const {error:membersError}=await client.from("conversation_members").insert([
-      {conversation_id:conversationId,user_id:currentUser.id},
+      {conversation_id:conversationId,user_id:window.currentUser.id},
       {conversation_id:conversationId,user_id:friend.id}
     ]);
     if(membersError)throw membersError;
   }
   activeConversationId=conversationId;
-  try{localStorage.setItem("low_last_read_"+currentUser.id+"_"+friend.id,new Date().toISOString());}catch(e){}
+  try{localStorage.setItem("low_last_read_"+window.currentUser.id+"_"+friend.id,new Date().toISOString());}catch(e){}
   const cachedPerson=messagePeopleCache.find(p=>p.id===friend.id);if(cachedPerson)cachedPerson.unreadCount=0;
   updateChatBackUnreadBadge();
   await loadChatMessages();
@@ -3137,7 +3137,7 @@ async function openChat(friend,options={}){
   chatChannel=client.channel("low-chat-"+conversationId)
     .on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"conversation_id=eq."+conversationId},async payload=>{
       const msg=payload.new;
-      if(msg.sender_id!==currentUser.id && activeConversationId===conversationId){
+      if(msg.sender_id!==window.currentUser.id && activeConversationId===conversationId){
         const empty=$("chatMessages").querySelector(".empty-state");if(empty)empty.remove();
         chatMessageCache.set(msg.id,msg);await renderMessage(msg);$("chatMessages").scrollTop=$("chatMessages").scrollHeight;
         await markIncomingChatMessagesRead(conversationId,friend.id);
@@ -3165,7 +3165,7 @@ async function openChat(friend,options={}){
 let activeMemberProfile=null;
 let memberProfileConversationId=null;
 async function findMemberConversation(userId){
-  const {data:mine,error:mineError}=await client.from("conversation_members").select("conversation_id").eq("user_id",currentUser.id);
+  const {data:mine,error:mineError}=await client.from("conversation_members").select("conversation_id").eq("user_id",window.currentUser.id);
   if(mineError)throw mineError;
   const ids=(mine||[]).map(x=>x.conversation_id);
   if(!ids.length)return null;
@@ -3178,7 +3178,7 @@ async function refreshMemberProfileActions(person){
   follow.disabled=true;message.disabled=true;hello.disabled=true;
   try{
     const [{data:followRow,error:followError},conversationId]=await Promise.all([
-      client.from("user_follows").select("following_id").eq("follower_id",currentUser.id).eq("following_id",person.id).maybeSingle(),
+      client.from("user_follows").select("following_id").eq("follower_id",window.currentUser.id).eq("following_id",person.id).maybeSingle(),
       findMemberConversation(person.id)
     ]);
     if(followError)throw followError;
@@ -3193,14 +3193,14 @@ async function refreshMemberProfileActions(person){
   finally{follow.disabled=false;message.disabled=false;hello.disabled=false;}
 }
 async function toggleMemberFollow(){
-  if(!activeMemberProfile||!currentUser)return;
+  if(!activeMemberProfile||!window.currentUser)return;
   const b=$("memberFollowButton");b.disabled=true;
   try{
-    const {data:row,error}=await client.from("user_follows").select("following_id").eq("follower_id",currentUser.id).eq("following_id",activeMemberProfile.id).maybeSingle();
+    const {data:row,error}=await client.from("user_follows").select("following_id").eq("follower_id",window.currentUser.id).eq("following_id",activeMemberProfile.id).maybeSingle();
     if(error)throw error;
     const result=row
-      ? await client.from("user_follows").delete().eq("follower_id",currentUser.id).eq("following_id",activeMemberProfile.id)
-      : await client.from("user_follows").insert({follower_id:currentUser.id,following_id:activeMemberProfile.id});
+      ? await client.from("user_follows").delete().eq("follower_id",window.currentUser.id).eq("following_id",activeMemberProfile.id)
+      : await client.from("user_follows").insert({follower_id:window.currentUser.id,following_id:activeMemberProfile.id});
     if(result.error)throw result.error;
     b.textContent=row?"＋":"✓";
     b.setAttribute("aria-label",row?"Takip Et":"Takibi bırak");
@@ -3215,14 +3215,14 @@ async function openMemberExistingChat(){
   catch(error){profileMessage("Sohbet açılamadı: "+error.message,true);}
 }
 async function sendMemberHello(){
-  if(!activeMemberProfile||!currentUser)return;
+  if(!activeMemberProfile||!window.currentUser)return;
   const b=$("memberHelloButton");b.disabled=true;
   try{
     await openChat(activeMemberProfile,{allowNonFriend:true});
     if(memberProfileConversationId===null){
       const {data,error}=await client.from("messages").insert({
         conversation_id:activeConversationId,
-        sender_id:currentUser.id,
+        sender_id:window.currentUser.id,
         body:"Hello 👋",
         message_type:"text"
       }).select("id,sender_id,body,message_type,created_at").single();
@@ -3259,9 +3259,9 @@ function chooseCallType(type){
 }
 let activeCall=null,callPeer=null,localCallStream=null,callSignalChannel=null,callPollTimer=null,incomingCallId=null,lastCallSignalId=0,pendingRemoteCandidates=[];
 async function startOutgoingCall(type){
-  if(!activeMemberProfile||!currentUser)return;
+  if(!activeMemberProfile||!window.currentUser)return;
   try{
-    const {data:row,error}=await client.from("call_sessions").insert({caller_id:currentUser.id,callee_id:activeMemberProfile.id,call_type:type,status:"ringing"}).select("*").single();
+    const {data:row,error}=await client.from("call_sessions").insert({caller_id:window.currentUser.id,callee_id:activeMemberProfile.id,call_type:type,status:"ringing"}).select("*").single();
     if(error)throw error;
     activeCall=row;await prepareCallPeer(true);
     $("callName").textContent=activeMemberProfile.display_name||activeMemberProfile.username||"LOW Üyesi";
@@ -3285,8 +3285,8 @@ async function prepareCallPeer(isCaller){
   callPeer.onicecandidate=e=>{if(e.candidate)sendCallSignal("ice",e.candidate.toJSON()).catch(err=>console.warn(err));};
 }
 async function sendCallSignal(type,payload){
-  const recipient=activeCall.caller_id===currentUser.id?activeCall.callee_id:activeCall.caller_id;
-  const {error}=await client.from("call_signals").insert({call_id:activeCall.id,sender_id:currentUser.id,recipient_id:recipient,signal_type:type,payload});
+  const recipient=activeCall.caller_id===window.currentUser.id?activeCall.callee_id:activeCall.caller_id;
+  const {error}=await client.from("call_signals").insert({call_id:activeCall.id,sender_id:window.currentUser.id,recipient_id:recipient,signal_type:type,payload});
   if(error)throw error;
 }
 function startCallSignalPolling(){
@@ -3295,7 +3295,7 @@ function startCallSignalPolling(){
 }
 async function pollCallSignals(){
   if(!activeCall||!callPeer)return;
-  const {data,error}=await client.from("call_signals").select("id,sender_id,signal_type,payload").eq("call_id",activeCall.id).eq("recipient_id",currentUser.id).gt("id",lastCallSignalId).order("id",{ascending:true}).limit(50);
+  const {data,error}=await client.from("call_signals").select("id,sender_id,signal_type,payload").eq("call_id",activeCall.id).eq("recipient_id",window.currentUser.id).gt("id",lastCallSignalId).order("id",{ascending:true}).limit(50);
   if(error){console.warn("Call signaling:",error.message);return;}
   for(const signal of data||[]){
     lastCallSignalId=Math.max(lastCallSignalId,signal.id);
@@ -3326,8 +3326,8 @@ function startCallStatusPolling(){
   },1800);
 }
 async function pollIncomingCalls(){
-  if(!currentUser||activeCall||$("callModal")?.hidden===false)return;
-  const {data,error}=await client.from("call_sessions").select("*").eq("callee_id",currentUser.id).eq("status","ringing").order("created_at",{ascending:false}).limit(1);
+  if(!window.currentUser||activeCall||$("callModal")?.hidden===false)return;
+  const {data,error}=await client.from("call_sessions").select("*").eq("callee_id",window.currentUser.id).eq("status","ringing").order("created_at",{ascending:false}).limit(1);
   if(error||!data?.length)return;
   const call=data[0];incomingCallId=call.id;activeCall=call;
   const {data:person}=await client.from("profiles").select("display_name,username,avatar_url").eq("id",call.caller_id).maybeSingle();
@@ -3679,10 +3679,10 @@ function lowRenderNotifications(rows){
  });
 }
 async function lowLoadNotifications(markVisible=false){
- if(!currentUser||!client)return;
+ if(!window.currentUser||!client)return;
  const host=document.getElementById("lowNotificationRows");if(host&& !host.children.length){host.textContent="Yükleniyor…";}
  try{
-  const {data,error}=await client.from("notifications").select("id,actor_id,type,title,body,target,reference_id,is_read,created_at").eq("recipient_id",currentUser.id).order("created_at",{ascending:false}).limit(100);
+  const {data,error}=await client.from("notifications").select("id,actor_id,type,title,body,target,reference_id,is_read,created_at").eq("recipient_id",window.currentUser.id).order("created_at",{ascending:false}).limit(100);
   if(error)throw error;
   let rows=data||[];
   const actorIds=[...new Set(rows.map(x=>x.actor_id).filter(Boolean))];
@@ -3707,13 +3707,13 @@ async function lowOpenNotification(item){
  lowNotificationRoute(item);
 }
 async function lowMarkAllNotificationsRead(){
- if(!currentUser)return;
- try{const {error}=await client.from("notifications").update({is_read:true}).eq("recipient_id",currentUser.id).eq("is_read",false);if(error)throw error;await lowLoadNotifications(false);}
+ if(!window.currentUser)return;
+ try{const {error}=await client.from("notifications").update({is_read:true}).eq("recipient_id",window.currentUser.id).eq("is_read",false);if(error)throw error;await lowLoadNotifications(false);}
  catch(error){alert("Bildirimler güncellenemedi: "+error.message);}
 }
 function lowInitNotificationRealtime(){
- if(!currentUser||!client||lowNotificationChannel)return;
- lowNotificationChannel=client.channel("low-notifications-"+currentUser.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"notifications",filter:"recipient_id=eq."+currentUser.id},()=>lowLoadNotifications(false)).subscribe();
+ if(!window.currentUser||!client||lowNotificationChannel)return;
+ lowNotificationChannel=client.channel("low-notifications-"+window.currentUser.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"notifications",filter:"recipient_id=eq."+window.currentUser.id},()=>lowLoadNotifications(false)).subscribe();
 }
 document.addEventListener("DOMContentLoaded",()=>{setTimeout(()=>{lowInitNotificationRealtime();lowLoadNotifications(false);},500);});
 </script>
@@ -4010,12 +4010,12 @@ function lowShowMoreEmojis(menu){
  menu.appendChild(grid);
 }
 async function lowSetReaction(emoji){
- const message=lowMessageActionTarget;if(!message||!currentUser)return;
+ const message=lowMessageActionTarget;if(!message||!window.currentUser)return;
  try{
-  const {data:existing,error:findError}=await client.from("message_reactions").select("id,emoji").eq("message_id",message.id).eq("user_id",currentUser.id).maybeSingle();
+  const {data:existing,error:findError}=await client.from("message_reactions").select("id,emoji").eq("message_id",message.id).eq("user_id",window.currentUser.id).maybeSingle();
   if(findError)throw findError;
   if(existing){const {error:removeError}=await client.from("message_reactions").delete().eq("id",existing.id);if(removeError)throw removeError;}
-  if(!existing || existing.emoji!==emoji){const {error:addError}=await client.from("message_reactions").insert({message_id:message.id,conversation_id:activeConversationId,user_id:currentUser.id,emoji});if(addError)throw addError;}
+  if(!existing || existing.emoji!==emoji){const {error:addError}=await client.from("message_reactions").insert({message_id:message.id,conversation_id:activeConversationId,user_id:window.currentUser.id,emoji});if(addError)throw addError;}
   await lowRefreshMessageReactions(message.id);lowHideMessageMenu();
  }catch(error){chatNotice("Emoji bırakılamadı: "+(error.message||"Hata"),true);}
 }
@@ -4030,7 +4030,7 @@ function lowRenderReactionStrip(line,messageId){
  const rows=chatReactionCache.get(messageId)||[];if(!rows.length)return;
  const wrap=document.createElement("div");wrap.className="low-message-reactions";
  const groups=new Map();rows.forEach(r=>groups.set(r.emoji,(groups.get(r.emoji)||[]).concat(r)));
- groups.forEach((items,emoji)=>{const b=document.createElement("button");b.type="button";b.className="low-message-reaction"+(items.some(x=>x.user_id===currentUser?.id)?" mine":"");b.textContent=emoji+" "+items.length;b.onclick=async()=>{lowMessageActionTarget=chatMessageCache.get(messageId);await lowSetReaction(emoji);};wrap.appendChild(b);});
+ groups.forEach((items,emoji)=>{const b=document.createElement("button");b.type="button";b.className="low-message-reaction"+(items.some(x=>x.user_id===window.currentUser?.id)?" mine":"");b.textContent=emoji+" "+items.length;b.onclick=async()=>{lowMessageActionTarget=chatMessageCache.get(messageId);await lowSetReaction(emoji);};wrap.appendChild(b);});
  const bubble=line.querySelector(".bubble");(bubble||line).appendChild(wrap);
 }
 function lowEnsureReplyPreview(){
@@ -4056,7 +4056,7 @@ async function lowRunMessageAction(action){
   lowHideMessageMenu();return;
  }
  if(action==="delete"){
-  if(message.sender_id!==currentUser.id){chatNotice("Yalnızca kendi mesajlarını silebilirsin.",true);lowHideMessageMenu();return;}
+  if(message.sender_id!==window.currentUser.id){chatNotice("Yalnızca kendi mesajlarını silebilirsin.",true);lowHideMessageMenu();return;}
   if(!confirm("Bu mesajı silmek istiyor musun?"))return;
   const {error}=await client.from("messages").delete().eq("id",message.id);if(error){chatNotice("Mesaj silinemedi: "+error.message,true);return;}
   chatMessageCache.delete(message.id);document.querySelector('.chat-message-row[data-message-id="'+message.id+'"]')?.remove();lowHideMessageMenu();return;
@@ -4085,11 +4085,11 @@ function lowMeFeature(name){const t=document.getElementById("toast");if(!t){wind
 
 async function lowRefreshVisitorsUnread(){
  const dot=document.getElementById("meVisitorsUnreadDot");
- if(!dot||!currentUser)return;
+ if(!dot||!window.currentUser)return;
  try{
-  const {data,error}=await client.from("profile_visits").select("visited_at").eq("visited_user_id",currentUser.id).order("visited_at",{ascending:false}).limit(1);
+  const {data,error}=await client.from("profile_visits").select("visited_at").eq("visited_user_id",window.currentUser.id).order("visited_at",{ascending:false}).limit(1);
   if(error)throw error;
-  const key="low_visitors_seen_"+currentUser.id;
+  const key="low_visitors_seen_"+window.currentUser.id;
   const seen=Number(localStorage.getItem(key)||0);
   const latest=data?.[0]?.visited_at?new Date(data[0].visited_at).getTime():0;
   dot.hidden=!(latest>seen);
@@ -4097,12 +4097,12 @@ async function lowRefreshVisitorsUnread(){
 }
 async function lowLoadProfileVisitors(){
  const list=document.getElementById("profileVisitorsList");
- if(!list||!currentUser)return;
+ if(!list||!window.currentUser)return;
  list.innerHTML='<div class="profile-visitors-empty">Ziyaretçiler yükleniyor…</div>';
  try{
-  const {data,error}=await client.from("profile_visits").select("id,visited_at,visitor:profiles!profile_visits_visitor_id_fkey(id,username,display_name,avatar_url,gender,birthday,vip_level,last_seen_at)").eq("visited_user_id",currentUser.id).order("visited_at",{ascending:false}).limit(100);
+  const {data,error}=await client.from("profile_visits").select("id,visited_at,visitor:profiles!profile_visits_visitor_id_fkey(id,username,display_name,avatar_url,gender,birthday,vip_level,last_seen_at)").eq("visited_user_id",window.currentUser.id).order("visited_at",{ascending:false}).limit(100);
   if(error)throw error;
-  const latestVisit=data?.[0]?.visited_at?new Date(data[0].visited_at).getTime():Date.now();try{localStorage.setItem("low_visitors_seen_"+currentUser.id,String(latestVisit));}catch(_){}const unreadDot=document.getElementById("meVisitorsUnreadDot");if(unreadDot)unreadDot.hidden=true;
+  const latestVisit=data?.[0]?.visited_at?new Date(data[0].visited_at).getTime():Date.now();try{localStorage.setItem("low_visitors_seen_"+window.currentUser.id,String(latestVisit));}catch(_){}const unreadDot=document.getElementById("meVisitorsUnreadDot");if(unreadDot)unreadDot.hidden=true;
   if(!data||!data.length){list.innerHTML='<div class="profile-visitors-empty"><span>👀</span><strong>Henüz ziyaretçi yok</strong><small>Profilini ziyaret eden kişiler burada görünecek.</small></div>';return;}
   list.replaceChildren();
   data.forEach(item=>{
@@ -4148,7 +4148,7 @@ async function lowOpenGoldHistory(){
  navigate("goldHistoryPage");
  list.innerHTML='<div class="gold-history-empty">Yükleme geçmişin getiriliyor…</div>';
  try{
-  const {data,error}=await client.from("coin_ledger").select("amount,description,created_at").eq("user_id",currentUser.id).eq("entry_type","topup").gt("amount",0).order("created_at",{ascending:false}).limit(100);
+  const {data,error}=await client.from("coin_ledger").select("amount,description,created_at").eq("user_id",window.currentUser.id).eq("entry_type","topup").gt("amount",0).order("created_at",{ascending:false}).limit(100);
   if(error)throw error;
   if(!data||!data.length){list.innerHTML='<div class="gold-history-empty">Henüz tamamlanmış bir altın yüklemen bulunmuyor.</div>';return;}
   list.replaceChildren();
@@ -4166,7 +4166,7 @@ async function lowOpenGoldHistory(){
 
 async function lowRefreshGoldBalance(){
  const balanceEl=document.getElementById("lowGoldBalance");
- if(!balanceEl||!client||!currentUser)return;
+ if(!balanceEl||!client||!window.currentUser)return;
  balanceEl.textContent="…";
  try{
   const {data,error}=await client.rpc("get_my_coin_balance");
