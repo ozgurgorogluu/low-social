@@ -252,6 +252,13 @@ body.is-authenticated .bottom-nav[hidden],
 .call-controls .call-danger{background:#b53656}.call-controls .call-accept{background:#238b5b}
 #profile.viewing-member #publicNickname{display:none!important}
 #chatView .photo-source-sheet button .chat-gallery-icon{width:21px;height:21px;vertical-align:middle;display:inline-block;margin-right:5px}
+
+#chatView .chat-mic-retry{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin:0 0 9px;border:1px solid rgba(190,145,255,.25);border-radius:14px;background:#211a31;color:#fff}
+#chatView .chat-mic-retry[hidden]{display:none!important}
+#chatView .chat-mic-retry p{margin:0;font-size:13px;line-height:1.4;flex:1}
+#chatView .chat-mic-retry-actions{display:flex;gap:7px;flex-shrink:0}
+#chatView .chat-mic-retry button{border:0;border-radius:9px;padding:9px 11px;font-weight:650;color:#fff;background:#8148d1}
+#chatView .chat-mic-retry button:last-child{background:rgba(255,255,255,.13);color:#eee}
 </style>
 </head>
 <body><main class="shell">
@@ -1757,6 +1764,7 @@ async function renderMessage(message){
   chatMessages.appendChild(line);
 }
 let chatMediaRecorder=null,chatMediaStream=null,chatAudioChunks=[],chatRecordingBusy=false,chatMicPermissionDenied=false;
+let chatMicRetryApproved=false;
 function updateChatComposer(){
   const hasText=!!$("chatMessageInput")?.value.trim();
   const form=$("chatComposeForm");
@@ -1817,8 +1825,21 @@ async function sendChatVoice(){
   catch(error){chatNotice("Ses kaydı gönderilemedi: "+(error.message||"Hata"),true);}
   finally{if(send)send.disabled=false;}
 }
+function showChatMicRetryPrompt(){
+  let prompt=$("chatMicRetryPrompt");
+  if(!prompt){
+    prompt=document.createElement("div");prompt.id="chatMicRetryPrompt";prompt.className="chat-mic-retry";
+    prompt.innerHTML='<p>Mikrofon erişimini tekrar denemek istiyor musun?</p><div class="chat-mic-retry-actions"><button type="button" id="chatMicRetryAccept">Kabul et</button><button type="button" id="chatMicRetryCancel">İptal et</button></div>';
+    const form=$("chatComposeForm");form?.parentNode?.insertBefore(prompt,form);
+    $("chatMicRetryAccept").addEventListener("click",()=>{prompt.hidden=true;chatMicRetryApproved=true;toggleChatRecording();});
+    $("chatMicRetryCancel").addEventListener("click",()=>{prompt.hidden=true;});
+  }
+  prompt.hidden=false;
+}
 async function toggleChatRecording(){
   if(chatRecordingBusy)return;
+  if(chatMicPermissionDenied&&!chatMicRetryApproved){showChatMicRetryPrompt();return;}
+  chatMicRetryApproved=false;
   if(chatMediaRecorder&&chatMediaRecorder.state==="recording"){
     $("chatVoiceButton").disabled=true;
     chatMediaRecorder.stop();return;
