@@ -1552,7 +1552,7 @@ function showCallChoices(){
   if(choice==="1")startOutgoingCall("audio");
   else if(choice==="2")startOutgoingCall("video");
 }
-let activeCall=null,callPeer=null,localCallStream=null,callSignalChannel=null,callPollTimer=null,incomingCallId=null,lastCallSignalId=0;
+let activeCall=null,callPeer=null,localCallStream=null,callSignalChannel=null,callPollTimer=null,incomingCallId=null,lastCallSignalId=0,pendingRemoteCandidates=[];
 async function startOutgoingCall(type){
   if(!activeMemberProfile||!currentUser)return;
   try{
@@ -1573,6 +1573,7 @@ async function prepareCallPeer(isCaller){
   localCallStream=await navigator.mediaDevices.getUserMedia({audio:true,video:activeCall.call_type==="video"});
   $("localCallVideo").srcObject=localCallStream;$("localCallVideo").style.display=activeCall.call_type==="video"?"block":"none";
   $("remoteCallVideo").style.display=activeCall.call_type==="video"?"block":"none";
+  pendingRemoteCandidates=[];
   callPeer=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun.cloudflare.com:3478"}]});
   localCallStream.getTracks().forEach(track=>callPeer.addTrack(track,localCallStream));
   callPeer.ontrack=e=>{$("remoteCallVideo").srcObject=e.streams[0];};
@@ -1596,11 +1597,14 @@ async function pollCallSignals(){
     try{
       if(signal.signal_type==="offer"&& !callPeer.remoteDescription){
         await callPeer.setRemoteDescription(new RTCSessionDescription(signal.payload));
+        for(const candidate of pendingRemoteCandidates.splice(0)){try{await callPeer.addIceCandidate(new RTCIceCandidate(candidate));}catch(e){console.warn(e.message);}}
         const answer=await callPeer.createAnswer();await callPeer.setLocalDescription(answer);await sendCallSignal("answer",answer);
       }else if(signal.signal_type==="answer"&&!callPeer.remoteDescription){
         await callPeer.setRemoteDescription(new RTCSessionDescription(signal.payload));
-      }else if(signal.signal_type==="ice"&&callPeer.remoteDescription){
-        await callPeer.addIceCandidate(new RTCIceCandidate(signal.payload));
+        for(const candidate of pendingRemoteCandidates.splice(0)){try{await callPeer.addIceCandidate(new RTCIceCandidate(candidate));}catch(e){console.warn(e.message);}}
+      }else if(signal.signal_type==="ice"){
+        if(callPeer.remoteDescription)await callPeer.addIceCandidate(new RTCIceCandidate(signal.payload));
+        else pendingRemoteCandidates.push(signal.payload);
       }
     }catch(e){console.warn("Call signal işlenemedi:",e.message);}
   }
@@ -1652,7 +1656,7 @@ async function cleanupCall(){
   if(callPeer){callPeer.close();callPeer=null;}
   if(localCallStream){localCallStream.getTracks().forEach(t=>t.stop());localCallStream=null;}
   $("localCallVideo").srcObject=null;$("remoteCallVideo").srcObject=null;
-  $("callModal").hidden=true;activeCall=null;incomingCallId=null;lastCallSignalId=0;
+  $("callModal").hidden=true;activeCall=null;incomingCallId=null;lastCallSignalId=0;pendingRemoteCandidates=[];
 }
 function toggleCallMute(){
   if(!localCallStream)return;const track=localCallStream.getAudioTracks()[0];if(track){track.enabled=!track.enabled;$("callMuteButton").textContent=track.enabled?"Mikrofonu Kapat":"Mikrofonu Aç";}
