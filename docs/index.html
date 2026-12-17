@@ -395,13 +395,13 @@ body.is-authenticated .bottom-nav[hidden],
 .gold-load-head button{position:absolute;left:0;width:42px;height:42px;border:1px solid rgba(190,160,255,.2);border-radius:13px;background:#21182f;color:#ead9ff;font-size:29px;line-height:1}
 .gold-load-head h1{margin:0;font-size:20px;font-weight:900;letter-spacing:-.5px;text-align:center}
 .gold-balance-panel{position:relative;overflow:hidden;text-align:center;padding:25px 16px 23px;border:1px solid rgba(244,190,83,.24);border-radius:24px;background:radial-gradient(ellipse at 50% 0%,rgba(255,202,91,.2),transparent 65%),linear-gradient(145deg,#241b18,#15111b 72%);box-shadow:0 15px 40px #0005}
-.gold-bar-hero{width:124px;height:92px;margin:10px auto 22px;display:grid;place-items:center;position:relative;clip-path:polygon(14% 8%,86% 8%,100% 82%,50% 100%,0 82%);font-family:Georgia,serif;font-size:30px;font-weight:900;letter-spacing:2px;color:#8a520d;text-shadow:0 1px 0 #fff1a8,0 -1px 0 #a96c18;background:linear-gradient(160deg,#fff4b5 0%,#f4d36f 18%,#d99c2e 43%,#f9df83 55%,#b8791b 78%,#f4ca60 100%);filter:drop-shadow(0 9px 9px #0007);border:0}
+.gold-bar-hero{width:124px;height:92px;margin:10px auto 22px;display:block;object-fit:contain;filter:drop-shadow(0 9px 9px #0007)}
 .gold-balance-label{font-size:12px;color:#c5b7a5;font-weight:700;letter-spacing:.3px}
 .gold-balance-value{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:7px;color:#ffdc82}
 .gold-balance-value b{font-size:30px;font-weight:950;font-variant-numeric:tabular-nums}
 .gold-balance-value small{font-size:9px;letter-spacing:1.5px;color:#c8a75f;font-weight:900}
-.gold-mini-bar,.gold-package-bar{width:42px;height:32px;font-size:12px;letter-spacing:.5px;filter:drop-shadow(0 3px 3px #0005)}
-.gold-mini-bar{width:27px;height:21px;font-size:9px;letter-spacing:.5px}
+.gold-mini-bar,.gold-package-bar{width:35px;height:35px;object-fit:contain;vertical-align:middle;filter:drop-shadow(0 3px 3px #0005)}
+.gold-mini-bar{width:27px;height:21px;object-fit:contain;vertical-align:middle}
 .gold-package-heading{display:flex;align-items:end;justify-content:space-between;margin:25px 2px 12px}
 .gold-package-heading h2{margin:0;font-size:17px;font-weight:900}
 .gold-package-heading p{margin:0;color:#9d93aa;font-size:10px}
@@ -471,21 +471,21 @@ body.is-authenticated .bottom-nav[hidden],
 <section id="goldLoadPage" class="screen standalone-page gold-load-page">
   <div class="gold-load-head"><button type="button" onclick="navigate('me')" aria-label="Geri">‹</button><h1>Altın Bakiyesi Yükleme</h1></div>
   <div class="gold-balance-panel">
-    <div class="gold-bar-hero" aria-label="Altın">Au</div>
+    <img class="gold-bar-hero" src="gold-bullion.webp" alt="Altın külçesi">
     <div class="gold-balance-label">Mevcut Altın Bakiyen</div>
-    <div class="gold-balance-value"><span class="gold-mini-bar">Au</span><b id="lowGoldBalance">0</b><small>ALTIN</small></div>
+    <div class="gold-balance-value"><img class="gold-mini-bar" src="gold-bullion.webp" alt="Altın külçesi"><b id="lowGoldBalance">0</b><small>ALTIN</small></div>
   </div>
   <div class="gold-package-heading"><h2>Altın Paketleri</h2><p>Sana uygun paketi seç.</p></div>
   <div class="gold-package-grid">
-    <button type="button" class="gold-package" onclick="lowSelectGoldPackage(this,'500 Altın','400 TL')"><span class="gold-package-bar">Au</span><b>500</b><small>ALTIN</small><strong>400 TL</strong></button>
-    <button type="button" class="gold-package" onclick="lowSelectGoldPackage(this,'1.000 Altın','750 TL')"><span class="gold-package-bar">Au</span><b>1.000</b><small>ALTIN</small><strong>750 TL</strong></button>
-    <button type="button" class="gold-package" onclick="lowSelectGoldPackage(this,'2.500 Altın','1.800 TL')"><span class="gold-package-bar">Au</span><b>2.500</b><small>ALTIN</small><strong>1.800 TL</strong></button>
-    <button type="button" class="gold-package" onclick="lowSelectGoldPackage(this,'5.000 Altın','3.500 TL')"><span class="gold-package-bar">Au</span><b>5.000</b><small>ALTIN</small><strong>3.500 TL</strong></button>
-    <button type="button" class="gold-package" onclick="lowSelectGoldPackage(this,'10.000 Altın','6.500 TL')"><span class="gold-package-bar">Au</span><b>10.000</b><small>ALTIN</small><strong>6.500 TL</strong></button>
-    <button type="button" class="gold-package" onclick="lowSelectGoldPackage(this,'15.000 Altın','9.500 TL')"><span class="gold-package-bar">Au</span><b>15.000</b><small>ALTIN</small><strong>9.500 TL</strong></button>
-    <button type="button" class="gold-package" onclick="lowSelectGoldPackage(this,'25.000 Altın','15.000 TL')"><span class="gold-package-bar">Au</span><b>25.000</b><small>ALTIN</small><strong>15.000 TL</strong></button>
-    <button type="button" class="gold-package" onclick="lowSelectGoldPackage(this,'50.000 Altın','28.000 TL')"><span class="gold-package-bar">Au</span><b>50.000</b><small>ALTIN</small><strong>28.000 TL</strong></button>
-    <button type="button" class="gold-package" onclick="lowSelectGoldPackage(this,'100.000 Altın','52.000 TL')"><span class="gold-package-bar">Au</span><b>100.000</b><small>ALTIN</small><strong>52.000 TL</strong></button>
+    <button type="button" class="gold-package" onclick="lowSelectGoldPackage(this,'500 Altın','400 TL')"><img class="gold-package-bar" src="gold-bullion.webp" alt="Altın külçesi"><b>500</b><small>ALTIN</small><strong>400 TL</strong></button>
+    <button type="button" class="gold-package" onclick="lowSelectGoldPackage(this,'1.000 Altın','750 TL')"><img class="gold-package-bar" src="gold-bullion.webp" alt="Altın külçesi"><b>1.000</b><small>ALTIN</small><strong>750 TL</strong></button>
+    <button type="button" class="gold-package" onclick="lowSelectGoldPackage(this,'2.500 Altın','1.800 TL')"><img class="gold-package-bar" src="gold-bullion.webp" alt="Altın külçesi"><b>2.500</b><small>ALTIN</small><strong>1.800 TL</strong></button>
+    <button type="button" class="gold-package" onclick="lowSelectGoldPackage(this,'5.000 Altın','3.500 TL')"><img class="gold-package-bar" src="gold-bullion.webp" alt="Altın külçesi"><b>5.000</b><small>ALTIN</small><strong>3.500 TL</strong></button>
+    <button type="button" class="gold-package" onclick="lowSelectGoldPackage(this,'10.000 Altın','6.500 TL')"><img class="gold-package-bar" src="gold-bullion.webp" alt="Altın külçesi"><b>10.000</b><small>ALTIN</small><strong>6.500 TL</strong></button>
+    <button type="button" class="gold-package" onclick="lowSelectGoldPackage(this,'15.000 Altın','9.500 TL')"><img class="gold-package-bar" src="gold-bullion.webp" alt="Altın külçesi"><b>15.000</b><small>ALTIN</small><strong>9.500 TL</strong></button>
+    <button type="button" class="gold-package" onclick="lowSelectGoldPackage(this,'25.000 Altın','15.000 TL')"><img class="gold-package-bar" src="gold-bullion.webp" alt="Altın külçesi"><b>25.000</b><small>ALTIN</small><strong>15.000 TL</strong></button>
+    <button type="button" class="gold-package" onclick="lowSelectGoldPackage(this,'50.000 Altın','28.000 TL')"><img class="gold-package-bar" src="gold-bullion.webp" alt="Altın külçesi"><b>50.000</b><small>ALTIN</small><strong>28.000 TL</strong></button>
+    <button type="button" class="gold-package" onclick="lowSelectGoldPackage(this,'100.000 Altın','52.000 TL')"><img class="gold-package-bar" src="gold-bullion.webp" alt="Altın külçesi"><b>100.000</b><small>ALTIN</small><strong>52.000 TL</strong></button>
   </div>
   <p class="gold-demo-note">Paket miktarları ve fiyatlar şimdilik örnektir. Yönetici panelinden düzenlenecek; ödeme işlemi henüz aktif değildir.</p>
   <div id="goldPackageNotice" class="gold-package-notice" role="status" aria-live="polite"></div>
