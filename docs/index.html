@@ -516,6 +516,19 @@ body.is-authenticated .bottom-nav[hidden],
 .coin-package-card .coin-package-gold img{width:24px;height:20px;object-fit:contain}
 </style>
 <style id="low-visitors-unread-dot-style">.me-tool-visitors{position:relative;overflow:visible}.me-visitors-unread-dot{position:absolute;top:5px;right:7px;z-index:5;width:12px;height:12px;border-radius:50%;background:#ff354f;box-shadow:0 0 0 2px #211832,0 0 10px #ff354f99}.me-visitors-unread-dot[hidden]{display:none!important}</style>
+<style>
+.low-settings-page{padding:24px 18px calc(110px + env(safe-area-inset-bottom));min-height:calc(100dvh - 70px);display:none}
+.low-settings-page.active{display:flex!important;flex-direction:column}
+.low-settings-head{display:flex;justify-content:center;align-items:center;padding:8px 0 30px}
+.low-settings-head h1{margin:0;color:var(--text,#fff);font-size:25px;font-weight:800;text-align:center}
+.low-settings-list{display:flex;flex-direction:column;gap:2px;width:100%;max-width:560px;margin:0 auto}
+.low-settings-list button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:54px;padding:0 8px;border:0;border-bottom:1px solid rgba(210,180,245,.12);background:transparent;color:var(--text,#fff);font:600 15px inherit;text-align:left}
+.low-settings-list button b{font-size:24px;font-weight:400;color:#b99ad9}
+.low-settings-account-actions{width:100%;max-width:320px;margin:auto auto 0;padding-top:42px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.low-settings-account-actions button{width:100%;min-height:48px;border-radius:14px;font-size:15px;font-weight:750}
+.low-settings-switch{border:1px solid rgba(191,145,245,.35);background:rgba(157,105,210,.13);color:#e8d5ff}
+.low-settings-logout{border:1px solid rgba(255,100,125,.28);background:rgba(190,55,85,.13);color:#ff9bad}
+</style>
 </head>
 <body><main class="shell">
 
@@ -559,7 +572,7 @@ body.is-authenticated .bottom-nav[hidden],
     <button type="button" class="me-tool" onclick="lowMeFeature('Roket')"><span class="me-tool-icon" aria-hidden="true">🚀</span><span class="me-tool-label">Roket</span></button>
     <button type="button" class="me-tool" onclick="lowMeFeature('Elmas')"><span class="me-tool-icon" aria-hidden="true">💎</span><span class="me-tool-label">Elmas</span></button>
     <button type="button" class="me-tool" onclick="lowMeFeature('Ajansım')"><span class="me-tool-icon" aria-hidden="true">🏢</span><span class="me-tool-label">Ajansım</span></button>
-    <button type="button" class="me-tool" onclick="navigate('editPage')"><span class="me-tool-icon" aria-hidden="true">⚙️</span><span class="me-tool-label">Ayarlar</span></button>
+    <button type="button" class="me-tool" onclick="navigate('settingsPage')"><span class="me-tool-icon" aria-hidden="true">⚙️</span><span class="me-tool-label">Ayarlar</span></button>
     <button type="button" class="me-tool" onclick="lowMeFeature('Canlı destek')"><span class="me-tool-icon" aria-hidden="true">🎧</span><span class="me-tool-label">Canlı destek</span></button>
   </div>
   </div>
@@ -568,6 +581,22 @@ body.is-authenticated .bottom-nav[hidden],
     <button type="button" class="logout-button" onclick="if(window.confirm('LOW Social hesabından çıkış yapmak istiyor musun?')) signOut()">↪ &nbsp; Çıkış Yap</button>
   </div>
 </section>
+<section id="settingsPage" class="screen standalone-page low-settings-page" aria-label="Ayarlar">
+<header class="low-settings-head"><h1>Ayarlar</h1></header>
+<nav class="low-settings-list" aria-label="Ayarlar menüsü">
+<button type="button" onclick="lowSettingsItem('Hesap ve güvenlik')"><span>Hesap ve güvenlik</span><b>›</b></button>
+<button type="button" onclick="lowSettingsItem('Bildirim')"><span>Bildirim</span><b>›</b></button>
+<button type="button" onclick="lowSettingsItem('Dil')"><span>Dil</span><b>›</b></button>
+<button type="button" onclick="lowSettingsItem('Sohbet ayarları')"><span>Sohbet ayarları</span><b>›</b></button>
+<button type="button" onclick="lowSettingsItem('Gizlilik ayarları')"><span>Gizlilik ayarları</span><b>›</b></button>
+<button type="button" onclick="lowSettingsItem('Genel')"><span>Genel</span><b>›</b></button>
+<button type="button" onclick="lowClearCache()"><span>Önbelleği temizle</span><b>›</b></button>
+<button type="button" onclick="lowSettingsItem('Hakkında LOW')"><span>Hakkında LOW</span><b>›</b></button>
+</nav>
+<div class="low-settings-account-actions">
+<button type="button" class="low-settings-switch" onclick="if(window.confirm('Mevcut hesaptan çıkıp başka bir hesaba geçmek istiyor musun?')) signOut()">Hesap değiştir</button>
+<button type="button" class="low-settings-logout" onclick="if(window.confirm('LOW Social hesabından çıkış yapmak istiyor musun?')) signOut()">Çıkış yap</button>
+</div></section>
 <section id="goldLoadPage" class="screen standalone-page gold-load-page">
   <div class="gold-load-head"><button type="button" onclick="navigate('me')" aria-label="Geri">‹</button><h1>Altın Bakiyesi Yükleme</h1><button type="button" class="gold-history-button" onclick="lowOpenGoldHistory()" aria-label="Altın Kaydı"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h7l4 4V20a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 20V5A1.5 1.5 0 0 1 7.5 3.5Z"/><path d="M14 3.5V8h4M9 12h6M9 16h6"/></svg></button></div>
   <div class="gold-balance-panel">
@@ -1314,9 +1343,11 @@ function openProfileView() {
   navigate("profile");
   toggleEdit(false);
 }
+function lowSettingsItem(name){ if(name==="Hesap ve güvenlik"){navigate("editPage");return;} alert(name+" ayarları yakında kullanıma açılacak."); }
+function lowClearCache(){ try{ const keys=Object.keys(localStorage); keys.filter(k=>k.startsWith("low_cache_")).forEach(k=>localStorage.removeItem(k)); }catch(e){} alert("LOW önbelleği temizlendi."); }
 function navigate(route,options={}) {
   if(route!=="profile"||!options.memberId)restoreMemberActionBar();
-  const valid = ["discover","rooms","messages","me","friends","profile","home","editPage","following","followers","favorites","goldLoadPage","goldHistoryPage","visitorsPage"];
+  const valid = ["discover","rooms","messages","me","friends","profile","home","editPage","settingsPage","following","followers","favorites","goldLoadPage","goldHistoryPage","visitorsPage"];
   if (!valid.includes(route)) route = "discover";
   const nextState={lowRoute:route,lowMemberId:options.memberId||null,lowReturnRoute:options.returnRoute||null};
   if(options.fromHistory){history.replaceState(nextState,"",location.href);}
@@ -1329,7 +1360,7 @@ function navigate(route,options={}) {
   }
   try { localStorage.setItem("low_last_route", route); } catch (_) {}
   const targetId = ["following","followers","favorites"].includes(route) ? "socialListPage" : route === "friends" ? "friendsPage" : route === "messages" ? "messagesPage" : route === "rooms" ? "roomsPage" : route === "discover" ? "home" : route === "me" ? "mePage" : route === "editPage" ? "profile" : route;
-  const screens = ["auth","home","roomsPage","mePage","friendsPage","messagesPage","profile","socialListPage","goldLoadPage","goldHistoryPage","visitorsPage"];
+  const screens = ["auth","home","roomsPage","mePage","friendsPage","messagesPage","profile","socialListPage","goldLoadPage","goldHistoryPage","visitorsPage","settingsPage"];
   screens.forEach(id => {
     const screen = $(id);
     if (screen) {
