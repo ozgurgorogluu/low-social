@@ -209,7 +209,7 @@ body.is-authenticated .bottom-nav{display:flex}
 .profile-public-info{padding:13px 2px 4px}
 .profile-name-line{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:3px 0 9px}
 .profile-name-line strong{font-size:19px;letter-spacing:-.4px}
-.gender-mark{display:inline-flex;align-items:center;justify-content:center;gap:3px;box-sizing:border-box;width:58px;min-width:58px;height:30px;padding:0;border-radius:20px;vertical-align:middle;font-size:13px;font-weight:900;line-height:1;text-align:center;background:#17334b;color:#78c8ff}.gender-mark .gender-symbol,.gender-mark .gender-age{display:inline-flex;align-items:center;justify-content:center;height:100%;line-height:1}.gender-mark .gender-symbol,.gender-mark .gender-age{display:inline-flex;align-items:center;justify-content:center;position:static;top:auto;transform:none;height:100%;line-height:1;vertical-align:middle}.gender-mark .gender-symbol{width:17px;min-width:17px;font-size:13px}.gender-mark .gender-age{width:19px;min-width:19px;font-size:13px;font-variant-numeric:tabular-nums}
+.gender-mark{display:inline-flex;align-items:center;justify-content:center;gap:3px;box-sizing:border-box;width:58px;min-width:58px;height:30px;padding:0;border-radius:20px;vertical-align:middle;font-size:13px;font-weight:900;line-height:1;text-align:center;background:#17334b;color:#78c8ff}.gender-mark .gender-symbol,.gender-mark .gender-age{display:inline-flex;align-items:center;justify-content:center;height:100%;line-height:1}.gender-mark{display:inline-flex;align-items:center;justify-content:center;gap:4px}.gender-mark .gender-symbol{display:block;flex:0 0 16px;width:16px;height:16px;min-width:16px;position:static;top:auto;transform:none;align-self:center;overflow:visible}.gender-mark .gender-age{display:flex;flex:0 0 auto;align-items:center;justify-content:center;height:16px;min-width:18px;position:static;top:auto;transform:none;align-self:center;font-size:13px;line-height:16px;font-variant-numeric:tabular-nums}
 .gender-mark.female{background:#4a1d3d;color:#ff8acb}
 .vip-mark{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:20px;background:linear-gradient(110deg,#493016,#765020);border:1px solid #d9a64b66;color:#ffd98a;font-size:11px;font-weight:850}
 .profile-about{font-size:12px;line-height:1.65;color:#bdb3cb;margin:0 0 13px;overflow-wrap:anywhere}
@@ -688,7 +688,7 @@ function renderPublicProfile(user,name,bio,details){
   const isFemale=["kadın","kadin","female","f","bayan"].includes(gender);
   const isMale=["erkek","male","m","bay"].includes(gender);
   ageBadge.hidden=age===null||age<0||(!isFemale&&!isMale);
-  ageBadge.innerHTML=ageBadge.hidden?"":'<span class="gender-symbol">' +(isFemale?"♀":"♂")+ '</span><span class="gender-age">' +String(age)+ '</span>';
+  ageBadge.innerHTML=ageBadge.hidden?"":'<svg class="gender-symbol" viewBox="0 0 24 24" aria-hidden="true">' +(isFemale?'<circle cx="12" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 15v7m-4-3h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>':'<circle cx="9" cy="15" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13.5 10.5 22 2m-6 0h6v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>')+'</svg><span class="gender-age">' +String(age)+ '</span>';
   ageBadge.classList.toggle("female",isFemale);
   $("publicVip").textContent="♛ VIP "+vip;
   $("publicBio").textContent=bio||"";$("publicBio").hidden=!bio;
