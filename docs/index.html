@@ -709,6 +709,7 @@ async function openMemberProfile(userId){
   const back=$("memberProfileBack");back.hidden=false;
   $("profile").classList.add("viewing-member");$("profile").classList.remove("editing");$("editPage").classList.remove("open");
   navigate("profile");
+  mountMemberActionBar();
   viewingMemberProfileId=userId;
   $("profileName").textContent="Profil yükleniyor…";$("publicNickname").textContent="Profil yükleniyor…";
   $("profileHint").textContent="";$("profileBio").style.display="none";
@@ -805,16 +806,39 @@ function openMemberPhotoViewer(url){
 function closeMemberPhotoViewer(){
   $("memberPhotoViewer").hidden=true;$("memberPhotoViewerImage").removeAttribute("src");
 }
+function mountMemberActionBar(){
+  const bar=$("memberProfileActions");
+  if(!bar)return;
+  if(!bar.dataset.returnParent){
+    const marker=document.createComment("member-profile-actions-placeholder");
+    bar.parentNode.insertBefore(marker,bar);
+    bar._returnMarker=marker;
+  }
+  if(bar.parentNode!==document.body)document.body.appendChild(bar);
+  bar.classList.add("member-actions-floating");
+}
+function restoreMemberActionBar(){
+  const bar=$("memberProfileActions");
+  if(!bar)return;
+  const marker=bar._returnMarker;
+  if(marker&&marker.parentNode)marker.parentNode.insertBefore(bar,marker);
+  bar.classList.remove("member-actions-floating");
+  if(marker&&marker.parentNode)marker.remove();
+  bar._returnMarker=null;
+}
 function closeMemberProfile(){
+  restoreMemberActionBar();
   viewingMemberProfileId=null;activeMemberProfile=null;$("profile").classList.remove("viewing-member");$("memberProfileBack").hidden=true;$("specialAlbumsSection").style.display="";
   navigate(profileReturnRoute||"friends");
 }
 function openProfileView() {
+  restoreMemberActionBar();
   viewingMemberProfileId=null;$("profile").classList.remove("viewing-member");$("memberProfileBack").hidden=true;$("specialAlbumsSection").style.display="";
   navigate("profile");
   toggleEdit(false);
 }
 function navigate(route) {
+  if(route!=="profile")restoreMemberActionBar();
   const valid = ["discover","rooms","messages","me","friends","profile","home","editPage","following","followers","favorites"];
   if (!valid.includes(route)) route = "discover";
   try { localStorage.setItem("low_last_route", route); } catch (_) {}
@@ -1886,5 +1910,30 @@ client.auth.getSession().then(({ data, error }) => {
 @media(min-width:700px){
   #profile.viewing-member{padding-bottom:150px!important}
   #profile.viewing-member .member-profile-actions{bottom:82px!important;border:1px solid rgba(190,160,255,.2)!important;border-radius:16px!important}
+}
+</style>
+
+
+<style id="member-profile-floating-actions-v2">
+body .member-profile-actions.member-actions-floating{
+  display:flex!important;
+  position:fixed!important;
+  left:50%!important;
+  right:auto!important;
+  bottom:calc(64px + env(safe-area-inset-bottom))!important;
+  transform:translateX(-50%)!important;
+  width:min(100%,520px)!important;
+  margin:0!important;
+  padding:11px 14px calc(12px + env(safe-area-inset-bottom))!important;
+  gap:7px!important;
+  z-index:999!important;
+  background:rgba(13,10,20,.97)!important;
+  border-top:1px solid rgba(190,160,255,.22)!important;
+  box-shadow:0 -10px 28px rgba(0,0,0,.35)!important;
+  backdrop-filter:blur(20px)!important;
+}
+body .member-profile-actions.member-actions-floating button{min-height:42px}
+@media(min-width:700px){
+ body .member-profile-actions.member-actions-floating{bottom:82px!important;border:1px solid rgba(190,160,255,.22)!important;border-radius:16px!important;padding:10px 14px!important}
 }
 </style>
