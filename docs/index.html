@@ -389,6 +389,26 @@ body.is-authenticated .bottom-nav[hidden],
   #mePage .me-account-actions{padding-top:22px!important}
 }
 </style>
+<style id="low-profile-visitors-style">
+.visitors-page{padding:8px 14px 110px!important;min-height:100dvh}
+.visitors-page-head{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.visitors-page-head>button{width:40px;height:40px;flex:0 0 40px;border:1px solid rgba(190,160,255,.2);border-radius:13px;background:#21182f;color:#ead9ff;font-size:28px;line-height:1}
+.visitors-page-head h1{margin:0;font-size:19px;font-weight:900}
+.visitors-page-head p{margin:4px 0 0;color:#a99eb8;font-size:11px}
+.profile-visitors-list{display:flex;flex-direction:column;gap:8px}
+.profile-visitor-row{width:100%;display:flex;align-items:center;gap:11px;padding:12px;border:1px solid rgba(190,160,255,.13);border-radius:15px;background:linear-gradient(145deg,#211a2b,#15111d);color:#fff;text-align:left}
+.profile-visitor-avatar{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;border-radius:50%;overflow:hidden;background:#392d4b;color:#ead9ff;font-size:18px;font-weight:900}
+.profile-visitor-avatar img{width:100%;height:100%;object-fit:cover}
+.profile-visitor-info{min-width:0;flex:1;display:flex;flex-direction:column;gap:4px}
+.profile-visitor-info strong{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.profile-visitor-info small,.profile-visitor-time{font-size:10px;color:#a99eb8}
+.profile-visitor-time{white-space:nowrap}
+.profile-visitor-arrow{font-size:23px;color:#bca5db}
+.profile-visitors-empty{min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;color:#a99eb8;font-size:12px}
+.profile-visitors-empty>span{font-size:34px}
+.profile-visitors-empty strong{color:#fff;font-size:15px}
+.profile-visitors-empty small{font-size:11px}
+</style>
 <style id="low-gold-load-page-style">
 .gold-load-page{padding:8px 0 105px!important;min-height:100dvh}
 .gold-load-head{display:flex;align-items:center;justify-content:center;position:relative;padding:10px 0 24px}
@@ -527,7 +547,7 @@ body.is-authenticated .bottom-nav[hidden],
   <div class="me-tools-grid" aria-label="Hızlı erişim">
     <button type="button" class="me-tool" onclick="navigate('goldLoadPage')"><span class="me-tool-icon" aria-hidden="true">⬆️</span><span class="me-tool-label">Yükleme</span></button>
     <button type="button" class="me-tool" onclick="lowMeFeature('VIP')"><span class="me-tool-icon" aria-hidden="true">👑</span><span class="me-tool-label">VIP</span></button>
-    <button type="button" class="me-tool" onclick="lowMeFeature('Ziyaretçi')"><span class="me-tool-icon" aria-hidden="true">👀</span><span class="me-tool-label">Ziyaretçi</span></button>
+    <button type="button" class="me-tool" onclick="navigate('visitorsPage');lowLoadProfileVisitors()"><span class="me-tool-icon" aria-hidden="true">👀</span><span class="me-tool-label">Ziyaretçi</span></button>
     <button type="button" class="me-tool" onclick="lowMeFeature('Roket')"><span class="me-tool-icon" aria-hidden="true">🚀</span><span class="me-tool-label">Roket</span></button>
     <button type="button" class="me-tool" onclick="lowMeFeature('Elmas')"><span class="me-tool-icon" aria-hidden="true">💎</span><span class="me-tool-label">Elmas</span></button>
     <button type="button" class="me-tool" onclick="lowMeFeature('Ajansım')"><span class="me-tool-icon" aria-hidden="true">🏢</span><span class="me-tool-label">Ajansım</span></button>
@@ -571,6 +591,10 @@ body.is-authenticated .bottom-nav[hidden],
 <section id="goldHistoryPage" class="screen standalone-page gold-history-page">
   <div class="standalone-head gold-history-page-head"><button type="button" onclick="navigate('goldLoadPage')" aria-label="Geri">‹</button><div><h1>Altın Kaydı</h1><p>Altın yükleme işlemlerinin kayıtları</p></div></div>
   <div id="goldHistoryList" class="gold-history-list"><div class="gold-history-empty">Yükleme geçmişin getiriliyor…</div></div>
+</section>
+<section id="visitorsPage" class="screen standalone-page visitors-page">
+  <div class="standalone-head visitors-page-head"><button type="button" onclick="navigate('me')" aria-label="Geri">‹</button><div><h1>Profil Ziyaretçileri</h1><p>Profilini ziyaret eden kişiler</p></div></div>
+  <div id="profileVisitorsList" class="profile-visitors-list"><div class="profile-visitors-empty">Ziyaretçiler yükleniyor…</div></div>
 </section>
 <!-- Following, followers and favorites collections -->
 <section id="socialListPage" class="screen standalone-page">
@@ -1161,6 +1185,7 @@ async function openMemberProfile(userId,options={}){
     const {data:person,error}=await client.from("profiles").select("id,username,display_name,bio,avatar_url,gender,birthday,country,city,last_seen_at").eq("id",userId).maybeSingle();
     if(error)throw error;if(!person)throw new Error("Bu kullanıcının profili bulunamadı.");
     if(viewingMemberProfileId!==userId)return;
+    client.from("profile_visits").insert({visitor_id:currentUser.id,visited_user_id:userId}).then(({error:visitError})=>{if(visitError)console.warn("Profil ziyareti kaydedilemedi:",visitError);});
     const name=person.display_name||person.username||"";
     const nameEl=$("profileName");nameEl.textContent=name;
     const flag=document.createElement("span");flag.className="member-country-flag";flag.textContent=countryFlag(person.country);
@@ -1283,7 +1308,7 @@ function openProfileView() {
 }
 function navigate(route,options={}) {
   if(route!=="profile"||!options.memberId)restoreMemberActionBar();
-  const valid = ["discover","rooms","messages","me","friends","profile","home","editPage","following","followers","favorites","goldLoadPage","goldHistoryPage"];
+  const valid = ["discover","rooms","messages","me","friends","profile","home","editPage","following","followers","favorites","goldLoadPage","goldHistoryPage","visitorsPage"];
   if (!valid.includes(route)) route = "discover";
   const nextState={lowRoute:route,lowMemberId:options.memberId||null,lowReturnRoute:options.returnRoute||null};
   if(options.fromHistory){history.replaceState(nextState,"",location.href);}
@@ -1296,7 +1321,7 @@ function navigate(route,options={}) {
   }
   try { localStorage.setItem("low_last_route", route); } catch (_) {}
   const targetId = ["following","followers","favorites"].includes(route) ? "socialListPage" : route === "friends" ? "friendsPage" : route === "messages" ? "messagesPage" : route === "rooms" ? "roomsPage" : route === "discover" ? "home" : route === "me" ? "mePage" : route === "editPage" ? "profile" : route;
-  const screens = ["auth","home","roomsPage","mePage","friendsPage","messagesPage","profile","socialListPage","goldLoadPage","goldHistoryPage"];
+  const screens = ["auth","home","roomsPage","mePage","friendsPage","messagesPage","profile","socialListPage","goldLoadPage","goldHistoryPage","visitorsPage"];
   screens.forEach(id => {
     const screen = $(id);
     if (screen) {
@@ -3612,6 +3637,29 @@ function lowInitMessageGestures(){
 }
 function lowMeFeature(name){const t=document.getElementById("toast");if(!t){window.alert(name+" bölümü hazırlanıyor.");return;}t.textContent=name+" bölümü hazırlanıyor.";t.classList.add("show");clearTimeout(window.lowMeFeatureToastTimer);window.lowMeFeatureToastTimer=setTimeout(()=>t.classList.remove("show"),2400);}
 
+async function lowLoadProfileVisitors(){
+ const list=document.getElementById("profileVisitorsList");
+ if(!list||!currentUser)return;
+ list.innerHTML='<div class="profile-visitors-empty">Ziyaretçiler yükleniyor…</div>';
+ try{
+  const {data,error}=await client.from("profile_visits").select("id,visited_at,visitor:profiles!profile_visits_visitor_id_fkey(id,username,display_name,avatar_url)").eq("visited_user_id",currentUser.id).order("visited_at",{ascending:false}).limit(100);
+  if(error)throw error;
+  if(!data||!data.length){list.innerHTML='<div class="profile-visitors-empty"><span>👀</span><strong>Henüz ziyaretçi yok</strong><small>Profilini ziyaret eden kişiler burada görünecek.</small></div>';return;}
+  list.replaceChildren();
+  data.forEach(item=>{
+   const person=item.visitor;if(!person)return;
+   const row=document.createElement("button");row.type="button";row.className="profile-visitor-row";row.onclick=()=>openMemberProfile(person.id,{returnRoute:"visitorsPage"});
+   const avatar=document.createElement("span");avatar.className="profile-visitor-avatar";
+   if(person.avatar_url){const img=document.createElement("img");img.src=person.avatar_url;img.alt="";avatar.append(img);}else avatar.textContent=(person.display_name||person.username||"L").slice(0,1).toUpperCase();
+   const info=document.createElement("span");info.className="profile-visitor-info";
+   const name=document.createElement("strong");name.textContent=person.display_name||person.username||"LOW Üyesi";
+   const handle=document.createElement("small");handle.textContent=person.username?"@"+person.username:"LOW üyesi";
+   const time=document.createElement("small");time.className="profile-visitor-time";time.textContent=new Date(item.visited_at).toLocaleString("tr-TR",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});
+   const arrow=document.createElement("span");arrow.className="profile-visitor-arrow";arrow.textContent="›";
+   info.append(name,handle);row.append(avatar,info,time,arrow);list.append(row);
+  });
+ }catch(error){console.error("Profil ziyaretçileri yüklenemedi:",error);list.innerHTML='<div class="profile-visitors-empty">Ziyaretçiler şu anda yüklenemedi. Tekrar deneyebilirsin.</div>';}
+}
 async function lowOpenGoldHistory(){
  const list=document.getElementById("goldHistoryList");
  if(!list)return;
