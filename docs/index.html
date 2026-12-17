@@ -234,6 +234,7 @@ body.is-authenticated .bottom-nav{display:flex}
 #profile.viewing-member .member-profile-actions{display:flex}
 .member-profile-actions button{flex:1;min-width:0;border:1px solid #704a98;border-radius:13px;padding:12px 5px;background:#241832;color:#f1e5ff;font-size:12px;font-weight:850}
 .member-profile-actions .call-action{flex:1.15}
+.member-profile-actions .call-action{display:flex;align-items:center;justify-content:center;gap:16px;font-size:23px;line-height:1;padding:8px 5px}
 .member-profile-actions .icon-action{flex:0 0 46px;font-size:21px;line-height:1;padding:10px 4px}
 .member-profile-actions .hello-action{background:linear-gradient(110deg,#8547cf,#b34ed0);border:0;font-size:12px}
 .member-profile-actions button:disabled{opacity:.55}
@@ -354,7 +355,7 @@ body.is-authenticated .bottom-nav{display:flex}
     <div class="special-album-toast" id="specialAlbumToast" role="status" aria-live="polite"></div>
   </section>
   <div class="member-profile-actions" id="memberProfileActions">
-    <button type="button" class="call-action" onclick="showCallChoices()">Ara</button>
+    <button type="button" class="call-action" aria-label="Sesli veya görüntülü ara" title="Sesli veya görüntülü ara" onclick="showCallChoices()"><span aria-hidden="true">📞</span><span aria-hidden="true">📹</span></button>
     <button type="button" class="icon-action" id="memberFollowButton" aria-label="Takip Et" title="Takip Et" onclick="toggleMemberFollow()">＋</button>
     <button type="button" class="icon-action" id="memberMessageButton" aria-label="Mesaj" title="Mesaj" onclick="openMemberExistingChat()">✉</button>
     <button type="button" class="hello-action" id="memberHelloButton" onclick="sendMemberHello()">Hello</button>
