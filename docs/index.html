@@ -1412,9 +1412,9 @@ async function loadChatMessages(){
   data.forEach(renderMessage);
   $("chatMessages").scrollTop=$("chatMessages").scrollHeight;
 }
-async function openChat(friend){
+async function openChat(friend,options={}){
   if(!currentUser||!friend?.id)return;
-  const allowNonFriend=arguments[1]?.allowNonFriend===true;
+  const allowNonFriend=options.allowNonFriend===true;
   if(!allowNonFriend){
     const {data:friendship,error:friendError}=await client.from("friend_requests").select("id")
       .eq("status","accepted")
