@@ -1312,14 +1312,8 @@ function makePersonRow(person, buttonText, onAction, disabled = false, skipProfi
     img.src = person.avatar_url; img.alt = ""; avatar.appendChild(img);
   } else avatar.textContent = (person.display_name || person.username || "?").trim().charAt(0).toUpperCase();
   const meta = document.createElement("div"); meta.className = "person-meta";
-  const name = document.createElement("b"); name.textContent = person.display_name || person.username || "LOW Üyesi";
-  const handle = document.createElement("small"); handle.textContent = person.username ? "@" + person.username : "LOW üyesi";
-  meta.append(name, handle);
-  const facts=document.createElement("div");facts.className="person-facts";
-  const age=calculatePersonAge(person.birthday);if(person.gender){const isFemale=["female","kadın","kadin","f","bayan"].includes(String(person.gender).trim().toLocaleLowerCase("tr-TR"));const isMale=["male","erkek","m","bay"].includes(String(person.gender).trim().toLocaleLowerCase("tr-TR"));if(isFemale||isMale){const gender=document.createElement("span");gender.className="person-gender "+(isFemale?"female":"male");gender.innerHTML='<svg class="gender-symbol" viewBox="0 0 24 24" aria-hidden="true">' +(isFemale?'<circle cx="12" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 15v7m-4-3h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>':'<circle cx="9" cy="15" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13.5 10.5 22 2m-6 0h6v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>')+'</svg><span>'+(age!==null?String(age):(isFemale?"Kadın":"Erkek"))+'</span>';facts.appendChild(gender);}}
-  const active=document.createElement("span");active.className="person-status "+(person.last_seen_at&&Date.now()-new Date(person.last_seen_at).getTime()<120000?"online":"offline");active.textContent=personLastActive(person.last_seen_at);facts.appendChild(active);
-  const location=[person.country,person.city].filter(Boolean).join(" · ");if(location){const place=document.createElement("span");place.className="person-location";place.textContent="📍 "+location;facts.appendChild(place);}
-  meta.appendChild(facts);
+  const name = document.createElement("b"); name.textContent = person.display_name || person.username || "";
+  meta.append(name);
   row.append(avatar, meta);
   row.setAttribute("role","button");row.setAttribute("tabindex","0");row.setAttribute("aria-label",(person.display_name||person.username||"Kişi")+" profilini görüntüle");
   const openThisProfile=()=>openMemberProfile(person.id);
