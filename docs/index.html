@@ -1900,6 +1900,8 @@ async function openChat(friend,options={}){
   $("messagesPage").classList.add("chat-active");
   $("messagesInbox").hidden=true;
   $("chatView").hidden=false;
+  $("chatEmojiPicker").hidden=true;
+  updateChatComposer();
   $("chatToast").style.display="none";
   $("chatTitle").textContent=friend.display_name||friend.username||"LOW Üyesi";
   $("chatTitleDetails").textContent=friend.display_name||friend.username||"LOW Üyesi";
