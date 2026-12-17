@@ -549,8 +549,20 @@ function zodiacSign(dateValue){
   return "—";
 }
 function countryFlag(country){
-  const map={"Türkiye":"🇹🇷","Amerika Birleşik Devletleri":"🇺🇸","Almanya":"🇩🇪","Arnavutluk":"🇦🇱","Azerbaycan":"🇦🇿","Birleşik Arap Emirlikleri":"🇦🇪","Birleşik Krallık":"🇬🇧","Bulgaristan":"🇧🇬","Fransa":"🇫🇷","Gürcistan":"🇬🇪","Hollanda":"🇳🇱","Irak":"🇮🇶","İran":"🇮🇷","İspanya":"🇪🇸","İtalya":"🇮🇹","Kanada":"🇨🇦","Kazakistan":"🇰🇿","Kıbrıs":"🇨🇾","Mısır":"🇪🇬","Pakistan":"🇵🇰","Romanya":"🇷🇴","Rusya":"🇷🇺","Suriye":"🇸🇾","Ukrayna":"🇺🇦","Yunanistan":"🇬🇷"};
-  return map[country]||"🌐";
+  const aliases={
+    "turkiye":"🇹🇷","türkiye":"🇹🇷","turkey":"🇹🇷","türkiye cumhuriyeti":"🇹🇷","tr":"🇹🇷",
+    "amerika birleşik devletleri":"🇺🇸","united states":"🇺🇸","usa":"🇺🇸","us":"🇺🇸",
+    "almanya":"🇩🇪","germany":"🇩🇪","de":"🇩🇪","arnavutluk":"🇦🇱","albania":"🇦🇱",
+    "azerbaycan":"🇦🇿","azerbaijan":"🇦🇿","birleşik arap emirlikleri":"🇦🇪","uae":"🇦🇪",
+    "birleşik krallık":"🇬🇧","ingiltere":"🇬🇧","united kingdom":"🇬🇧","uk":"🇬🇧",
+    "bulgaristan":"🇧🇬","bulgaria":"🇧🇬","fransa":"🇫🇷","france":"🇫🇷","gürcistan":"🇬🇪","georgia":"🇬🇪",
+    "hollanda":"🇳🇱","netherlands":"🇳🇱","irak":"🇮🇶","iraq":"🇮🇶","iran":"🇮🇷","ispanya":"🇪🇸","spain":"🇪🇸",
+    "italya":"🇮🇹","italy":"🇮🇹","kanada":"🇨🇦","canada":"🇨🇦","kazakistan":"🇰🇿","kıbrıs":"🇨🇾","cyprus":"🇨🇾",
+    "mısır":"🇪🇬","egypt":"🇪🇬","pakistan":"🇵🇰","romanya":"🇷🇴","romania":"🇷🇴","rusya":"🇷🇺","russia":"🇷🇺",
+    "suriye":"🇸🇾","syria":"🇸🇾","ukrayna":"🇺🇦","ukraine":"🇺🇦","yunanistan":"🇬🇷","greece":"🇬🇷"
+  };
+  const key=String(country||"").trim().toLocaleLowerCase("tr-TR");
+  return aliases[key]||"🌐";
 }
 let activeSpecialAlbumId=null;
 function specialAlbumNotice(message,isError=false){const el=$("specialAlbumToast");if(el){el.textContent=message;el.style.color=isError?"#ff9bad":"#d8c4f5";}}
@@ -699,8 +711,10 @@ async function openMemberProfile(userId){
     if(viewingMemberProfileId!==userId)return;
     const name=person.display_name||person.username||"LOW Üyesi";
     const nameEl=$("profileName");nameEl.textContent=name;
-    const flag=document.createElement("span");flag.className="member-country-flag";flag.textContent=person.country?countryFlag(person.country):"";
-    if(flag.textContent)nameEl.appendChild(flag);
+    const flag=document.createElement("span");flag.className="member-country-flag";flag.textContent=countryFlag(person.country);
+    flag.setAttribute("aria-label",person.country?"Ülke: "+person.country:"Ülke belirtilmemiş");
+    flag.title=person.country||"Ülke belirtilmemiş";
+    nameEl.appendChild(flag);
     $("profileHint").textContent=person.username?"@"+person.username:"LOW üyesi";
     const profileIdentity=$("profileName").closest(".profile-identity");
     const verification=document.createElement("div");
@@ -1794,3 +1808,10 @@ client.auth.getSession().then(({ data, error }) => {
 
 
 
+
+<style id="member-country-flag-visibility-fix">
+#profile.viewing-member .profile-identity{display:flex!important;visibility:visible!important;opacity:1!important}
+#profile.viewing-member .profile-identity>div{display:flex!important;visibility:visible!important;align-items:center;flex-wrap:wrap;gap:7px}
+#profile.viewing-member #profileName{display:inline-flex!important;visibility:visible!important;align-items:center;gap:6px}
+#profile.viewing-member .member-country-flag{display:inline-block!important;visibility:visible!important;font-size:24px;line-height:1;opacity:1!important}
+</style>
