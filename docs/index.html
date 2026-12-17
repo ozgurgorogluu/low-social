@@ -382,6 +382,17 @@ body.is-authenticated .bottom-nav[hidden],
 .low-room-access input{width:auto;accent-color:#a66ae7}
 .low-room-submit{width:100%;border:0;border-radius:13px;padding:14px;margin-top:20px;background:linear-gradient(100deg,#9d5bdd,#6535a0);color:white;font-size:14px;font-weight:800}
 .low-room-form-note{font-size:10px;line-height:1.5;color:#a99bb9;margin:12px 2px 0}
+.low-room-list{display:grid;gap:10px;margin-bottom:22px}
+.low-live-room-card{padding:14px;border-radius:17px;background:linear-gradient(145deg,#21172f,#15111f);border:1px solid rgba(190,160,255,.18)}
+.low-live-room-card-top{display:flex;align-items:center;gap:10px}
+.low-live-room-avatar{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:#43265d;font-size:21px;flex:none}
+.low-live-room-info{min-width:0;flex:1}.low-live-room-info b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.low-live-room-info small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.low-live-room-badge{font-size:9px;color:#ff8ab4;font-weight:800}
+.low-live-room-desc{font-size:11px;color:#c6b9d3;line-height:1.5;margin:10px 0}
+.low-live-room-footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.low-live-room-footer small{font-size:10px;color:var(--muted)}
+.low-live-room-join{border:0;border-radius:10px;background:#7745a7;color:white;font-size:11px;font-weight:800;padding:9px 14px}
 .low-room-coming-head{margin-bottom:12px}
 .low-room-types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 .low-room-types>div{min-width:0;padding:13px 9px;border-radius:16px;background:#15111f;border:1px solid rgba(190,160,255,.11)}
@@ -769,11 +780,7 @@ body.is-authenticated .bottom-nav[hidden],
     <span class="low-room-create-icon">＋</span><span class="low-room-create-copy"><b>Kendi odanı oluştur</b><small>Arkadaşlarını ve topluluğu sohbete davet et.</small></span><span>›</span>
   </button>
   <div class="low-room-section-head"><div><h2>Canlı odalar</h2><p>Şu anda devam eden sohbetler</p></div><span class="low-room-live-dot">● CANLI</span></div>
-  <div class="low-room-empty">
-    <div class="low-room-empty-art"><span>🎙</span><i>✦</i><i>♫</i></div>
-    <h3>Henüz canlı oda yok</h3>
-    <p>İlk sohbeti başlatan sen ol. Odalar açıldığında burada anında görünecek.</p>
-  </div>
+  <div class="low-room-list" id="lowLiveRooms"><div class="low-room-empty"><div class="low-room-empty-art"><span>🎙</span><i>✦</i><i>♫</i></div><h3>Canlı odalar yükleniyor…</h3><p>Odalar getiriliyor.</p></div></div>
   <div class="low-room-section-head low-room-coming-head"><div><h2>Oda türleri</h2><p>LOW'da seni neler bekliyor?</p></div></div>
   <div class="low-room-types">
     <div><span class="low-room-type-icon voice">🎙</span><b>Sesli sohbet</b><small>Birlikte konuş, tanış.</small></div>
@@ -1518,6 +1525,74 @@ function submitLowRoomCreate(event){
   event.preventDefault();
   const form=$("lowRoomCreateForm");
   if(!form||!form.reportValidity())return;
+  if(!currentUser){showMessage("Oda oluşturmak için önce giriş yapmalısın.",true);navigate("home");return;}
+  const data=Object.fromEntries(new FormData(form).entries());
+  const button=form.querySelector('button[type="submit"]');
+  button.disabled=true;button.textContent="Oda oluşturuluyor…";
+  (async()=>{
+    try{
+      const {data:authData,error:authError}=await client.auth.getUser();
+      if(authError)throw authError;
+      if(!authData.user)throw new Error("Oturum doğrulanamadı. Yeniden giriş yap.");
+      const {data:room,error}=await client.from("rooms").insert({
+        host_id:authData.user.id,title:data.name,topic:data.topic,description:data.description,
+        category:data.category,language:data.language||"Türkçe",rules:data.rules||"",
+        room_type:"audio",is_public:data.visibility==="public",status:"live",
+        max_participants:Number(data.capacity||25)
+      }).select("id").single();
+      if(error)throw error;
+      const {error:participantError}=await client.from("room_participants").insert({room_id:room.id,user_id:authData.user.id,role:"host"});
+      if(participantError){
+        await client.from("rooms").delete().eq("id",room.id);
+        throw participantError;
+      }
+      form.reset();
+      showMessage("Odan oluşturuldu.");
+      navigate("rooms");
+      await lowLoadRooms();
+    }catch(error){
+      console.error("Oda oluşturulamadı:",error);
+      showMessage("Oda oluşturulamadı: "+(error.message||"Bilinmeyen hata"),true);
+    }finally{
+      button.disabled=false;button.textContent="Oda bilgilerini kaydet";
+    }
+  })();
+}
+async function lowLoadRooms(){
+  const host=$("lowLiveRooms");if(!host)return;
+  host.innerHTML='<div class="low-room-empty"><h3>Canlı odalar yükleniyor…</h3></div>';
+  const {data:rooms,error}=await client.from("rooms")
+    .select("id,host_id,title,topic,description,category,language,room_type,is_public,status,max_participants,created_at")
+    .eq("status","live").eq("is_public",true).order("created_at",{ascending:false}).limit(50);
+  if(error){console.error("Odalar yüklenemedi:",error);host.innerHTML='<div class="low-room-empty"><h3>Odalar yüklenemedi</h3><p>Bağlantını kontrol edip tekrar dene.</p></div>';return;}
+  if(!rooms||!rooms.length){host.innerHTML='<div class="low-room-empty"><div class="low-room-empty-art"><span>🎙</span><i>✦</i><i>♫</i></div><h3>Henüz canlı oda yok</h3><p>İlk sohbeti başlatan sen ol. Odalar açıldığında burada görünecek.</p></div>';return;}
+  const ids=rooms.map(r=>r.id);
+  const {data:members}=await client.from("room_participants").select("room_id,user_id,role").in("room_id",ids).is("left_at",null);
+  const counts={};(members||[]).forEach(m=>counts[m.room_id]=(counts[m.room_id]||0)+1);
+  host.innerHTML=rooms.map(room=>{
+    const count=counts[room.id]||0;
+    const safeTitle=lowEscapeRoomText(room.title);
+    const safeTopic=lowEscapeRoomText(room.topic||room.category||"Sohbet");
+    const safeDesc=lowEscapeRoomText(room.description||"Sohbete katıl.");
+    return '<article class="low-live-room-card"><div class="low-live-room-card-top"><div class="low-live-room-avatar">🎙</div><div class="low-live-room-info"><b>'+safeTitle+'</b><small>'+safeTopic+' · '+lowEscapeRoomText(room.language||"Türkçe")+'</small></div><span class="low-live-room-badge">● CANLI</span></div><p class="low-live-room-desc">'+safeDesc+'</p><div class="low-live-room-footer"><small>👥 '+count+'/'+room.max_participants+' kişi</small><button class="low-live-room-join" type="button" onclick="lowJoinRoom(\''+room.id+'\')">Odaya katıl</button></div></article>';
+  }).join("");
+}
+function lowEscapeRoomText(value){
+  return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+async function lowJoinRoom(roomId){
+  if(!currentUser){showMessage("Katılmak için önce giriş yapmalısın.",true);return;}
+  const {data:userData,error:userError}=await client.auth.getUser();
+  if(userError||!userData.user){showMessage("Oturum doğrulanamadı.",true);return;}
+  const {error}=await client.from("room_participants").insert({room_id:roomId,user_id:userData.user.id,role:"listener"});
+  if(error&&error.code!=="23505"){showMessage("Odaya katılınamadı: "+error.message,true);return;}
+  showMessage("Odaya katıldın. Ses bağlantısı bir sonraki aşamada bağlanacak.");
+  await lowLoadRooms();
+}
+
+  event.preventDefault();
+  const form=$("lowRoomCreateForm");
+  if(!form||!form.reportValidity())return;
   const data=Object.fromEntries(new FormData(form).entries());
   try{localStorage.setItem("low_room_create_draft",JSON.stringify(data));}catch(e){}
   alert("Oda bilgilerin hazırlandı. Canlı oda açılması için oda sunucusu ve veritabanı bağlantısı henüz kurulmadığından oda şu an yayına alınmadı.");
@@ -1558,6 +1633,7 @@ function navigate(route,options={}) {
     lowRefreshVisitorsUnread();
     window.lowVisitorsUnreadTimer=setInterval(()=>{if(document.visibilityState==="visible"&&(history.state||{}).lowRoute==="me")lowRefreshVisitorsUnread();},10000);
   }
+  if (route === "rooms") lowLoadRooms();
   if (route === "friends") {
     $("friendsPanel").classList.add("open");
     friendPanelOpen = true;
