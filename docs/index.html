@@ -240,8 +240,9 @@ body.is-authenticated .bottom-nav[hidden],
 .member-profile-actions .icon-action{flex:0 0 46px;font-size:21px;line-height:1;padding:10px 4px}
 .member-profile-actions .hello-action{background:linear-gradient(110deg,#8547cf,#b34ed0);border:0;font-size:12px}
 .member-profile-actions button:disabled{opacity:.55}
-.call-modal{position:fixed;inset:0;z-index:1200;background:rgba(4,3,9,.94);display:flex;align-items:center;justify-content:center;padding:22px}
+.call-modal{position:fixed;inset:0;z-index:2147483000;background:rgba(4,3,9,.94);display:flex;align-items:center;justify-content:center;padding:22px;pointer-events:auto}
 .call-modal[hidden]{display:none!important}
+.call-modal.visible{display:flex!important}
 .call-card{width:min(100%,390px);padding:24px;border:1px solid #75509a;border-radius:25px;background:linear-gradient(150deg,#211832,#100d18);text-align:center;box-shadow:0 20px 80px #000a}
 .call-avatar{width:100px;height:100px;margin:8px auto 18px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#c17aff,#6030a6);font-size:35px;font-weight:900}
 .call-avatar img{width:100%;height:100%;object-fit:cover}
@@ -381,7 +382,7 @@ body.is-authenticated .bottom-nav[hidden],
   <div id="messagePeopleRows" class="social-list-rows"><div class="empty-state">Mesaj atan kişiler yükleniyor…</div></div>
 </div>
 <div id="chatView" hidden>
-  <div class="chat-top"><button type="button" class="chat-inbox-return" onclick="closeChat()" aria-label="Geri">‹</button><div class="chat-person-heading"><div class="chat-person-avatar" id="chatHeaderAvatar"><img id="chatHeaderAvatarImage" alt="" hidden><span id="chatHeaderAvatarLetter">L</span></div><div class="chat-person-info"><div class="chat-title" id="chatTitle"></div></div></div><button type="button" class="chat-call-button" onclick="showCallChoices()" aria-label="Ara" title="Ara"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.8 9.1 3.3l2 4.7-1.8 1.6a15.2 15.2 0 0 0 5.1 5.1l1.6-1.8 4.7 2-.5 2.5a2 2 0 0 1-2.2 1.6A16.8 16.8 0 0 1 5 6a2 2 0 0 1 1.6-2.2Z"/></svg></button><div class="chat-person-profile-link" id="chatPersonProfileLink" role="link" tabindex="0" aria-label="Kişinin profilini görüntüle"><div class="chat-person-details"><div class="chat-title" id="chatTitleDetails"></div><div class="chat-person-facts" id="chatHeaderFacts"></div><div class="chat-person-presence" id="chatHeaderPresence"></div><div class="chat-person-location" id="chatHeaderLocation"></div></div><section class="chat-profile-photos" id="chatProfilePhotosSection" hidden><div class="chat-profile-photos-grid" id="chatProfilePhotosGrid"></div></section></div></div>
+  <div class="chat-top"><button type="button" class="chat-inbox-return" onclick="closeChat()" aria-label="Geri">‹</button><div class="chat-person-heading"><div class="chat-person-avatar" id="chatHeaderAvatar"><img id="chatHeaderAvatarImage" alt="" hidden><span id="chatHeaderAvatarLetter">L</span></div><div class="chat-person-info"><div class="chat-title" id="chatTitle"></div></div></div><button type="button" class="chat-call-button" onclick="showCallChoices(event)" aria-label="Ara" title="Ara"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.8 9.1 3.3l2 4.7-1.8 1.6a15.2 15.2 0 0 0 5.1 5.1l1.6-1.8 4.7 2-.5 2.5a2 2 0 0 1-2.2 1.6A16.8 16.8 0 0 1 5 6a2 2 0 0 1 1.6-2.2Z"/></svg></button><div class="chat-person-profile-link" id="chatPersonProfileLink" role="link" tabindex="0" aria-label="Kişinin profilini görüntüle"><div class="chat-person-details"><div class="chat-title" id="chatTitleDetails"></div><div class="chat-person-facts" id="chatHeaderFacts"></div><div class="chat-person-presence" id="chatHeaderPresence"></div><div class="chat-person-location" id="chatHeaderLocation"></div></div><section class="chat-profile-photos" id="chatProfilePhotosSection" hidden><div class="chat-profile-photos-grid" id="chatProfilePhotosGrid"></div></section></div></div>
   <div class="chat-messages" id="chatMessages" aria-live="polite"><div class="empty-state">Sohbet açılıyor…</div></div>
   <div class="chat-emoji-picker" id="chatEmojiPicker" hidden aria-label="Emoji seç">
     <div class="chat-emoji-categories" role="tablist" aria-label="Emoji kategorileri">
@@ -576,7 +577,7 @@ body.is-authenticated .bottom-nav[hidden],
     <div class="special-album-toast" id="specialAlbumToast" role="status" aria-live="polite"></div>
   </section>
   <div class="member-profile-actions" id="memberProfileActions">
-    <button type="button" class="call-action" aria-label="Sesli veya görüntülü ara" title="Sesli veya görüntülü ara" onclick="showCallChoices()"><span aria-hidden="true">📞</span><span aria-hidden="true">📹</span></button>
+    <button type="button" class="call-action" aria-label="Sesli veya görüntülü ara" title="Sesli veya görüntülü ara" onclick="showCallChoices(event)"><span aria-hidden="true">📞</span><span aria-hidden="true">📹</span></button>
     <button type="button" class="icon-action" id="memberFollowButton" aria-label="Takip Et" title="Takip Et" onclick="toggleMemberFollow()">＋</button>
     <button type="button" class="icon-action" id="memberMessageButton" aria-label="Mesaj" title="Mesaj" onclick="openMemberExistingChat()">✉</button>
     <button type="button" class="hello-action" id="memberHelloButton" onclick="sendMemberHello()">Hello</button>
@@ -2461,17 +2462,21 @@ async function sendMemberHello(){
 function showCallChoices(event){
   if(event){event.preventDefault();event.stopPropagation();}
   const chatTarget=activeChatFriend||activeMemberProfile;
-  if(!chatTarget){chatNotice("Önce bir sohbet açmalısın.",true);return;}
-  activeMemberProfile=chatTarget;
+  if(chatTarget)activeMemberProfile=chatTarget;
   const modal=$("callChoiceModal");
   if(!modal){chatNotice("Arama seçenekleri açılamadı.",true);return;}
   if(modal.parentElement!==document.body)document.body.appendChild(modal);
-  modal.hidden=false;
-  modal.style.display="flex";
+  modal.removeAttribute("hidden");
+  modal.classList.add("visible");
+  modal.style.setProperty("display","flex","important");
 }
-function closeCallChoices(){const modal=$("callChoiceModal");if(modal){modal.hidden=true;modal.style.display="none";}}
+function closeCallChoices(){
+  const modal=$("callChoiceModal");
+  if(modal){modal.classList.remove("visible");modal.setAttribute("hidden","");modal.style.removeProperty("display");}
+}
 function chooseCallType(type){
   if(type!=="audio"&&type!=="video")return;
+  if(!(activeChatFriend||activeMemberProfile)){closeCallChoices();chatNotice("Arama yapmak için önce bir sohbet açmalısın.",true);return;}
   closeCallChoices();
   startOutgoingCall(type);
 }
