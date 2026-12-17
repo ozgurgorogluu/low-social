@@ -315,10 +315,19 @@ body.is-authenticated .bottom-nav[hidden],
 <div id="chatView" hidden>
   <div class="chat-top"><button type="button" class="chat-inbox-return" onclick="closeChat()" aria-label="Geri">‹</button><div class="chat-person-heading"><div class="chat-person-avatar" id="chatHeaderAvatar"><img id="chatHeaderAvatarImage" alt="" hidden><span id="chatHeaderAvatarLetter">L</span></div><div class="chat-person-info"><div class="chat-title" id="chatTitle"></div></div></div><div class="chat-person-profile-link" id="chatPersonProfileLink" role="link" tabindex="0" aria-label="Kişinin profilini görüntüle"><div class="chat-person-details"><div class="chat-title" id="chatTitleDetails"></div><div class="chat-person-facts" id="chatHeaderFacts"></div><div class="chat-person-presence" id="chatHeaderPresence"></div><div class="chat-person-location" id="chatHeaderLocation"></div></div><section class="chat-profile-photos" id="chatProfilePhotosSection" hidden><div class="chat-profile-photos-grid" id="chatProfilePhotosGrid"></div></section></div></div>
   <div class="chat-messages" id="chatMessages" aria-live="polite"><div class="empty-state">Sohbet açılıyor…</div></div>
+  <div class="chat-emoji-picker" id="chatEmojiPicker" hidden aria-label="Emoji seç">
+    <button type="button" onclick="insertChatEmoji('😀')">😀</button><button type="button" onclick="insertChatEmoji('😂')">😂</button><button type="button" onclick="insertChatEmoji('🥰')">🥰</button><button type="button" onclick="insertChatEmoji('😍')">😍</button><button type="button" onclick="insertChatEmoji('😉')">😉</button><button type="button" onclick="insertChatEmoji('😊')">😊</button><button type="button" onclick="insertChatEmoji('😘')">😘</button><button type="button" onclick="insertChatEmoji('❤️')">❤️</button><button type="button" onclick="insertChatEmoji('🔥')">🔥</button><button type="button" onclick="insertChatEmoji('👍')">👍</button><button type="button" onclick="insertChatEmoji('👏')">👏</button><button type="button" onclick="insertChatEmoji('🙏')">🙏</button><button type="button" onclick="insertChatEmoji('🎉')">🎉</button><button type="button" onclick="insertChatEmoji('🤗')">🤗</button><button type="button" onclick="insertChatEmoji('💯')">💯</button><button type="button" onclick="insertChatEmoji('🌹')">🌹</button>
+  </div>
   <form class="chat-compose" id="chatComposeForm" onsubmit="sendChatMessage(event)">
-    <input id="chatMessageInput" type="text" placeholder="Bir şeyler yaz..." autocomplete="off" enterkeyhint="send" aria-label="Mesaj yaz">
-    <button type="submit" aria-label="Gönder" title="Gönder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.8 21 12 4 19.2l2-6.1 8-1.1-8-1.1L4 4.8Z" fill="currentColor"/></svg></button>
+    <button type="button" class="chat-tool-button" id="chatVoiceButton" onclick="toggleChatRecording()" aria-label="Ses kaydı gönder" title="Ses kaydı">🎙️</button>
+    <button type="button" class="chat-tool-button" id="chatEmojiButton" onclick="toggleChatEmoji()" aria-label="Emoji" title="Emoji">😊</button>
+    <button type="button" class="chat-tool-button" id="chatImageButton" onclick="openChatImageMenu()" aria-label="Fotoğraf gönder" title="Fotoğraf">▧</button>
+    <input id="chatMessageInput" type="text" placeholder="Bir şeyler yaz..." autocomplete="off" enterkeyhint="send" aria-label="Mesaj yaz" oninput="updateChatComposer()">
+    <button type="submit" id="chatSendButton" aria-label="Gönder" title="Gönder" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.8 21 12 4 19.2l2-6.1 8-1.1-8-1.1L4 4.8Z" fill="currentColor"/></svg></button>
   </form>
+  <input id="chatGalleryInput" type="file" accept="image/*" hidden onchange="sendChatImage(this)">
+  <input id="chatCameraInput" type="file" accept="image/*" capture="environment" hidden onchange="sendChatImage(this)">
+  <div class="photo-source-backdrop" id="chatImageMenu" hidden onclick="if(event.target===this)closeChatImageMenu()"><div class="photo-source-sheet"><h3>Fotoğraf gönder</h3><button type="button" onclick="chooseChatGallery()">▧ &nbsp; Galeriden seç</button><button type="button" onclick="takeChatPhoto()">📷 &nbsp; Fotoğraf çek</button><button type="button" class="cancel" onclick="closeChatImageMenu()">Vazgeç</button></div></div>
   <div class="toast" id="chatToast" role="status" aria-live="polite"></div>
 </div></div></div>
   <div id="messagesSearchPage" class="messages-search-page" hidden><div class="messages-search-head"><button type="button" onclick="closeMessageSearchPage()" aria-label="Geri">‹</button><h2>Arama</h2></div><div class="search-input-wrap"><input id="messagePeopleSearch" type="search" placeholder="Mesaj atan kişilerde ara" oninput="filterMessagePeople()" autocomplete="off"></div><div id="messagePeopleRows" class="social-list-rows"><div class="empty-state">Mesaj atan kişiler yükleniyor…</div></div></div>
@@ -1699,7 +1708,7 @@ function chatNotice(message,isError=false){
   box.style.borderColor=isError?"#a94365":"#68449a";
 }
 let chatAvatarById={};
-function renderMessage(message){
+async function renderMessage(message){
   const date=new Date(message.created_at);
   const minuteKey=[date.getFullYear(),date.getMonth(),date.getDate(),date.getHours(),date.getMinutes()].join("-");
   const chatMessages=$("chatMessages");
@@ -1725,10 +1734,97 @@ function renderMessage(message){
   }
   const bubble=document.createElement("div");
   bubble.className="bubble"+(mine?" mine":"");
-  const body=document.createElement("div");body.textContent=message.body;
-  bubble.append(body);
+  if(message.message_type==="image"||message.message_type==="audio"){
+    let mediaUrl="";
+    if(/^https?:\/\//i.test(message.body))mediaUrl=message.body;
+    else{
+      const signed=await client.storage.from("chat-media").createSignedUrl(message.body,3600);
+      if(!signed.error)mediaUrl=signed.data?.signedUrl||"";
+    }
+    if(mediaUrl&&message.message_type==="image"){
+      const img=document.createElement("img");img.className="chat-shared-image";img.src=mediaUrl;img.alt="Gönderilen fotoğraf";img.loading="lazy";img.onclick=()=>window.open(mediaUrl,"_blank");bubble.appendChild(img);
+    }else if(mediaUrl){
+      const audio=document.createElement("audio");audio.className="chat-shared-audio";audio.controls=true;audio.preload="metadata";audio.src=mediaUrl;bubble.appendChild(audio);
+    }else{
+      const unavailable=document.createElement("div");unavailable.textContent="Medya yüklenemedi";bubble.appendChild(unavailable);
+    }
+  }else{
+    const body=document.createElement("div");body.textContent=message.body;bubble.append(body);
+  }
   if(mine){line.append(bubble,avatar);}else{line.append(avatar,bubble);}
   chatMessages.appendChild(line);
+}
+let chatMediaRecorder=null,chatMediaStream=null,chatAudioChunks=[],chatRecordingBusy=false;
+function updateChatComposer(){
+  const hasText=!!$("chatMessageInput")?.value.trim();
+  $("chatVoiceButton").hidden=hasText;
+  $("chatImageButton").hidden=hasText;
+  $("chatSendButton").hidden=!hasText;
+}
+function toggleChatEmoji(){
+  const picker=$("chatEmojiPicker");picker.hidden=!picker.hidden;
+}
+function insertChatEmoji(emoji){
+  const input=$("chatMessageInput");if(!input)return;
+  const start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;
+  input.value=input.value.slice(0,start)+emoji+input.value.slice(end);
+  const cursor=start+emoji.length;input.focus();input.setSelectionRange(cursor,cursor);
+  updateChatComposer();
+}
+function openChatImageMenu(){$("chatImageMenu").hidden=false;}
+function closeChatImageMenu(){$("chatImageMenu").hidden=true;}
+function chooseChatGallery(){closeChatImageMenu();$("chatGalleryInput").click();}
+function takeChatPhoto(){closeChatImageMenu();$("chatCameraInput").click();}
+async function uploadChatMedia(file,type){
+  if(!file||!currentUser||!activeConversationId)return;
+  const max=type==="image"?12*1024*1024:25*1024*1024;
+  if(file.size>max){chatNotice(type==="image"?"Fotoğraf en fazla 12 MB olabilir.":"Ses kaydı en fazla 25 MB olabilir.",true);return;}
+  const extension=(file.name?.split(".").pop()||"").toLowerCase();
+  const fallback=type==="image"?(file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg"):(file.type.includes("mp4")?"mp4":file.type.includes("ogg")?"ogg":file.type.includes("mpeg")?"mp3":"webm");
+  const ext=/^[a-z0-9]{2,5}$/.test(extension)?extension:fallback;
+  const path=activeConversationId+"/"+currentUser.id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+ext;
+  chatNotice(type==="image"?"Fotoğraf gönderiliyor…":"Ses kaydı gönderiliyor…");
+  const {error:uploadError}=await client.storage.from("chat-media").upload(path,file,{contentType:file.type|| (type==="image"?"image/jpeg":"audio/webm"),upsert:false});
+  if(uploadError)throw uploadError;
+  const {data,error}=await client.from("messages").insert({conversation_id:activeConversationId,sender_id:currentUser.id,body:path,message_type:type}).select("id,sender_id,body,message_type,created_at").single();
+  if(error)throw error;
+  const empty=$("chatMessages").querySelector(".empty-state");if(empty)empty.remove();
+  await renderMessage(data);$("chatMessages").scrollTop=$("chatMessages").scrollHeight;
+  $("chatToast").style.display="none";
+}
+async function sendChatImage(input){
+  const file=input.files?.[0];input.value="";if(!file)return;
+  if(!file.type.startsWith("image/")){chatNotice("Lütfen bir fotoğraf seç.",true);return;}
+  try{await uploadChatMedia(file,"image");}catch(error){chatNotice("Fotoğraf gönderilemedi: "+(error.message||"Hata"),true);}
+}
+async function toggleChatRecording(){
+  if(chatRecordingBusy)return;
+  if(chatMediaRecorder&&chatMediaRecorder.state==="recording"){
+    chatMediaRecorder.stop();$("chatVoiceButton").textContent="⏳";$("chatVoiceButton").disabled=true;return;
+  }
+  if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==="undefined"){
+    chatNotice("Bu cihazda ses kaydı desteklenmiyor.",true);return;
+  }
+  try{
+    chatMediaStream=await navigator.mediaDevices.getUserMedia({audio:true});
+    const types=["audio/mp4","audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus"];
+    const mime=types.find(t=>MediaRecorder.isTypeSupported?.(t))||"";
+    chatMediaRecorder=new MediaRecorder(chatMediaStream,mime?{mimeType:mime}:{});
+    chatAudioChunks=[];
+    chatMediaRecorder.ondataavailable=e=>{if(e.data?.size)chatAudioChunks.push(e.data);};
+    chatMediaRecorder.onstop=async()=>{
+      chatRecordingBusy=true;
+      try{
+        const blob=new Blob(chatAudioChunks,{type:chatMediaRecorder.mimeType||"audio/webm"});
+        if(blob.size)await uploadChatMedia(new File([blob],"voice-message."+(blob.type.includes("mp4")?"mp4":blob.type.includes("ogg")?"ogg":"webm"),{type:blob.type}),"audio");
+      }catch(error){chatNotice("Ses kaydı gönderilemedi: "+(error.message||"Hata"),true);}
+      finally{
+        chatMediaStream?.getTracks().forEach(track=>track.stop());chatMediaStream=null;chatMediaRecorder=null;chatAudioChunks=[];chatRecordingBusy=false;
+        $("chatVoiceButton").textContent="🎙️";$("chatVoiceButton").disabled=false;updateChatComposer();
+      }
+    };
+    chatMediaRecorder.start();$("chatVoiceButton").textContent="⏹";chatNotice("Ses kaydediliyor. Bitirmek için kırmızı düğmeye dokun.");
+  }catch(error){chatMediaStream?.getTracks().forEach(track=>track.stop());chatMediaStream=null;chatNotice("Mikrofon açılamadı: "+(error.message||"İzin verilemedi."),true);}
 }
 async function sendChatMessage(event){
   event?.preventDefault();
@@ -1745,9 +1841,10 @@ async function sendChatMessage(event){
     }).select("id,sender_id,body,message_type,created_at").single();
     if(error)throw error;
     const empty=$("chatMessages").querySelector(".empty-state");if(empty)empty.remove();
-    renderMessage(data);
+    await renderMessage(data);
     $("chatMessages").scrollTop=$("chatMessages").scrollHeight;
     input.value="";
+    updateChatComposer();
     input.focus();
   }catch(error){chatNotice("Mesaj gönderilemedi: "+(error.message||"Bilinmeyen hata"),true);}
   finally{if(button)button.disabled=false;}
@@ -1899,7 +1996,7 @@ async function openChat(friend,options={}){
       const msg=payload.new;
       if(msg.sender_id!==currentUser.id && activeConversationId===conversationId){
         const empty=$("chatMessages").querySelector(".empty-state");if(empty)empty.remove();
-        renderMessage(msg);$("chatMessages").scrollTop=$("chatMessages").scrollHeight;
+        await renderMessage(msg);$("chatMessages").scrollTop=$("chatMessages").scrollHeight;
       }
     }).subscribe();
 }
@@ -2267,6 +2364,19 @@ body.low-chat-keyboard-open #messagesPage.chat-active #chatView .toast:empty{
 .chat-message-row.mine .chat-message-avatar{order:2}
 .chat-time-separator{display:block;width:max-content;max-width:90%;margin:17px auto 10px;padding:6px 12px;border-radius:999px;background:rgba(174,127,220,.13);border:1px solid rgba(201,156,255,.2);color:#cdb5e8;font-size:11px;font-weight:700;text-align:center;line-height:1.35}
 .chat-time-separator:first-child{margin-top:10px}
+</style>
+<style id="chat-media-composer-style">
+#chatView .chat-compose{gap:5px!important}
+#chatView .chat-compose .chat-tool-button{width:36px;height:40px;flex:0 0 36px;border:0;border-radius:11px;background:rgba(171,125,220,.14);color:#eadbff;font-size:19px;display:grid;place-items:center;padding:0}
+#chatView .chat-compose .chat-tool-button[hidden],#chatView .chat-compose #chatSendButton[hidden]{display:none!important}
+#chatView .chat-compose #chatSendButton{width:40px;height:40px;flex:0 0 40px}
+#chatView .chat-compose #chatMessageInput{flex:1 1 0;width:0;min-width:0}
+#chatView .chat-emoji-picker{display:flex;flex-wrap:wrap;gap:5px;padding:10px;margin:0 0 8px;border:1px solid rgba(195,164,255,.2);border-radius:14px;background:#171321}
+#chatView .chat-emoji-picker[hidden]{display:none!important}
+#chatView .chat-emoji-picker button{width:39px;height:39px;border:0;border-radius:9px;background:#292039;font-size:22px}
+.chat-shared-image{display:block;max-width:min(65vw,270px);max-height:340px;object-fit:cover;border-radius:10px}
+.chat-shared-audio{display:block;width:min(64vw,260px);max-width:260px;height:40px}
+#chatView .chat-compose .chat-tool-button:disabled{opacity:.65}
 </style>
 </body></html>
 <!-- Route persistence deployment refresh -->
