@@ -19,7 +19,7 @@ label{display:block;font-size:12px;color:#c9c0d8;margin:14px 0 7px}input{width:1
 .social-panel{display:none;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}.social-panel.open{display:block}.social-heading{font-size:17px;font-weight:850;margin:0 0 10px}.person-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 0;border-bottom:1px solid #2a2238}
 .person-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
 .person-actions button{padding:8px 9px}
-.social-list-rows{min-height:48px}.person-avatar{width:42px;height:42px;border-radius:14px;background:linear-gradient(140deg,#b85cff,#5426a5);display:grid;place-items:center;font-weight:850;overflow:hidden;flex-shrink:0}.person-avatar img{width:100%;height:100%;object-fit:cover}.person-meta{min-width:0;flex:1}.person-meta b{display:block;font-size:13px}.person-meta small{display:block;color:var(--muted);font-size:11px;margin-top:3px;overflow-wrap:anywhere}
+.social-list-rows{min-height:48px}.person-avatar{position:relative;width:48px;height:48px;border-radius:50%;background:linear-gradient(140deg,#b85cff,#5426a5);display:grid;place-items:center;font-weight:850;overflow:visible;flex-shrink:0}.person-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;overflow:hidden}.person-avatar .online-indicator{position:absolute;right:0;bottom:0;width:12px;height:12px;border-radius:50%;background:#20df79;border:2px solid #100c19;box-shadow:0 0 7px #20df79aa}.person-avatar .unread-count{position:absolute;right:-5px;top:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:10px;background:#f12d45;color:#fff;border:1px solid #100c19;font-size:10px;line-height:16px;text-align:center;font-weight:900;white-space:nowrap}.person-meta{min-width:0;flex:1}.person-meta b{display:block;font-size:13px}
 .person-facts{display:flex;flex-wrap:wrap;gap:5px 9px;margin-top:5px;font-size:10px;color:#c9bfd9;line-height:1.4}
 .person-facts .person-status{font-weight:750}
 .person-facts .person-status.online{color:#55e69a}
@@ -77,7 +77,7 @@ input:focus,.edit-panel textarea:focus{border-color:#a76cff;box-shadow:0 0 0 3px
 .feature b{font-size:13px}.feature small{font-size:10px;color:#92899f;line-height:1.5}.feature .pill{font-size:9px}
 .social-panel,.chat-panel,.edit-panel{border-color:rgba(255,255,255,.08)}
 .social-heading,.edit-title{font-size:16px;letter-spacing:-.3px}.section-label{font-size:9px;letter-spacing:1.5px;color:#c69cff}
-.person-row{border-color:rgba(255,255,255,.06);gap:11px}.person-avatar{border-radius:14px}
+.person-row{border-color:rgba(255,255,255,.06);gap:11px}.person-avatar{border-radius:50%}
 .person-row button{background:#332047;border:1px solid #68468d;border-radius:10px;padding:9px 12px}
 .chat-messages{background:#0b0911;border:1px solid rgba(195,164,255,.13);border-radius:17px}
 .bubble{border-radius:15px 15px 15px 5px;background:#211b2d}.bubble.mine{border-radius:15px 15px 5px 15px;background:linear-gradient(130deg,#7441bb,#a044bd)}
@@ -1582,14 +1582,18 @@ async function loadMessageInbox(){
     if(!conversationIds.length){messagePeopleCache=[];renderMessagePeople();return;}
     const {data:messages,error:messageError}=await client.from("messages").select("conversation_id,sender_id,body,created_at").in("conversation_id",conversationIds).neq("sender_id",currentUser.id).order("created_at",{ascending:false}).limit(500);
     if(messageError)throw messageError;
-    const latestBySender=new Map();
-    for(const message of messages||[])if(!latestBySender.has(message.sender_id))latestBySender.set(message.sender_id,message);
+    const latestBySender=new Map(), unreadBySender=new Map();
+    for(const message of messages||[]){
+      if(!latestBySender.has(message.sender_id))latestBySender.set(message.sender_id,message);
+      const readAt=localStorage.getItem("low_last_read_"+currentUser.id+"_"+message.sender_id);
+      if(!readAt||new Date(message.created_at).getTime()>new Date(readAt).getTime())unreadBySender.set(message.sender_id,(unreadBySender.get(message.sender_id)||0)+1);
+    }
     const ids=[...latestBySender.keys()];
     if(!ids.length){messagePeopleCache=[];renderMessagePeople();return;}
     const {data:profiles,error:profileError}=await client.from("profiles").select("id,username,display_name,avatar_url,gender,birthday,country,city,last_seen_at").in("id",ids);
     if(profileError)throw profileError;
     const byId=new Map((profiles||[]).map(p=>[p.id,p]));
-    messagePeopleCache=ids.map(id=>({...((byId.get(id))||{id,display_name:"LOW üyesi"}),lastMessage:latestBySender.get(id)}));
+    messagePeopleCache=ids.map(id=>({...((byId.get(id))||{id,display_name:""}),lastMessage:latestBySender.get(id),unreadCount:unreadBySender.get(id)||0}));
     renderMessagePeople();
   }catch(error){target.className="empty-state";target.textContent="Mesaj atan kişiler yüklenemedi: "+(error.message||"Bilinmeyen hata");}
 }
@@ -1598,8 +1602,10 @@ function renderMessagePeople(){
   const people=messagePeopleCache.filter(person=>normalizeSocialSearch((person.display_name||"")+" "+(person.username||"")).includes(term));
   const rows=people.map(person=>{
     const row=makePersonRow(person,"",null,false,true);
-    const meta=row.querySelector(".person-meta");
-    if(meta&&person.lastMessage){const preview=document.createElement("small");preview.textContent=person.lastMessage.body||"Yeni mesaj";preview.className="message-preview";meta.appendChild(preview);}
+    const avatar=row.querySelector(".person-avatar");
+    const isOnline=person.last_seen_at&&Date.now()-new Date(person.last_seen_at).getTime()<120000;
+    if(isOnline){const dot=document.createElement("span");dot.className="online-indicator";dot.setAttribute("aria-label","Çevrim içi");avatar.appendChild(dot);}
+    if(person.unreadCount>0){const badge=document.createElement("span");badge.className="unread-count";badge.textContent=person.unreadCount>99?"99+":String(person.unreadCount);badge.setAttribute("aria-label",person.unreadCount+" okunmamış mesaj");avatar.appendChild(badge);}
     const openPersonChat=()=>openChat(person,{allowNonFriend:true}).catch(error=>chatNotice("Sohbet açılamadı: "+(error.message||"Hata"),true));
     row.addEventListener("click",openPersonChat);
     row.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openPersonChat();}});
@@ -1692,6 +1698,8 @@ async function openChat(friend,options={}){
     if(membersError)throw membersError;
   }
   activeConversationId=conversationId;
+  try{localStorage.setItem("low_last_read_"+currentUser.id+"_"+friend.id,new Date().toISOString());}catch(e){}
+  const cachedPerson=messagePeopleCache.find(p=>p.id===friend.id);if(cachedPerson)cachedPerson.unreadCount=0;
   await loadChatMessages();
   chatChannel=client.channel("low-chat-"+conversationId)
     .on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"conversation_id=eq."+conversationId},payload=>{
