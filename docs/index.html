@@ -160,7 +160,7 @@ body.is-authenticated .bottom-nav{display:flex}
 .member-profile-presence.online{color:#65f0a6}
 #profile.viewing-member .profile-pencil,#profile.viewing-member #avatarFile,#profile.viewing-member #albumFile,#profile.viewing-member #cameraFile,#profile.viewing-member #photoSourceMenu,#profile.viewing-member #galleryPhotoActions,#profile.viewing-member #editPage,#profile.viewing-member #specialAlbumsSection{display:none!important}
 #profile.viewing-member .profile-photo-stage{height:min(43vh,390px)}
-.member-other-photos{display:none;position:absolute;left:12px;bottom:12px;z-index:5;max-width:calc(100% - 24px);gap:7px;overflow-x:auto;padding:4px;border-radius:13px;background:#090710a8;backdrop-filter:blur(7px)}#profile .member-other-photos{display:flex}.member-other-photos:empty{display:none!important}.member-other-photos .gallery-thumb{width:46px;height:46px;flex:0 0 46px;border-radius:8px;border:1px solid #ffffffaa;box-shadow:0 2px 10px #0009;padding:0;overflow:hidden}.member-other-photos .gallery-thumb img{width:100%;height:100%;object-fit:cover;display:block}#profile.viewing-member .profile-gallery-wrap{display:none!important}#profile.viewing-member .gallery-thumb{cursor:zoom-in}.member-photo-viewer{position:fixed;inset:0;z-index:1000;background:rgba(3,2,8,.94);display:flex;align-items:center;justify-content:center;padding:22px}.member-photo-viewer[hidden]{display:none!important}.member-photo-viewer img{max-width:100%;max-height:82vh;object-fit:contain;border-radius:14px}.member-photo-viewer button{position:absolute;top:calc(18px + env(safe-area-inset-top));right:18px;width:42px;height:42px;border:1px solid #ffffff55;border-radius:50%;background:#21182f;color:#fff;font-size:25px}
+.member-other-photos{display:none;position:absolute;left:12px;bottom:12px;z-index:5;max-width:calc(100% - 24px);gap:7px;overflow-x:auto;padding:4px;border-radius:13px;background:#090710a8;backdrop-filter:blur(7px)}#profile.viewing-member .member-other-photos{display:flex}.member-other-photos:empty{display:none!important}.member-other-photos .gallery-thumb{width:46px;height:46px;flex:0 0 46px;border-radius:8px;border:1px solid #ffffffaa;box-shadow:0 2px 10px #0009;padding:0;overflow:hidden}.member-other-photos .gallery-thumb img{width:100%;height:100%;object-fit:cover;display:block}#profile.viewing-member .profile-gallery-wrap{display:none!important}#profile.viewing-member .gallery-thumb{cursor:zoom-in}.member-photo-viewer{position:fixed;inset:0;z-index:1000;background:rgba(3,2,8,.94);display:flex;align-items:center;justify-content:center;padding:22px}.member-photo-viewer[hidden]{display:none!important}.member-photo-viewer img{max-width:100%;max-height:82vh;object-fit:contain;border-radius:14px}.member-photo-viewer button{position:absolute;top:calc(18px + env(safe-area-inset-top));right:18px;width:42px;height:42px;border:1px solid #ffffff55;border-radius:50%;background:#21182f;color:#fff;font-size:25px}
 .person-row{cursor:pointer}
 .profile-photo-stage{height:min(43vh,390px);min-height:245px;position:relative;overflow:hidden;border-radius:17px;background:#0b0911;border:1px solid rgba(195,164,255,.18)}
 .profile-main-photo{width:100%;height:100%;border:0;border-radius:0;box-shadow:none;display:grid;place-items:center;font-size:58px}
@@ -704,8 +704,14 @@ async function loadMemberAvatarGallery(userId,mainAvatarUrl){
     if(error)throw error;
     const photos=(data||[]).filter(x=>x.name&&!x.name.startsWith(".")).map(x=>{
       const path=userId+"/"+x.name;
-      return {url:client.storage.from("avatars").getPublicUrl(path).data.publicUrl};
-    }).filter(x=>x.url&&x.url!==mainAvatarUrl);
+      const url=client.storage.from("avatars").getPublicUrl(path).data.publicUrl;
+      return {path,url};
+    }).filter(x=>{
+      if(!x.url)return false;
+      // Seçili ana fotoğrafı URL parametreleri farklı olsa bile küçükler arasına alma.
+      const selectedPath=(()=>{try{return decodeURIComponent(new URL(mainAvatarUrl||"").pathname.split("/storage/v1/object/public/avatars/")[1]||"");}catch(_){return ""}})();
+      return x.path!==selectedPath && x.url!==mainAvatarUrl;
+    });
     photos.forEach(item=>{
       const b=document.createElement("button");b.type="button";b.className="gallery-thumb";b.setAttribute("aria-label","Diğer profil fotoğrafını büyüt");
       const img=document.createElement("img");img.src=item.url;img.alt="";b.appendChild(img);
