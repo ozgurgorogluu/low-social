@@ -1663,7 +1663,7 @@ async function lowLoadRooms(){
     const safeCategory=lowEscapeRoomText(room.category||room.topic||"Sohbet");
     const safeDesc=lowEscapeRoomText(room.description||"");
     const cover=room.image_url?'<img src="'+lowEscapeRoomText(room.image_url)+'" alt="'+safeTitle+' oda fotoğrafı">':'<span class="low-live-room-cover-fallback">🎙</span>';
-    return '<article class="low-live-room-card"><div class="low-live-room-cover">'+cover+'</div><div class="low-live-room-info"><b>'+safeTitle+'</b></div><p class="low-live-room-desc">'+safeDesc+'</p><div class="low-live-room-meta"><span>'+safeCategory+'</span><span>Lv. '+Number(room.level||1)+'</span><span>Toplam '+count.total+'</span><span>Dinleyici '+count.listeners+'</span><span>Konuşan '+count.speakers+'</span></div><div class="low-live-room-footer"><button class="low-live-room-join" type="button" onclick="lowJoinRoom(&quot;'+room.id+'&quot;)">Odaya katıl</button></div></article>';
+    return '<article class="low-live-room-card"><div class="low-live-room-cover">'+cover+'</div><div class="low-live-room-info"><b>'+safeTitle+'</b></div><p class="low-live-room-desc">'+safeDesc+'</p><div class="low-live-room-meta"><span>'+safeCategory+'</span><span>Lv. '+Number(room.level||1)+'</span><span>Toplam kişi '+count.total+'</span></div><div class="low-live-room-footer"><button class="low-live-room-join" type="button" onclick="lowJoinRoom(&quot;'+room.id+'&quot;)">Odaya katıl</button></div></article>';
   }).join("");
 }
 function lowEscapeRoomText(value){
