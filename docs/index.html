@@ -163,7 +163,11 @@ body.is-authenticated .bottom-nav{display:flex}
 .member-verification.verified{color:#68f0a5;background:rgba(42,190,112,.13);border:1px solid rgba(75,226,143,.32)}
 .member-verification.unverified{color:#ff778b;background:rgba(220,55,85,.12);border:1px solid rgba(255,100,125,.3)}
 #profile.viewing-member .profile-identity{display:flex!important;align-items:flex-start;justify-content:flex-start;gap:12px;flex-wrap:wrap;padding:12px 2px 4px}
-#profile.viewing-member .profile-identity>div{min-width:0;flex:1 1 100%}
+#profile.viewing-member .profile-identity>div{min-width:0;flex:1 1 100%;display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+#profile.viewing-member #profileName{font-size:24px;line-height:1.2;font-weight:900;display:inline-flex;align-items:center;gap:5px;flex:0 1 auto}
+#profile.viewing-member .member-country-flag{font-size:21px;margin:0}
+#profile.viewing-member .member-verification{font-size:10px;margin:0;padding:5px 8px;flex:0 0 auto}
+#profile.viewing-member #profileHint{flex:1 1 100%;order:2;margin-top:2px}
 #profile.viewing-member .profile-identity .pill{display:none}
 #profile.viewing-member .member-profile-presence{margin:9px 2px 12px}
 #profile.viewing-member .profile-pencil,#profile.viewing-member #avatarFile,#profile.viewing-member #albumFile,#profile.viewing-member #cameraFile,#profile.viewing-member #photoSourceMenu,#profile.viewing-member #galleryPhotoActions,#profile.viewing-member #editPage,#profile.viewing-member #specialAlbumsSection{display:none!important}
@@ -706,7 +710,7 @@ async function openMemberProfile(userId){
     verification.id="memberVerification";
     const identityText=nameEl.parentElement;
     const previousVerification=$("memberVerification");if(previousVerification)previousVerification.remove();
-    identityText.appendChild(verification);
+    identityText.insertBefore(verification,$("profileHint"));
     const presence=$("memberProfilePresence");profileIdentity.after(presence);
     $("avatarGallery").replaceChildren();setAvatar(person.avatar_url,name);updateMemberProfilePresence(person.last_seen_at);await loadMemberAvatarGallery(userId,person.avatar_url);
     $("profileBio").textContent=person.bio||"";$("profileBio").style.display=person.bio?"block":"none";
