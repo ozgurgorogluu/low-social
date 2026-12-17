@@ -339,12 +339,12 @@ body.is-authenticated .bottom-nav[hidden],
   #chatView.emoji-open .chat-compose{bottom:calc(230px + env(safe-area-inset-bottom,0px))!important}
 }
 
-/* LOW Odalar keşif ekranı */
+\n.low-rooms-top-icon svg,.low-room-search-input-wrap svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}\n.low-room-search-page{padding:20px!important}\n.low-room-search-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 22px}\n.low-room-search-head button{border:0;background:none;color:inherit;font-size:32px;width:40px;text-align:left}\n.low-room-search-head h1{font-size:20px;margin:0}\n.low-room-search-head span{width:40px}\n.low-room-search-input-wrap{display:flex;align-items:center;gap:11px;padding:13px 15px;border-radius:14px;background:#171222;border:1px solid rgba(190,160,255,.18)}\n.low-room-search-input-wrap svg{color:#c99cff;flex:none}\n.low-room-search-input-wrap input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#fff;font:inherit;font-size:14px}\n.low-room-search-results{padding:22px 4px;color:var(--muted);font-size:12px}\n\n/* LOW Odalar keşif ekranı */
 .low-rooms-page{padding-top:25px!important}
 .low-rooms-top{display:flex;align-items:center;justify-content:center;position:relative;padding:8px 2px 22px}
 .low-rooms-top h1{font-size:30px;letter-spacing:-1px;margin:9px 0 5px;text-align:center}
 .low-rooms-top p{font-size:12px;line-height:1.5;color:var(--muted);margin:0;max-width:265px}
-.low-rooms-top-icon{position:absolute;right:2px;width:54px;height:54px;border-radius:19px;display:grid;place-items:center;font-size:27px;color:#f1d9ff;background:linear-gradient(145deg,#a75be7,#512c87);box-shadow:0 8px 30px #9b5cff38}
+.low-rooms-top-icon{position:absolute;right:2px;width:44px;height:44px;border:0;background:transparent;display:grid;place-items:center;color:#d8c6ed;cursor:pointer;height:54px;border-radius:19px;display:grid;place-items:center;font-size:27px;color:#f1d9ff;background:linear-gradient(145deg,#a75be7,#512c87);box-shadow:0 8px 30px #9b5cff38}
 .low-room-search{display:flex;align-items:center;gap:12px;padding:13px 15px;border-radius:16px;background:#171222;border:1px solid rgba(190,160,255,.14);color:#d8c6ed}
 .low-room-search>span:first-child{font-size:25px;color:#c99cff}
 .low-room-search b,.low-room-search small{display:block}
@@ -749,7 +749,7 @@ body.is-authenticated .bottom-nav[hidden],
 <section id="roomsPage" class="screen standalone-page low-rooms-page">
   <div class="low-rooms-top">
     <h1>Odalar</h1>
-    <div class="low-rooms-top-icon">♫</div>
+    <button type="button" class="low-rooms-top-icon" onclick="navigate(\'roomSearchPage\')" aria-label="Oda ara" title="Oda ara"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.7"></circle><path d="m16 16 4.2 4.2"></path></svg></button>
   </div>
   <div class="low-room-search"><span>⌕</span><div><b>Oda ara</b><small>İsim veya konuya göre keşfet</small></div><span class="low-room-search-arrow">›</span></div>
   <div class="low-room-categories" aria-label="Oda kategorileri">
@@ -770,6 +770,11 @@ body.is-authenticated .bottom-nav[hidden],
     <div><span class="low-room-type-icon music">♫</span><b>Müzik odası</b><small>Müzik üzerine buluş.</small></div>
     <div><span class="low-room-type-icon game">🎮</span><b>Oyun odası</b><small>Eğlenceye katıl.</small></div>
   </div>
+</section>
+<section id="roomSearchPage" class="screen standalone-page low-room-search-page" aria-label="Oda ara">
+  <header class="low-room-search-head"><button type="button" onclick="navigate(\'rooms\')" aria-label="Geri">‹</button><h1>Oda ara</h1><span></span></header>
+  <div class="low-room-search-input-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.7"></circle><path d="m16 16 4.2 4.2"></path></svg><input id="lowRoomSearchInput" type="search" placeholder="Oda adı veya konu ara..." autocomplete="off"></div>
+  <div class="low-room-search-results" id="lowRoomSearchResults"><p>Aramak istediğin oda adını veya konuyu yaz.</p></div>
 </section>
 <section id="messagesPage" class="screen standalone-page">
   <div class="standalone-head messages-page-head people-page-head"><button type="button" onclick="navigate('home')" aria-label="Geri">‹</button><h1>Chats</h1><button type="button" class="messages-search-open" onclick="openMessageSearchPage()" aria-label="Ara" title="Ara"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.7"></circle><path d="m16 16 4.2 4.2"></path></svg></button></div>
@@ -1485,7 +1490,7 @@ function lowSettingsItem(name){ if(name==="Hesap ve güvenlik"){navigate("editPa
 function lowClearCache(){ try{ const keys=Object.keys(localStorage); keys.filter(k=>k.startsWith("low_cache_")).forEach(k=>localStorage.removeItem(k)); }catch(e){} alert("LOW önbelleği temizlendi."); }
 function navigate(route,options={}) {
   if(route!=="profile"||!options.memberId)restoreMemberActionBar();
-  const valid = ["discover","rooms","messages","me","friends","profile","home","editPage","settingsPage","following","followers","favorites","goldLoadPage","goldHistoryPage","visitorsPage","lowNotificationSettingsPage","lowLanguagePage","lowChatSettingsPage"];
+  const valid = ["discover","rooms","messages","me","friends","profile","home","editPage","settingsPage","following","followers","favorites","goldLoadPage","goldHistoryPage","visitorsPage","lowNotificationSettingsPage","lowLanguagePage","lowChatSettingsPage","roomSearchPage"];
   if (!valid.includes(route)) route = "discover";
   const nextState={lowRoute:route,lowMemberId:options.memberId||null,lowReturnRoute:options.returnRoute||null};
   if(options.fromHistory){history.replaceState(nextState,"",location.href);}
@@ -1497,7 +1502,7 @@ function navigate(route,options={}) {
     }else history.replaceState(nextState,"",location.href);
   }
   try { localStorage.setItem("low_last_route", route); } catch (_) {}
-  const targetId = ["following","followers","favorites"].includes(route) ? "socialListPage" : route === "friends" ? "friendsPage" : route === "messages" ? "messagesPage" : route === "rooms" ? "roomsPage" : route === "discover" ? "home" : route === "me" ? "mePage" : route === "editPage" ? "profile" : route;
+  const targetId = ["following","followers","favorites"].includes(route) ? "socialListPage" : route === "friends" ? "friendsPage" : route === "messages" ? "messagesPage" : route === "rooms" ? "roomsPage" : route === "roomSearchPage" ? "roomSearchPage" : route === "discover" ? "home" : route === "me" ? "mePage" : route === "editPage" ? "profile" : route;
   const screens = ["auth","home","roomsPage","mePage","friendsPage","messagesPage","profile","socialListPage","goldLoadPage","goldHistoryPage","visitorsPage","settingsPage","lowNotificationSettingsPage","lowLanguagePage","lowChatSettingsPage"];
   screens.forEach(id => {
     const screen = $(id);
