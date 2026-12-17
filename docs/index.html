@@ -463,6 +463,16 @@ body.is-authenticated .bottom-nav[hidden],
 }
 </style>
 
+
+<style id="gift-gold-balance-visual">
+.gift-wallet-strip .gift-wallet-label{display:inline-flex;align-items:center;gap:7px;font-weight:800;color:#e8d8b6;white-space:nowrap}
+.gift-wallet-strip .gift-wallet-label img,.gift-tab-gold-icon{width:25px;height:20px;object-fit:contain;vertical-align:middle;filter:drop-shadow(0 2px 3px #0007)}
+.gift-tab-gold-icon{width:19px;height:15px;margin-right:3px}
+.gift-choice .gift-gold-price{display:inline-flex;align-items:center;justify-content:center;gap:3px;color:#f2d28a;white-space:nowrap}
+.gift-choice .gift-gold-price img{width:18px;height:14px;object-fit:contain}
+.coin-package-card .coin-package-gold{display:flex;align-items:center;gap:7px;color:#f3d58d;font-size:19px}
+.coin-package-card .coin-package-gold img{width:30px;height:23px;object-fit:contain}
+</style>
 </head>
 <body><main class="shell">
 
@@ -693,17 +703,17 @@ body.is-authenticated .bottom-nav[hidden],
     <button type="button" class="chat-tool-button" id="chatEmojiButton" onclick="toggleChatEmoji()" aria-label="Emoji" title="Emoji">😊</button>
     <button type="button" class="chat-tool-button" id="chatImageButton" onclick="openChatImageMenu()" aria-label="Fotoğraf gönder" title="Fotoğraf"><svg class="chat-gallery-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="9.5" r="1.7" fill="currentColor"/><path d="m5.5 17 4.2-4.1a1.5 1.5 0 0 1 2.1 0l1.5 1.5 1.6-1.6a1.5 1.5 0 0 1 2.1 0l2 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <input id="chatMessageInput" type="text" placeholder="Bir şeyler yaz..." autocomplete="off" enterkeyhint="send" aria-label="Mesaj yaz" onfocus="closeChatEmojiPicker()" oninput="updateChatComposer()">
-    <button type="button" class="chat-tool-button chat-gift-button" id="chatGiftButton" onclick="openChatGiftPanel()" aria-label="Hediye gönder" title="Jetonlu hediye">🎁</button>
+    <button type="button" class="chat-tool-button chat-gift-button" id="chatGiftButton" onclick="openChatGiftPanel()" aria-label="Hediye gönder" title="Altınla hediye gönder">🎁</button>
     <button type="submit" id="chatSendButton" aria-label="Gönder" title="Gönder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.8 21 12 4 19.2l2-6.1 8-1.1-8-1.1L4 4.8Z" fill="currentColor"/></svg></button>
   </form>
   <div class="gift-sheet-backdrop" id="chatGiftBackdrop" hidden onclick="if(event.target===this)closeChatGiftPanel()">
     <section class="gift-sheet" role="dialog" aria-modal="true" aria-labelledby="giftSheetTitle">
       <div class="gift-sheet-grabber"></div>
-      <div class="gift-sheet-head"><div><h3 id="giftSheetTitle">Hediye gönder</h3><p>Sevdiğin kişiye jetonlu hediye gönder.</p></div><button type="button" onclick="closeChatGiftPanel()" aria-label="Kapat">×</button></div>
-      <div class="gift-wallet-strip"><span>🪙 Jeton bakiyen</span><strong id="giftWalletBalance">…</strong><button type="button" onclick="showCoinPackages()">Jeton yükle</button></div>
-      <div class="gift-sheet-tabs"><button type="button" class="active" id="giftTabButton" onclick="showGiftCatalog()">🎁 Hediyeler</button><button type="button" id="coinTabButton" onclick="showCoinPackages()">🪙 Jeton yükle</button></div>
+      <div class="gift-sheet-head"><div><h3 id="giftSheetTitle">Hediye gönder</h3><p>Sevdiğin kişiye altın kullanarak hediye gönder.</p></div><button type="button" onclick="closeChatGiftPanel()" aria-label="Kapat">×</button></div>
+      <div class="gift-wallet-strip"><span class="gift-wallet-label"><img src="gold-bullion.webp" alt=""> Altın bakiyen</span><strong id="giftWalletBalance">…</strong><button type="button" onclick="showCoinPackages()">Altın yükle</button></div>
+      <div class="gift-sheet-tabs"><button type="button" class="active" id="giftTabButton" onclick="showGiftCatalog()">🎁 Hediyeler</button><button type="button" id="coinTabButton" onclick="showCoinPackages()"><img class="gift-tab-gold-icon" src="gold-bullion.webp" alt=""> Altın yükle</button></div>
       <div id="giftCatalogPanel"><div class="gift-grid" id="chatGiftGrid"><div class="gift-loading">Hediyeler yükleniyor…</div></div><button type="button" class="gift-send-button" id="sendSelectedGiftButton" disabled onclick="sendSelectedChatGift()">Hediye seç</button></div>
-      <div id="coinPackagesPanel" hidden><div class="coin-packages-grid" id="coinPackagesGrid"></div><p class="coin-payment-note">Jeton satın alma işlemi, güvenli ödeme sağlayıcısı bağlandıktan sonra açılacak.</p></div>
+      <div id="coinPackagesPanel" hidden><div class="coin-packages-grid" id="coinPackagesGrid"></div><p class="coin-payment-note">Altın satın alma işlemi, güvenli ödeme sağlayıcısı bağlandıktan sonra açılacak.</p></div>
       <div class="gift-sheet-status" id="giftSheetStatus" role="status"></div>
     </section>
   </div>
@@ -2211,7 +2221,7 @@ async function refreshCoinWallet(){
   const {data,error}=await client.rpc("get_my_coin_balance");
   if(error)throw error;
   const balance=Number(data)||0;
-  $("giftWalletBalance").textContent=balance.toLocaleString("tr-TR")+" 🪙";
+  $("giftWalletBalance").textContent=balance.toLocaleString("tr-TR")+" ALTIN";
   return balance;
 }
 async function openChatGiftPanel(){
@@ -2242,14 +2252,14 @@ function renderChatGiftCatalog(){
     button.onclick=()=>selectChatGift(gift.id);
     const emoji=document.createElement("span");emoji.className="gift-choice-emoji";emoji.textContent=gift.emoji;
     const name=document.createElement("strong");name.textContent=gift.name;
-    const price=document.createElement("small");price.textContent=Number(gift.coin_price).toLocaleString("tr-TR")+" 🪙";
+    const price=document.createElement("small");price.className="gift-gold-price";const gold=document.createElement("img");gold.src="gold-bullion.webp";gold.alt="";price.append(gold,document.createTextNode(Number(gift.coin_price).toLocaleString("tr-TR")+" ALTIN"));
     button.append(emoji,name,price);grid.appendChild(button);
   });
 }
 function selectChatGift(id){
   chatSelectedGiftId=id;const gift=chatGiftCatalogCache.find(x=>x.id===id);
   renderChatGiftCatalog();
-  const button=$("sendSelectedGiftButton");button.disabled=!gift;button.textContent=gift?gift.name+" gönder · "+Number(gift.coin_price).toLocaleString("tr-TR")+" 🪙":"Hediye seç";
+  const button=$("sendSelectedGiftButton");button.disabled=!gift;button.textContent=gift?gift.name+" gönder · "+Number(gift.coin_price).toLocaleString("tr-TR")+" ALTIN":"Hediye seç";
 }
 async function sendSelectedChatGift(){
   const gift=chatGiftCatalogCache.find(x=>x.id===chatSelectedGiftId);if(!gift||!activeConversationId)return;
@@ -2261,7 +2271,7 @@ async function sendSelectedChatGift(){
     if(messageError)throw messageError;
     const empty=$("chatMessages").querySelector(".empty-state");if(empty)empty.remove();
     chatMessageCache.set(message.id,message);await renderMessage(message);$("chatMessages").scrollTop=$("chatMessages").scrollHeight;
-    $("giftWalletBalance").textContent=Number(data.balance).toLocaleString("tr-TR")+" 🪙";
+    $("giftWalletBalance").textContent=Number(data.balance).toLocaleString("tr-TR")+" ALTIN";
     setGiftStatus("Hediye gönderildi! 🎉");chatSelectedGiftId=null;
     button.textContent="Hediye gönderildi";button.disabled=true;
     setTimeout(closeChatGiftPanel,850);
@@ -2280,7 +2290,7 @@ function renderCoinPackages(){
   chatCoinPackagesCache.forEach((pack,index)=>{
     const card=document.createElement("div");card.className="coin-package-card"+(index===1?" popular":"");
     const name=document.createElement("strong");name.textContent=pack.name;
-    const coins=document.createElement("b");coins.textContent=Number(pack.coins).toLocaleString("tr-TR")+" 🪙";
+    const coins=document.createElement("b");coins.className="coin-package-gold";const gold=document.createElement("img");gold.src="gold-bullion.webp";gold.alt="";coins.append(gold,document.createTextNode(Number(pack.coins).toLocaleString("tr-TR")+" ALTIN"));
     const note=document.createElement("small");note.textContent="Fiyat belirlenecek";
     card.append(name,coins,note);grid.appendChild(card);
   });
