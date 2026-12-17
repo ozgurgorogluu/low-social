@@ -320,13 +320,7 @@ body.is-authenticated .bottom-nav[hidden],
 .gift-message-visual{font-size:46px;line-height:1.3;filter:drop-shadow(0 4px 9px #0008)}
 .gift-message-bubble strong{display:block;font-size:14px;margin-top:4px}.gift-message-bubble small{display:block;font-size:10px;opacity:.75;margin-top:5px}
 @media(max-width:380px){.gift-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-</style>
-<style id="inbox-search-left-of-messages">
-#messagesInbox .message-inbox-tab-group:first-child{gap:10px!important}
-#messagesInbox .inbox-inline-search{position:static!important;flex:0 0 34px!important;width:34px!important;height:34px!important;display:grid!important;place-items:center!important;padding:0!important;margin:0 1px 0 0!important;border:0!important;border-radius:10px!important;background:rgba(201,156,255,.10)!important;color:#d9b8ff!important;box-shadow:none!important}
-#messagesInbox .inbox-inline-search svg{width:20px;height:20px;display:block;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
-</style>
-</head>
+</style></head>
 <body><main class="shell">
 
 <section id="auth" class="screen active">
@@ -379,10 +373,10 @@ body.is-authenticated .bottom-nav[hidden],
   <div class="feed-empty"><div class="feed-orb">🎙</div><h3>Odalar çok yakında</h3><p>Canlı sesli ve görüntülü odalar üzerinde çalışıyoruz. Hazır olduğunda burada seni bekliyor olacak.</p></div>
 </section>
 <section id="messagesPage" class="screen standalone-page">
-  <div class="standalone-head messages-page-head people-page-head"><button type="button" onclick="navigate('home')" aria-label="Geri">‹</button><h1>Chats</h1></div>
+  <div class="standalone-head messages-page-head people-page-head"><button type="button" onclick="navigate('home')" aria-label="Geri">‹</button><h1>Chats</h1><button type="button" class="messages-search-open" onclick="openMessageSearchPage()" aria-label="Ara" title="Ara"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.7"></circle><path d="m16 16 4.2 4.2"></path></svg></button></div>
   <div class="card" id="messagesPageCard"><div class="chat-panel" id="messagesPanel">
 <div id="messagesInbox">
-  <div class="message-inbox-tabs" role="tablist" aria-label="Mesaj listesi"><div class="message-inbox-tab-group"><button type="button" class="messages-search-open inbox-inline-search" onclick="openMessageSearchPage()" aria-label="Ara" title="Ara"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.7"></circle><path d="m16 16 4.2 4.2"></path></svg></button><button type="button" class="message-inbox-tab active" id="messageTabAll" role="tab" aria-selected="true" onclick="setMessageInboxTab('all')">Mesajlar</button><button type="button" class="message-inbox-tab" id="messageTabFollowing" role="tab" aria-selected="false" onclick="setMessageInboxTab('following')">Takip</button></div><div class="message-inbox-tab-group"><button type="button" class="message-inbox-tab" id="messageTabOnline" role="tab" aria-selected="false" onclick="setMessageInboxTab('online')">Çevrimiçi</button><button type="button" class="message-inbox-tab" id="messageTabEveryone" role="tab" aria-selected="false" onclick="setMessageInboxTab('all')">Hepsi</button></div></div>
+  <div class="message-inbox-tabs" role="tablist" aria-label="Mesaj listesi"><div class="message-inbox-tab-group"><button type="button" class="message-inbox-tab active" id="messageTabAll" role="tab" aria-selected="true" onclick="setMessageInboxTab('all')">Mesajlar</button><button type="button" class="message-inbox-tab" id="messageTabFollowing" role="tab" aria-selected="false" onclick="setMessageInboxTab('following')">Takip</button></div><div class="message-inbox-tab-group"><button type="button" class="message-inbox-tab" id="messageTabOnline" role="tab" aria-selected="false" onclick="setMessageInboxTab('online')">Çevrimiçi</button><button type="button" class="message-inbox-tab" id="messageTabEveryone" role="tab" aria-selected="false" onclick="setMessageInboxTab('all')">Hepsi</button></div></div>
   
   <div id="messagePeopleRows" class="social-list-rows"><div class="empty-state">Mesaj atan kişiler yükleniyor…</div></div>
 </div>
