@@ -1773,6 +1773,7 @@ async function renderMessage(message){
 }
 let chatMediaRecorder=null,chatMediaStream=null,chatAudioChunks=[],chatRecordingBusy=false,chatMicPermissionDenied=false;
 let chatMicRetryApproved=false;
+let chatMicRetryAttempt=false;
 function updateChatComposer(){
   const hasText=!!$("chatMessageInput")?.value.trim();
   const form=$("chatComposeForm");
@@ -1840,7 +1841,7 @@ function showChatMicSettingsHelp(){
     help.hidden=true;
     help.innerHTML='<div class="chat-mic-settings-card"><h3>Mikrofon iznini aç</h3><p>iPhone Ayarları’na girip Safari bölümünü aç. <b>Mikrofon</b> iznini etkinleştir veya site için izin ver. Sonra LOW uygulamasına dönüp yeniden dene.</p><button type="button" id="chatMicSettingsRetry">Tekrar dene</button><button type="button" id="chatMicSettingsClose">Kapat</button></div>';
     document.body.appendChild(help);
-    $("chatMicSettingsRetry").addEventListener("click",()=>{help.hidden=true;chatMicPermissionDenied=false;chatMicRetryApproved=true;toggleChatRecording();});
+    $("chatMicSettingsRetry").addEventListener("click",()=>{help.hidden=true;chatMicPermissionDenied=false;chatMicRetryApproved=true;chatMicRetryAttempt=true;toggleChatRecording();});
     $("chatMicSettingsClose").addEventListener("click",()=>{help.hidden=true;});
   }
   help.hidden=false;
@@ -1851,7 +1852,7 @@ function showChatMicRetryPrompt(){
     prompt=document.createElement("div");prompt.id="chatMicRetryPrompt";prompt.className="chat-mic-retry";
     prompt.innerHTML='<p>Mikrofon erişimini tekrar denemek istiyor musun?</p><div class="chat-mic-retry-actions"><button type="button" id="chatMicRetryAccept">Kabul et</button><button type="button" id="chatMicRetryCancel">İptal et</button></div>';
     const form=$("chatComposeForm");form?.parentNode?.insertBefore(prompt,form);
-    $("chatMicRetryAccept").addEventListener("click",()=>{prompt.hidden=true;chatMicRetryApproved=true;toggleChatRecording();});
+    $("chatMicRetryAccept").addEventListener("click",()=>{prompt.hidden=true;chatMicRetryApproved=true;chatMicRetryAttempt=true;toggleChatRecording();});
     $("chatMicRetryCancel").addEventListener("click",()=>{prompt.hidden=true;});
   }
   prompt.hidden=false;
@@ -1900,8 +1901,9 @@ async function toggleChatRecording(){
     const denied=error?.name==="NotAllowedError"||error?.name==="SecurityError"||/denied|not allowed|permission/i.test(error?.message||"");
     if(denied)chatMicPermissionDenied=true;
     const message=denied?"Mikrofon izni gerekli. Tekrar denemek için mikrofona yeniden dokun. İzin daha önce reddedildiyse iPhone ayarlarından aç.":"Mikrofon açılamadı. Tekrar denemek için mikrofona yeniden dokun.";
-    if(denied&&chatMicRetryApproved){showChatMicSettingsHelp();}
+    if(denied&&chatMicRetryAttempt){showChatMicSettingsHelp();}
     else chatNotice(message,true);
+    chatMicRetryAttempt=false;
     const toast=$("chatToast");
     setTimeout(()=>{if(toast?.textContent===message)toast.style.display="none";},3800);
   }
