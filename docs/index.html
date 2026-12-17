@@ -1856,7 +1856,7 @@ async function loadChatMessages(){
   if(error)throw error;
   $("chatMessages").replaceChildren();
   if(!data?.length){$("chatMessages").innerHTML='<div class="empty-state">Henüz mesaj yok. İlk mesajı sen gönder.</div>';return;}
-  data.forEach(renderMessage);
+  for(const message of data) await renderMessage(message);
   $("chatMessages").scrollTop=$("chatMessages").scrollHeight;
 }
 async function loadChatProfilePhotos(userId,mainAvatarUrl){
@@ -1992,7 +1992,7 @@ async function openChat(friend,options={}){
   const cachedPerson=messagePeopleCache.find(p=>p.id===friend.id);if(cachedPerson)cachedPerson.unreadCount=0;
   await loadChatMessages();
   chatChannel=client.channel("low-chat-"+conversationId)
-    .on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"conversation_id=eq."+conversationId},payload=>{
+    .on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"conversation_id=eq."+conversationId},async payload=>{
       const msg=payload.new;
       if(msg.sender_id!==currentUser.id && activeConversationId===conversationId){
         const empty=$("chatMessages").querySelector(".empty-state");if(empty)empty.remove();
@@ -2068,7 +2068,7 @@ async function sendMemberHello(){
       }).select("id,sender_id,body,message_type,created_at").single();
       if(error)throw error;
       const empty=$("chatMessages").querySelector(".empty-state");if(empty)empty.remove();
-      renderMessage(data);
+      await renderMessage(data);
       $("chatMessages").scrollTop=$("chatMessages").scrollHeight;
       memberProfileConversationId=activeConversationId;
     }
