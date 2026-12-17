@@ -2373,6 +2373,8 @@ body.low-chat-keyboard-open #messagesPage.chat-active #chatView .toast:empty{
 #chatView .chat-compose{gap:5px!important;overflow:hidden;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center;direction:ltr!important}
 #chatView .chat-compose #chatMessageInput{order:1;text-align:left!important;direction:ltr!important}
 #chatView .chat-compose #chatVoiceButton{order:2}
+#chatView .chat-compose:not(.has-text) #chatVoiceButton{margin-left:auto!important}
+#chatView .chat-compose.has-text #chatSendButton{margin-left:auto!important}
 #chatView .chat-compose #chatEmojiButton{order:3}
 #chatView .chat-compose #chatImageButton{order:4}
 #chatView .chat-compose #chatSendButton{order:5}
