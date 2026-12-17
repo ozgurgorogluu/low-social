@@ -2330,9 +2330,8 @@ async function openChat(friend,options={}){
     }
     const vip=Math.max(0,Math.min(5,Number(chatProfile?.vip_level)||0));
     const vipEl=document.createElement("span");vipEl.className="chat-person-vip";vipEl.textContent="♛ VIP "+vip;factsEl.append(vipEl);
-    const lastLabel=memberLastActiveLabel(chatProfile?.last_seen_at);
-    presenceEl.textContent=lastLabel==="online"?"● Çevrim içi":lastLabel;
-    presenceEl.className="chat-person-presence "+(lastLabel==="online"?"online":"offline");
+    presenceEl.textContent="";
+    presenceEl.hidden=true;
     const place=[chatProfile?.country,chatProfile?.city].filter(Boolean).join(" · ");
     locationEl.textContent=(chatProfile?.country?countryFlag(chatProfile.country)+" ":"")+(place||"Konum belirtilmedi");
   }catch(profileError){console.warn("Sohbet kişi bilgileri yüklenemedi:",profileError);}
