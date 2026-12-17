@@ -214,6 +214,23 @@ body.is-authenticated .bottom-nav{display:flex}
 
 .special-upload-progress{position:fixed;left:16px;right:16px;bottom:22px;z-index:9999;padding:14px 16px;border:1px solid #725b91;border-radius:14px;background:#171321;color:#fff;box-shadow:0 8px 30px #0008}
 .special-upload-progress[hidden]{display:none!important}.special-upload-progress-head{display:flex;justify-content:space-between;gap:12px;margin-bottom:9px;font-size:13px}.special-upload-progress-track{height:8px;border-radius:99px;background:#393044;overflow:hidden}.special-upload-progress-fill{height:100%;width:0;background:linear-gradient(90deg,#9b78d1,#d6b8ff);transition:width .18s}
+
+/* Member profile action bar */
+.member-profile-actions{display:none;gap:7px;margin:18px 0 4px;align-items:stretch}
+#profile.viewing-member .member-profile-actions{display:flex}
+.member-profile-actions button{flex:1;min-width:0;border:1px solid #704a98;border-radius:13px;padding:12px 5px;background:#241832;color:#f1e5ff;font-size:11px;font-weight:850}
+.member-profile-actions .hello-action{background:linear-gradient(110deg,#8547cf,#b34ed0);border:0}
+.member-profile-actions button:disabled{opacity:.55}
+.call-modal{position:fixed;inset:0;z-index:1200;background:rgba(4,3,9,.94);display:flex;align-items:center;justify-content:center;padding:22px}
+.call-modal[hidden]{display:none!important}
+.call-card{width:min(100%,390px);padding:24px;border:1px solid #75509a;border-radius:25px;background:linear-gradient(150deg,#211832,#100d18);text-align:center;box-shadow:0 20px 80px #000a}
+.call-avatar{width:100px;height:100px;margin:8px auto 18px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#c17aff,#6030a6);font-size:35px;font-weight:900}
+.call-avatar img{width:100%;height:100%;object-fit:cover}
+.call-card h2{font-size:22px;margin:8px 0}.call-card p{font-size:12px;color:#b8abc9;margin:8px 0 20px}
+.call-card video{width:100%;max-height:42vh;object-fit:cover;border-radius:16px;background:#050408;margin:8px 0}
+.call-controls{display:flex;gap:10px;justify-content:center;margin-top:18px}
+.call-controls button{border:0;border-radius:14px;padding:13px 17px;color:#fff;background:#68409a;font-weight:850}
+.call-controls .call-danger{background:#b53656}.call-controls .call-accept{background:#238b5b}
 </style>
 </head>
 <body><main class="shell">
@@ -318,8 +335,32 @@ body.is-authenticated .bottom-nav{display:flex}
     <input id="specialAlbumPhotoInput" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden onchange="uploadSpecialAlbumPhotos(this)">
     <div class="special-album-toast" id="specialAlbumToast" role="status" aria-live="polite"></div>
   </section>
+  <div class="member-profile-actions" id="memberProfileActions">
+    <button type="button" onclick="showCallChoices()">📞 Ara</button>
+    <button type="button" id="memberFollowButton" onclick="toggleMemberFollow()">Takip Et</button>
+    <button type="button" id="memberMessageButton" onclick="openMemberExistingChat()">Mesaj</button>
+    <button type="button" class="hello-action" id="memberHelloButton" onclick="sendMemberHello()">👋 Hello</button>
+  </div>
 </div>
 </section>
+<div class="call-modal" id="callModal" hidden>
+  <div class="call-card">
+    <div class="call-avatar" id="callAvatar">LOW</div>
+    <h2 id="callName">LOW Üyesi</h2>
+    <p id="callStatus">Arama hazırlanıyor…</p>
+    <video id="remoteCallVideo" autoplay playsinline></video>
+    <video id="localCallVideo" autoplay playsinline muted></video>
+    <div class="call-controls" id="incomingCallControls" hidden>
+      <button type="button" class="call-accept" onclick="acceptIncomingCall()">Kabul Et</button>
+      <button type="button" class="call-danger" onclick="rejectIncomingCall()">Reddet</button>
+    </div>
+    <div class="call-controls" id="activeCallControls" hidden>
+      <button type="button" onclick="toggleCallMute()" id="callMuteButton">Mikrofonu Kapat</button>
+      <button type="button" onclick="toggleCallCamera()" id="callCameraButton">Kamerayı Kapat</button>
+      <button type="button" class="call-danger" onclick="endActiveCall()">Kapat</button>
+    </div>
+  </div>
+</div>
 <div class="footer">LOW SOCIAL · MADE TO CONNECT</div></main>
 <nav class="bottom-nav" id="bottomNav" aria-label="Ana gezinme">
   <button type="button" data-route="discover" class="active" onclick="navigate('discover')"><span>⌕</span>Keşfet</button>
@@ -434,6 +475,7 @@ async function showProfile(user) {
   const {error:presenceSaveError}=await client.from("profiles").upsert(presencePatch,{onConflict:"id"});
   if(presenceSaveError)console.warn("Aktiflik bilgisi güncellenemedi:",presenceSaveError.message);
   startPresenceTracking(user.id);
+  startIncomingCallPolling();
   await loadSpecialAlbums();
   $("homeAvatar").innerHTML = "";
   if (avatarUrl) { const homeImg = document.createElement("img"); homeImg.src = avatarUrl; homeImg.alt = ""; $("homeAvatar").appendChild(homeImg); }
@@ -635,6 +677,8 @@ async function openMemberProfile(userId){
     $("publicHeight").textContent="Belirtilmedi";$("publicWeight").textContent="Belirtilmedi";
     $("publicNationality").textContent=[person.country,person.city].filter(Boolean).join(" · ")||"Konum belirtilmedi";
     $("specialAlbumsSection").style.display="none";
+    activeMemberProfile=person;
+    await refreshMemberProfileActions(person);
   }catch(error){$("profileName").textContent="Profil açılamadı";$("profileHint").textContent=error.message||"Bir hata oluştu.";$("publicNickname").textContent="";}
 }
 async function loadMemberAvatarGallery(userId,mainAvatarUrl){
@@ -665,7 +709,7 @@ function closeMemberPhotoViewer(){
   $("memberPhotoViewer").hidden=true;$("memberPhotoViewerImage").removeAttribute("src");
 }
 function closeMemberProfile(){
-  viewingMemberProfileId=null;$("profile").classList.remove("viewing-member");$("memberProfileBack").hidden=true;$("specialAlbumsSection").style.display="";
+  viewingMemberProfileId=null;activeMemberProfile=null;$("profile").classList.remove("viewing-member");$("memberProfileBack").hidden=true;$("specialAlbumsSection").style.display="";
   navigate(profileReturnRoute||"friends");
 }
 function openProfileView() {
@@ -1370,11 +1414,14 @@ async function loadChatMessages(){
 }
 async function openChat(friend){
   if(!currentUser||!friend?.id)return;
-  const {data:friendship,error:friendError}=await client.from("friend_requests").select("id")
-    .eq("status","accepted")
-    .or("and(sender_id.eq."+currentUser.id+",receiver_id.eq."+friend.id+"),and(sender_id.eq."+friend.id+",receiver_id.eq."+currentUser.id+")").limit(1);
-  if(friendError)throw friendError;
-  if(!friendship?.length)throw new Error("Mesajlaşmak için önce arkadaş olmalısınız.");
+  const allowNonFriend=arguments[1]?.allowNonFriend===true;
+  if(!allowNonFriend){
+    const {data:friendship,error:friendError}=await client.from("friend_requests").select("id")
+      .eq("status","accepted")
+      .or("and(sender_id.eq."+currentUser.id+",receiver_id.eq."+friend.id+"),and(sender_id.eq."+friend.id+",receiver_id.eq."+currentUser.id+")").limit(1);
+    if(friendError)throw friendError;
+    if(!friendship?.length)throw new Error("Mesajlaşmak için önce arkadaş olmalısınız.");
+  }
   $("messagesPanel").classList.add("open");messagesPanelOpen=true;
   $("chatToast").style.display="none";
   $("chatTitle").textContent=friend.display_name||friend.username||"LOW Üyesi";
@@ -1436,6 +1483,188 @@ $("chatForm").addEventListener("submit",async event=>{
   }catch(error){chatNotice("Mesaj gönderilemedi: "+(error.message||"Hata"),true);}
   finally{button.disabled=false;}
 });
+
+
+let activeMemberProfile=null;
+let memberProfileConversationId=null;
+async function findMemberConversation(userId){
+  const {data:mine,error:mineError}=await client.from("conversation_members").select("conversation_id").eq("user_id",currentUser.id);
+  if(mineError)throw mineError;
+  const ids=(mine||[]).map(x=>x.conversation_id);
+  if(!ids.length)return null;
+  const {data:both,error}=await client.from("conversation_members").select("conversation_id,user_id").in("conversation_id",ids).eq("user_id",userId);
+  if(error)throw error;
+  return both?.[0]?.conversation_id||null;
+}
+async function refreshMemberProfileActions(person){
+  const follow=$("memberFollowButton"),message=$("memberMessageButton"),hello=$("memberHelloButton");
+  follow.disabled=true;message.disabled=true;hello.disabled=true;
+  try{
+    const [{data:followRow,error:followError},conversationId]=await Promise.all([
+      client.from("user_follows").select("following_id").eq("follower_id",currentUser.id).eq("following_id",person.id).maybeSingle(),
+      findMemberConversation(person.id)
+    ]);
+    if(followError)throw followError;
+    memberProfileConversationId=conversationId;
+    follow.textContent=followRow?"Takiptesin":"Takip Et";
+    message.style.display=conversationId?"block":"none";
+    hello.style.display=conversationId?"none":"block";
+  }catch(error){profileMessage("Profil işlemleri yüklenemedi: "+error.message,true);}
+  finally{follow.disabled=false;message.disabled=false;hello.disabled=false;}
+}
+async function toggleMemberFollow(){
+  if(!activeMemberProfile||!currentUser)return;
+  const b=$("memberFollowButton");b.disabled=true;
+  try{
+    const {data:row,error}=await client.from("user_follows").select("following_id").eq("follower_id",currentUser.id).eq("following_id",activeMemberProfile.id).maybeSingle();
+    if(error)throw error;
+    const result=row
+      ? await client.from("user_follows").delete().eq("follower_id",currentUser.id).eq("following_id",activeMemberProfile.id)
+      : await client.from("user_follows").insert({follower_id:currentUser.id,following_id:activeMemberProfile.id});
+    if(result.error)throw result.error;
+    b.textContent=row?"Takip Et":"Takiptesin";await loadSocialCounts();
+  }catch(error){profileMessage("Takip işlemi yapılamadı: "+error.message,true);}
+  finally{b.disabled=false;}
+}
+async function openMemberExistingChat(){
+  if(!activeMemberProfile||!memberProfileConversationId)return;
+  try{await openChat(activeMemberProfile,{allowNonFriend:true});navigate("messages");}
+  catch(error){profileMessage("Sohbet açılamadı: "+error.message,true);}
+}
+async function sendMemberHello(){
+  if(!activeMemberProfile||!currentUser)return;
+  const b=$("memberHelloButton");b.disabled=true;
+  try{
+    await openChat(activeMemberProfile,{allowNonFriend:true});
+    if(memberProfileConversationId===null){
+      const {data,error}=await client.from("messages").insert({conversation_id:activeConversationId,sender_id:currentUser.id,body:"Hello 👋",message_type:"text"}).select("id,sender_id,body,message_type,created_at").single();
+      if(error)throw error;
+      const empty=$("chatMessages").querySelector(".empty-state");if(empty)empty.remove();renderMessage(data);
+      memberProfileConversationId=activeConversationId;
+    }
+    navigate("messages");
+  }catch(error){profileMessage("Hello gönderilemedi: "+error.message,true);}
+  finally{b.disabled=false;}
+}
+function showCallChoices(){
+  if(!activeMemberProfile)return;
+  const choice=window.prompt("Arama türünü seç:\n1 - Sesli Ara\n2 - Görüntülü Ara","1");
+  if(choice==="1")startOutgoingCall("audio");
+  else if(choice==="2")startOutgoingCall("video");
+}
+let activeCall=null,callPeer=null,localCallStream=null,callSignalChannel=null,callPollTimer=null,incomingCallId=null,lastCallSignalId=0;
+async function startOutgoingCall(type){
+  if(!activeMemberProfile||!currentUser)return;
+  try{
+    const {data:row,error}=await client.from("call_sessions").insert({caller_id:currentUser.id,callee_id:activeMemberProfile.id,call_type:type,status:"ringing"}).select("*").single();
+    if(error)throw error;
+    activeCall=row;await prepareCallPeer(true);
+    $("callName").textContent=activeMemberProfile.display_name||activeMemberProfile.username||"LOW Üyesi";
+    $("callStatus").textContent=type==="video"?"Görüntülü arama yapılıyor…":"Sesli arama yapılıyor…";
+    $("callAvatar").textContent=($("callName").textContent||"L").charAt(0);
+    $("callModal").hidden=false;$("incomingCallControls").hidden=true;$("activeCallControls").hidden=false;
+    const offer=await callPeer.createOffer();await callPeer.setLocalDescription(offer);
+    await sendCallSignal("offer",offer);
+    startCallSignalPolling();
+    startCallStatusPolling();
+  }catch(error){await cleanupCall();profileMessage("Arama başlatılamadı: "+error.message,true);}
+}
+async function prepareCallPeer(isCaller){
+  localCallStream=await navigator.mediaDevices.getUserMedia({audio:true,video:activeCall.call_type==="video"});
+  $("localCallVideo").srcObject=localCallStream;$("localCallVideo").style.display=activeCall.call_type==="video"?"block":"none";
+  $("remoteCallVideo").style.display=activeCall.call_type==="video"?"block":"none";
+  callPeer=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun.cloudflare.com:3478"}]});
+  localCallStream.getTracks().forEach(track=>callPeer.addTrack(track,localCallStream));
+  callPeer.ontrack=e=>{$("remoteCallVideo").srcObject=e.streams[0];};
+  callPeer.onicecandidate=e=>{if(e.candidate)sendCallSignal("ice",e.candidate.toJSON()).catch(err=>console.warn(err));};
+}
+async function sendCallSignal(type,payload){
+  const recipient=activeCall.caller_id===currentUser.id?activeCall.callee_id:activeCall.caller_id;
+  const {error}=await client.from("call_signals").insert({call_id:activeCall.id,sender_id:currentUser.id,recipient_id:recipient,signal_type:type,payload});
+  if(error)throw error;
+}
+function startCallSignalPolling(){
+  if(callPollTimer)clearInterval(callPollTimer);
+  callPollTimer=setInterval(pollCallSignals,900);pollCallSignals();
+}
+async function pollCallSignals(){
+  if(!activeCall||!callPeer)return;
+  const {data,error}=await client.from("call_signals").select("id,sender_id,signal_type,payload").eq("call_id",activeCall.id).eq("recipient_id",currentUser.id).gt("id",lastCallSignalId).order("id",{ascending:true}).limit(50);
+  if(error){console.warn("Call signaling:",error.message);return;}
+  for(const signal of data||[]){
+    lastCallSignalId=Math.max(lastCallSignalId,signal.id);
+    try{
+      if(signal.signal_type==="offer"&& !callPeer.remoteDescription){
+        await callPeer.setRemoteDescription(new RTCSessionDescription(signal.payload));
+        const answer=await callPeer.createAnswer();await callPeer.setLocalDescription(answer);await sendCallSignal("answer",answer);
+      }else if(signal.signal_type==="answer"&&!callPeer.remoteDescription){
+        await callPeer.setRemoteDescription(new RTCSessionDescription(signal.payload));
+      }else if(signal.signal_type==="ice"&&callPeer.remoteDescription){
+        await callPeer.addIceCandidate(new RTCIceCandidate(signal.payload));
+      }
+    }catch(e){console.warn("Call signal işlenemedi:",e.message);}
+  }
+}
+function startCallStatusPolling(){
+  if(callSignalChannel)clearInterval(callSignalChannel);
+  callSignalChannel=setInterval(async()=>{
+    if(!activeCall)return;
+    const {data,error}=await client.from("call_sessions").select("status").eq("id",activeCall.id).maybeSingle();
+    if(error)return;
+    if(data?.status==="rejected"){ $("callStatus").textContent="Arama reddedildi.";setTimeout(cleanupCall,1000);}
+    if(data?.status==="ended"||data?.status==="missed"){ $("callStatus").textContent="Arama sona erdi.";setTimeout(cleanupCall,1000);}
+    if(data?.status==="accepted")$("callStatus").textContent="Bağlandı";
+  },1800);
+}
+async function pollIncomingCalls(){
+  if(!currentUser||activeCall||$("callModal")?.hidden===false)return;
+  const {data,error}=await client.from("call_sessions").select("*").eq("callee_id",currentUser.id).eq("status","ringing").order("created_at",{ascending:false}).limit(1);
+  if(error||!data?.length)return;
+  const call=data[0];incomingCallId=call.id;activeCall=call;
+  const {data:person}=await client.from("profiles").select("display_name,username,avatar_url").eq("id",call.caller_id).maybeSingle();
+  $("callName").textContent=person?.display_name||person?.username||"LOW Üyesi";
+  $("callStatus").textContent=call.call_type==="video"?"Görüntülü arama geliyor…":"Sesli arama geliyor…";
+  $("callAvatar").innerHTML=person?.avatar_url?'<img src="'+person.avatar_url+'" alt="">':"LOW";
+  $("remoteCallVideo").style.display=call.call_type==="video"?"block":"none";
+  $("localCallVideo").style.display="none";
+  $("callModal").hidden=false;$("incomingCallControls").hidden=false;$("activeCallControls").hidden=true;
+}
+async function acceptIncomingCall(){
+  if(!activeCall)return;
+  try{
+    const {error}=await client.from("call_sessions").update({status:"accepted",answered_at:new Date().toISOString()}).eq("id",activeCall.id);
+    if(error)throw error;
+    await prepareCallPeer(false);$("incomingCallControls").hidden=true;$("activeCallControls").hidden=false;
+    startCallSignalPolling();startCallStatusPolling();$("callStatus").textContent="Bağlanıyor…";
+  }catch(error){profileMessage("Arama kabul edilemedi: "+error.message,true);await cleanupCall();}
+}
+async function rejectIncomingCall(){
+  if(activeCall)await client.from("call_sessions").update({status:"rejected",ended_at:new Date().toISOString()}).eq("id",activeCall.id);
+  await cleanupCall();
+}
+async function endActiveCall(){
+  if(activeCall)await client.from("call_sessions").update({status:"ended",ended_at:new Date().toISOString()}).eq("id",activeCall.id);
+  await cleanupCall();
+}
+async function cleanupCall(){
+  if(callPollTimer)clearInterval(callPollTimer);callPollTimer=null;
+  if(callSignalChannel)clearInterval(callSignalChannel);callSignalChannel=null;
+  if(callPeer){callPeer.close();callPeer=null;}
+  if(localCallStream){localCallStream.getTracks().forEach(t=>t.stop());localCallStream=null;}
+  $("localCallVideo").srcObject=null;$("remoteCallVideo").srcObject=null;
+  $("callModal").hidden=true;activeCall=null;incomingCallId=null;lastCallSignalId=0;
+}
+function toggleCallMute(){
+  if(!localCallStream)return;const track=localCallStream.getAudioTracks()[0];if(track){track.enabled=!track.enabled;$("callMuteButton").textContent=track.enabled?"Mikrofonu Kapat":"Mikrofonu Aç";}
+}
+function toggleCallCamera(){
+  if(!localCallStream)return;const track=localCallStream.getVideoTracks()[0];if(track){track.enabled=!track.enabled;$("callCameraButton").textContent=track.enabled?"Kamerayı Kapat":"Kamerayı Aç";}
+}
+let incomingCallPoll=null;
+function startIncomingCallPolling(){
+  if(incomingCallPoll)clearInterval(incomingCallPoll);
+  incomingCallPoll=setInterval(pollIncomingCalls,4000);pollIncomingCalls();
+}
 
 async function signOut() {
   const { error } = await client.auth.signOut();
