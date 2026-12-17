@@ -371,6 +371,17 @@ body.is-authenticated .bottom-nav[hidden],
 .low-room-create b,.low-room-create small{display:block}
 .low-room-create b{font-size:12px}.low-room-create small{font-size:10px;color:#b9a9ca;margin-top:4px;line-height:1.4}
 .low-room-create>span{margin-left:auto;font-size:23px;color:#cba5f0}
+.low-room-create{width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.low-room-create-copy{display:block;min-width:0;flex:1}.low-room-create-copy b,.low-room-create-copy small{display:block}
+.low-room-create-page{padding-bottom:35px}.low-room-form-intro{font-size:12px;line-height:1.6;color:var(--muted);margin:4px 0 18px}
+.low-room-form{background:linear-gradient(155deg,#1a1529,#100d19);border:1px solid var(--line);border-radius:20px;padding:17px}
+.low-room-form>label{display:block;font-size:12px;color:#d5c9e4;margin:14px 0 7px}
+.low-room-form>input,.low-room-form>textarea,.low-room-form>select{width:100%;background:#0d0a16;color:#fff;border:1px solid #39304b;border-radius:11px;padding:12px;font:inherit;font-size:13px;outline:none}
+.low-room-form>textarea{min-height:86px;resize:vertical}
+.low-room-access{display:flex;gap:18px;flex-wrap:wrap}.low-room-access label{display:flex;align-items:center;gap:7px;font-size:12px;color:#ddd;margin:5px 0}
+.low-room-access input{width:auto;accent-color:#a66ae7}
+.low-room-submit{width:100%;border:0;border-radius:13px;padding:14px;margin-top:20px;background:linear-gradient(100deg,#9d5bdd,#6535a0);color:white;font-size:14px;font-weight:800}
+.low-room-form-note{font-size:10px;line-height:1.5;color:#a99bb9;margin:12px 2px 0}
 .low-room-coming-head{margin-bottom:12px}
 .low-room-types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 .low-room-types>div{min-width:0;padding:13px 9px;border-radius:16px;background:#15111f;border:1px solid rgba(190,160,255,.11)}
@@ -754,9 +765,9 @@ body.is-authenticated .bottom-nav[hidden],
   <div class="low-room-categories" aria-label="Oda kategorileri">
     <span class="selected">✦ Tümü</span><span>🎙 Sohbet</span><span>♫ Müzik</span><span>♡ Tanışma</span><span>🎮 Oyun</span>
   </div>
-  <div class="low-room-create">
-    <div class="low-room-create-icon">＋</div><div><b>Kendi odanı oluştur</b><small>Arkadaşlarını ve topluluğu sohbete davet et.</small></div><span>›</span>
-  </div>
+  <button type="button" class="low-room-create" onclick="navigate('roomCreatePage')">
+    <span class="low-room-create-icon">＋</span><span class="low-room-create-copy"><b>Kendi odanı oluştur</b><small>Arkadaşlarını ve topluluğu sohbete davet et.</small></span><span>›</span>
+  </button>
   <div class="low-room-section-head"><div><h2>Canlı odalar</h2><p>Şu anda devam eden sohbetler</p></div><span class="low-room-live-dot">● CANLI</span></div>
   <div class="low-room-empty">
     <div class="low-room-empty-art"><span>🎙</span><i>✦</i><i>♫</i></div>
@@ -769,6 +780,22 @@ body.is-authenticated .bottom-nav[hidden],
     <div><span class="low-room-type-icon music">♫</span><b>Müzik odası</b><small>Müzik üzerine buluş.</small></div>
     <div><span class="low-room-type-icon game">🎮</span><b>Oyun odası</b><small>Eğlenceye katıl.</small></div>
   </div>
+</section>
+<section id="roomCreatePage" class="screen standalone-page low-room-create-page">
+  <header class="low-room-search-head"><button type="button" onclick="navigate('rooms')" aria-label="Geri">‹</button><h1>Oda oluştur</h1><span></span></header>
+  <p class="low-room-form-intro">Yeni odanın bilgilerini doldur ve topluluğunu bir araya getir.</p>
+  <form id="lowRoomCreateForm" class="low-room-form" onsubmit="submitLowRoomCreate(event)">
+    <label for="lowRoomName">Oda adı *</label><input id="lowRoomName" name="name" maxlength="40" required placeholder="Örn. Gece sohbeti">
+    <label for="lowRoomTopic">Oda konusu *</label><input id="lowRoomTopic" name="topic" maxlength="60" required placeholder="Odanın ana konusu">
+    <label for="lowRoomDescription">Açıklama *</label><textarea id="lowRoomDescription" name="description" maxlength="300" required placeholder="Odanı kısaca tanıt..."></textarea>
+    <label for="lowRoomCategory">Oda kategorisi *</label><select id="lowRoomCategory" name="category" required><option value="">Kategori seç</option><option value="Sohbet">Sohbet</option><option value="Müzik">Müzik</option><option value="Tanışma">Tanışma</option><option value="Oyun">Oyun</option><option value="Diğer">Diğer</option></select>
+    <label for="lowRoomLanguage">Oda dili</label><select id="lowRoomLanguage" name="language"><option value="Türkçe">Türkçe</option><option value="İngilizce">İngilizce</option><option value="Diğer">Diğer</option></select>
+    <label for="lowRoomCapacity">Katılımcı sınırı</label><select id="lowRoomCapacity" name="capacity"><option value="10">10 kişi</option><option value="25" selected>25 kişi</option><option value="50">50 kişi</option><option value="100">100 kişi</option></select>
+    <label>Oda erişimi</label><div class="low-room-access"><label><input type="radio" name="visibility" value="public" checked> Herkese açık</label><label><input type="radio" name="visibility" value="private"> Özel oda</label></div>
+    <label for="lowRoomRules">Oda kuralları</label><textarea id="lowRoomRules" name="rules" maxlength="500" placeholder="Uyulmasını istediğin kuralları yaz..."></textarea>
+    <button type="submit" class="low-room-submit">Oda bilgilerini kaydet</button>
+    <p class="low-room-form-note">Canlı oda açılması ve katılımcıların bağlanması için oda sunucusu/veritabanı bağlantısı ayrıca gereklidir.</p>
+  </form>
 </section>
 <section id="roomSearchPage" class="screen standalone-page low-room-search-page" aria-label="Oda ara">
   <header class="low-room-search-head"><button type="button" onclick="navigate('rooms')" aria-label="Geri">‹</button><h1>Oda ara</h1><span></span></header>
@@ -1487,9 +1514,17 @@ function lowLoadSameGenderMessages(){const toggle=document.getElementById("lowSa
 function lowToggleSameGenderMessages(button){const enabled=button.getAttribute("aria-checked")!=="true";button.setAttribute("aria-checked",String(enabled));try{localStorage.setItem("low_setting_sameGenderMessages",String(enabled));}catch(e){alert("Sohbet tercihi kaydedilemedi.");button.setAttribute("aria-checked",String(!enabled));return;} }
 function lowSettingsItem(name){ if(name==="Hesap ve güvenlik"){navigate("editPage");return;} if(name==="Bildirim"){navigate("lowNotificationSettingsPage");lowLoadNotificationSettings();return;} if(name==="Dil"){navigate("lowLanguagePage");lowLoadLanguage();return;} if(name==="Sohbet ayarları"){navigate("lowChatSettingsPage");lowLoadSameGenderMessages();return;} alert(name+" ayarları yakında kullanıma açılacak."); }
 function lowClearCache(){ try{ const keys=Object.keys(localStorage); keys.filter(k=>k.startsWith("low_cache_")).forEach(k=>localStorage.removeItem(k)); }catch(e){} alert("LOW önbelleği temizlendi."); }
+function submitLowRoomCreate(event){
+  event.preventDefault();
+  const form=$("lowRoomCreateForm");
+  if(!form||!form.reportValidity())return;
+  const data=Object.fromEntries(new FormData(form).entries());
+  try{localStorage.setItem("low_room_create_draft",JSON.stringify(data));}catch(e){}
+  alert("Oda bilgilerin hazırlandı. Canlı oda açılması için oda sunucusu ve veritabanı bağlantısı henüz kurulmadığından oda şu an yayına alınmadı.");
+}
 function navigate(route,options={}) {
   if(route!=="profile"||!options.memberId)restoreMemberActionBar();
-  const valid = ["discover","rooms","messages","me","friends","profile","home","editPage","settingsPage","following","followers","favorites","goldLoadPage","goldHistoryPage","visitorsPage","lowNotificationSettingsPage","lowLanguagePage","lowChatSettingsPage","roomSearchPage"];
+  const valid = ["discover","rooms","messages","me","friends","profile","home","editPage","settingsPage","following","followers","favorites","goldLoadPage","goldHistoryPage","visitorsPage","lowNotificationSettingsPage","lowLanguagePage","lowChatSettingsPage","roomSearchPage","roomCreatePage"];
   if (!valid.includes(route)) route = "discover";
   const nextState={lowRoute:route,lowMemberId:options.memberId||null,lowReturnRoute:options.returnRoute||null};
   if(options.fromHistory){history.replaceState(nextState,"",location.href);}
@@ -1501,8 +1536,8 @@ function navigate(route,options={}) {
     }else history.replaceState(nextState,"",location.href);
   }
   try { localStorage.setItem("low_last_route", route); } catch (_) {}
-  const targetId = ["following","followers","favorites"].includes(route) ? "socialListPage" : route === "friends" ? "friendsPage" : route === "messages" ? "messagesPage" : route === "rooms" ? "roomsPage" : route === "roomSearchPage" ? "roomSearchPage" : route === "discover" ? "home" : route === "me" ? "mePage" : route === "editPage" ? "profile" : route;
-  const screens = ["auth","home","roomsPage","mePage","friendsPage","messagesPage","profile","socialListPage","goldLoadPage","goldHistoryPage","visitorsPage","settingsPage","lowNotificationSettingsPage","lowLanguagePage","lowChatSettingsPage","roomSearchPage"];
+  const targetId = ["following","followers","favorites"].includes(route) ? "socialListPage" : route === "friends" ? "friendsPage" : route === "messages" ? "messagesPage" : route === "rooms" ? "roomsPage" : route === "roomSearchPage" ? "roomSearchPage" : route === "roomCreatePage" ? "roomCreatePage" : route === "discover" ? "home" : route === "me" ? "mePage" : route === "editPage" ? "profile" : route;
+  const screens = ["auth","home","roomsPage","mePage","friendsPage","messagesPage","profile","socialListPage","goldLoadPage","goldHistoryPage","visitorsPage","settingsPage","lowNotificationSettingsPage","lowLanguagePage","lowChatSettingsPage","roomSearchPage","roomCreatePage"];
   screens.forEach(id => {
     const screen = $(id);
     if (screen) {
