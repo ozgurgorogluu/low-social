@@ -1658,6 +1658,7 @@ let lowRoomChatChannel=null;
 async function lowOpenAudioRoom(roomId){
   lowActiveAudioRoomId=roomId;
   navigate("lowAudioRoomPage");
+  lowRenderSeats();
   $("lowAudioRoomStatus").textContent="Ses bağlantısı hazırlanıyor…";
   $("lowAudioRoomHint").textContent="Mikrofon izni istenebilir.";
   $("lowAudioMembers").innerHTML="";
@@ -1724,8 +1725,11 @@ function lowSubscribeSeatUpdates(roomId){
 }
 async function lowRenderSeats(){
   const grid=$("lowAudioSeats");if(!grid||!lowActiveAudioRoomId)return;
+  // Oda açılır açılmaz 25 koltuğu çiz; veritabanı/LiveKit yanıtını bekleme.
+  lowAudioRoomCapacity=25;
+  grid.innerHTML=Array.from({length:25},(_,i)=>'<button type="button" class="low-audio-seat" disabled aria-label="Boş konuşmacı koltuğu '+(i+1)+'"><span class="low-audio-seat-circle">+</span><span class="low-audio-seat-name">'+(i+1)+'</span></button>').join("");
   const {data:room}=await client.from("rooms").select("max_participants").eq("id",lowActiveAudioRoomId).maybeSingle();
-  lowAudioRoomCapacity=Math.max(1,Math.min(100,Number(room?.max_participants)||lowAudioRoomCapacity||25));
+  lowAudioRoomCapacity=25;
   const {data:members,error}=await client.from("room_participants")
     .select("user_id,role,seat_index,profiles(display_name,username,avatar_url)")
     .eq("room_id",lowActiveAudioRoomId).is("left_at",null).not("seat_index","is",null).order("seat_index");
