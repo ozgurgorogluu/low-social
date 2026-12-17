@@ -305,10 +305,17 @@ body.is-authenticated .bottom-nav{display:flex}
 <section id="messagesPage" class="screen standalone-page">
   <div class="standalone-head messages-page-head"><button type="button" onclick="navigate('home')" aria-label="Geri">‹</button></div>
   <div class="card" id="messagesPageCard"><div class="chat-panel" id="messagesPanel">
-<div class="chat-top"></div>
-<div class="chat-messages" id="chatMessages" aria-live="polite"><div class="empty-state">Sohbetlerini görmek için arkadaşlarından birine Mesaj düğmesiyle ulaş.</div></div>
-<form class="chat-compose" id="chatForm"><input id="chatInput" maxlength="5000" autocomplete="off" placeholder="Mesajını yaz…" required><button type="submit" id="chatSend">Gönder</button></form>
-<div class="toast" id="chatToast" role="status" aria-live="polite"></div></div></div>
+<div id="messagesInbox">
+  <h1 class="social-heading">Kişiler</h1>
+  <div class="search-input-wrap"><input id="messagePeopleSearch" type="search" placeholder="Mesaj atan kişilerde ara" oninput="filterMessagePeople()" autocomplete="off"></div>
+  <div id="messagePeopleRows" class="social-list-rows"><div class="empty-state">Mesaj atan kişiler yükleniyor…</div></div>
+</div>
+<div id="chatView" hidden>
+  <div class="chat-top"><div class="chat-title" id="chatTitle">Sohbet</div></div>
+  <div class="chat-messages" id="chatMessages" aria-live="polite"><div class="empty-state">Sohbet açılıyor…</div></div>
+  <form class="chat-compose" id="chatForm"><input id="chatInput" maxlength="5000" autocomplete="off" placeholder="Mesajını yaz…" required><button type="submit" id="chatSend">Gönder</button></form>
+  <div class="toast" id="chatToast" role="status" aria-live="polite"></div>
+</div></div></div>
 </section>
 <section id="profile" class="screen">
 <div id="memberProfileBack" class="member-profile-back" hidden><button type="button" onclick="closeMemberProfile()">‹</button><span>Kişi profili</span></div>
@@ -886,6 +893,8 @@ function navigate(route,options={}) {
   if (route === "messages") {
     $("messagesPanel").classList.add("open");
     messagesPanelOpen = true;
+    if (!$("chatView").hidden) closeChat();
+    loadMessageInbox();
   }
   if (["following","followers","favorites"].includes(route)) loadSocialList(route);
   if (route === "me") loadSocialCounts();
@@ -1564,6 +1573,47 @@ async function searchPeople() {
 }
 
 
+let messagePeopleCache = [];
+async function loadMessageInbox(){
+  if(!currentUser)return;
+  const target=$("messagePeopleRows");
+  target.textContent="Mesaj atan kişiler yükleniyor…";
+  try{
+    const {data:members,error:memberError}=await client.from("conversation_members").select("conversation_id").eq("user_id",currentUser.id);
+    if(memberError)throw memberError;
+    const conversationIds=[...new Set((members||[]).map(x=>x.conversation_id).filter(Boolean))];
+    if(!conversationIds.length){messagePeopleCache=[];renderMessagePeople();return;}
+    const {data:messages,error:messageError}=await client.from("messages").select("conversation_id,sender_id,body,created_at").in("conversation_id",conversationIds).neq("sender_id",currentUser.id).order("created_at",{ascending:false}).limit(500);
+    if(messageError)throw messageError;
+    const latestBySender=new Map();
+    for(const message of messages||[])if(!latestBySender.has(message.sender_id))latestBySender.set(message.sender_id,message);
+    const ids=[...latestBySender.keys()];
+    if(!ids.length){messagePeopleCache=[];renderMessagePeople();return;}
+    const {data:profiles,error:profileError}=await client.from("profiles").select("id,username,display_name,avatar_url,gender,birthday,country,city,last_seen_at").in("id",ids);
+    if(profileError)throw profileError;
+    const byId=new Map((profiles||[]).map(p=>[p.id,p]));
+    messagePeopleCache=ids.map(id=>({...((byId.get(id))||{id,display_name:"LOW üyesi"}),lastMessage:latestBySender.get(id)}));
+    renderMessagePeople();
+  }catch(error){target.className="empty-state";target.textContent="Mesaj atan kişiler yüklenemedi: "+(error.message||"Bilinmeyen hata");}
+}
+function renderMessagePeople(){
+  const term=normalizeSocialSearch($("messagePeopleSearch").value);
+  const people=messagePeopleCache.filter(person=>normalizeSocialSearch((person.display_name||"")+" "+(person.username||"")).includes(term));
+  const rows=people.map(person=>{
+    const row=makePersonRow(person,"Mesajı aç",async button=>{
+      button.disabled=true;
+      try{await openChat(person,{allowNonFriend:true});}
+      catch(error){button.disabled=false;chatNotice("Sohbet açılamadı: "+(error.message||"Hata"),true);}
+    });
+    const meta=row.querySelector(".person-meta");
+    if(meta&&person.lastMessage){const preview=document.createElement("small");preview.textContent=person.lastMessage.body||"Yeni mesaj";preview.className="message-preview";meta.appendChild(preview);}
+    row.addEventListener("click",event=>{if(event.target.closest("button"))return;openChat(person,{allowNonFriend:true}).catch(error=>chatNotice("Sohbet açılamadı: "+(error.message||"Hata"),true));});
+    return row;
+  });
+  showRows("messagePeopleRows",rows,term?"Aramana uygun mesaj atan kişi bulunamadı.":"Henüz sana mesaj atan kimse yok.");
+}
+function filterMessagePeople(){renderMessagePeople();}
+
 let activeConversationId = null;
 let activeChatFriend = null;
 let chatChannel = null;
@@ -1576,7 +1626,9 @@ function toggleMessages(){
 function closeChat(){
   if(chatChannel){client.removeChannel(chatChannel);chatChannel=null;}
   activeConversationId=null; activeChatFriend=null;
-  $("messagesPanel").classList.remove("open");
+  $("chatView").hidden=true;
+  $("messagesInbox").hidden=false;
+  $("chatInput").value="";
 }
 function chatNotice(message,isError=false){
   const box=$("chatToast");box.textContent=message;box.style.display="block";
@@ -1611,6 +1663,8 @@ async function openChat(friend,options={}){
     if(!friendship?.length)throw new Error("Mesajlaşmak için önce arkadaş olmalısınız.");
   }
   $("messagesPanel").classList.add("open");messagesPanelOpen=true;
+  $("messagesInbox").hidden=true;
+  $("chatView").hidden=false;
   $("chatToast").style.display="none";
   $("chatTitle").textContent=friend.display_name||friend.username||"LOW Üyesi";
   $("chatMessages").innerHTML='<div class="empty-state">Sohbet açılıyor…</div>';
@@ -1970,4 +2024,14 @@ body .member-profile-actions.member-actions-floating button{min-height:42px}
 @media(min-width:700px){
  body .member-profile-actions.member-actions-floating{bottom:82px!important;border:1px solid rgba(190,160,255,.22)!important;border-radius:16px!important;padding:10px 14px!important}
 }
+</style>
+
+<style id="messages-inbox-layout">
+#messagesPage .messages-page-head{padding-bottom:18px}
+#messagesInbox .social-heading{margin:0 0 14px;font-size:24px}
+#messagesInbox .search-input-wrap{margin-bottom:12px}
+#messagesInbox .person-row{cursor:pointer}
+#messagesInbox .message-preview{display:block;color:#9d93aa;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px;max-width:100%}
+#chatView[hidden],#messagesInbox[hidden]{display:none!important}
+#chatView .chat-top{padding:4px 0 12px;margin-bottom:8px;border-bottom:1px solid rgba(255,255,255,.07)}
 </style>
