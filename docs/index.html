@@ -469,7 +469,9 @@ body.is-authenticated .bottom-nav[hidden],
 @media(max-width:360px){#lowLiveRooms.low-room-list{gap:8px}#lowLiveRooms .low-live-room-card{padding:9px 7px}#lowLiveRooms .low-live-room-cover{width:64px;height:64px;flex-basis:64px}}
 
 /* Room cards: larger image above, room details below */
-#lowLiveRooms .low-live-room-card{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;text-align:left;padding:12px}
+#lowLiveRooms .low-live-room-card{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;text-align:left;padding:12px;cursor:pointer;transition:transform .16s,border-color .16s}
+#lowLiveRooms .low-live-room-card:active{transform:scale(.985)}
+#lowLiveRooms .low-live-room-card:focus-visible{outline:2px solid #c18aff;outline-offset:3px}
 #lowLiveRooms .low-live-room-cover{width:104px;height:104px;flex:0 0 104px;margin:0 auto 10px;border-radius:14px}
 #lowLiveRooms .low-live-room-info{width:100%;text-align:left}
 #lowLiveRooms .low-live-room-info b{font-size:13px;min-height:0;text-align:left}
@@ -1707,7 +1709,7 @@ async function lowLoadRooms(){
     const safeCategory=lowEscapeRoomText(category);
     const safeDesc=lowEscapeRoomText(room.description||"");
     const cover=room.image_url?'<img src="'+lowEscapeRoomText(room.image_url)+'" alt="'+safeTitle+' oda fotoğrafı">':'<span class="low-live-room-cover-fallback">🎙</span>';
-    return '<article class="low-live-room-card low-room-'+categoryStyle.theme+'"><div class="low-live-room-cover">'+cover+'</div><div class="low-live-room-info"><b>'+safeTitle+'</b></div><p class="low-live-room-desc">'+safeDesc+'</p><div class="low-live-room-meta"><span class="low-live-room-category">'+categoryStyle.emoji+' '+safeCategory+'</span><span>Lv. '+Number(room.level||1)+'</span><span>Toplam kişi '+count.total+'</span></div><div class="low-live-room-footer"><button class="low-live-room-join" type="button" onclick="lowJoinRoom(&quot;'+room.id+'&quot;)">Odaya katıl</button></div></article>';
+    return '<article class="low-live-room-card low-room-'+categoryStyle.theme+'" role="button" tabindex="0" aria-label="'+safeTitle+' odasına gir" onclick="lowJoinRoom(&quot;'+room.id+'&quot;)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();lowJoinRoom(&quot;'+room.id+'&quot;)}"><div class="low-live-room-cover">'+cover+'</div><div class="low-live-room-info"><b>'+safeTitle+'</b></div><p class="low-live-room-desc">'+safeDesc+'</p><div class="low-live-room-meta"><span class="low-live-room-category">'+categoryStyle.emoji+' '+safeCategory+'</span><span>Lv. '+Number(room.level||1)+'</span><span>Toplam kişi '+count.total+'</span></div></article>';
   }).join("");
 }
 function lowEscapeRoomText(value){
