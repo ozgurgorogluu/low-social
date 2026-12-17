@@ -340,7 +340,19 @@ body.is-authenticated .bottom-nav[hidden],
   #chatView.emoji-open .chat-compose{bottom:calc(230px + env(safe-area-inset-bottom,0px))!important}
 }
 
-\n.low-rooms-top-icon svg,.low-room-search-input-wrap svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}\n.low-room-search-page{padding:20px!important}\n.low-room-search-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 22px}\n.low-room-search-head button{border:0;background:none;color:inherit;font-size:32px;width:40px;text-align:left}\n.low-room-search-head h1{font-size:20px;margin:0}\n.low-room-search-head span{width:40px}\n.low-room-search-input-wrap{display:flex;align-items:center;gap:11px;padding:13px 15px;border-radius:14px;background:#171222;border:1px solid rgba(190,160,255,.18)}\n.low-room-search-input-wrap svg{color:#c99cff;flex:none}\n.low-room-search-input-wrap input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#fff;font:inherit;font-size:14px}\n.low-room-search-results{padding:22px 4px;color:var(--muted);font-size:12px}\n\n/* LOW Odalar keşif ekranı */
+
+.low-rooms-top-icon svg,.low-room-search-input-wrap svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.low-room-search-page{padding:20px!important}
+.low-room-search-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 22px}
+.low-room-search-head button{border:0;background:none;color:inherit;font-size:32px;width:40px;text-align:left}
+.low-room-search-head h1{font-size:20px;margin:0}
+.low-room-search-head span{width:40px}
+.low-room-search-input-wrap{display:flex;align-items:center;gap:11px;padding:13px 15px;border-radius:14px;background:#171222;border:1px solid rgba(190,160,255,.18)}
+.low-room-search-input-wrap svg{color:#c99cff;flex:none}
+.low-room-search-input-wrap input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#fff;font:inherit;font-size:14px}
+.low-room-search-results{padding:22px 4px;color:var(--muted);font-size:12px}
+
+/* LOW Odalar keşif ekranı */
 .low-rooms-page{padding-top:25px!important}
 .low-rooms-top{display:flex;align-items:center;justify-content:center;position:relative;padding:8px 2px 22px}
 .low-rooms-top h1{font-size:30px;letter-spacing:-1px;margin:9px 0 5px;text-align:center}
@@ -1616,7 +1628,9 @@ async function lowJoinRoom(roomId){
 
 let lowActiveAudioRoomId=null;
 let lowActiveAudioRoomHost=false;
-let lowAudioRoomInstance=null;\nlet lowAudioRoomCapacity=25;\nlet lowAudioSeatChannel=null;
+let lowAudioRoomInstance=null;
+let lowAudioRoomCapacity=25;
+let lowAudioSeatChannel=null;
 async function lowOpenAudioRoom(roomId){
   lowActiveAudioRoomId=roomId;
   navigate("lowAudioRoomPage");
@@ -1738,7 +1752,8 @@ async function lowLeaveAudioRoom(){
       if(lowActiveAudioRoomHost)await client.from("rooms").update({status:"ended",ended_at:new Date().toISOString()}).eq("id",lowActiveAudioRoomId);
     }catch(e){console.warn("Room leave cleanup",e);}
   }
-  if(lowAudioSeatChannel){client.removeChannel(lowAudioSeatChannel);lowAudioSeatChannel=null;}\n  lowActiveAudioRoomId=null;lowActiveAudioRoomHost=false;
+  if(lowAudioSeatChannel){client.removeChannel(lowAudioSeatChannel);lowAudioSeatChannel=null;}
+  lowActiveAudioRoomId=null;lowActiveAudioRoomHost=false;
   $("lowAudioMicButton").disabled=true;
   navigate("rooms");
 }
