@@ -2125,8 +2125,8 @@ client.auth.getSession().then(({ data, error }) => {
 #messagesPage.chat-active{
   position:fixed!important;inset:0!important;z-index:10050!important;
   display:flex!important;flex-direction:column!important;
-  width:100%!important;height:100vh;height:100dvh!important;
-  min-height:0!important;margin:0!important;
+  width:100%!important;height:var(--low-chat-visual-height,100dvh)!important;
+  min-height:0!important;margin:0!important;top:var(--low-chat-visual-top,0px)!important;
   padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)!important;
   overflow:hidden!important;background:var(--bg,#08070d)!important;
 }
@@ -2336,3 +2336,42 @@ body .member-profile-actions.member-actions-floating button{min-height:42px}
   .screen>.card,.standalone-page>.card{padding-left:0!important;padding-right:0!important}
 }
 </style>
+
+
+<style id="chat-keyboard-stable-layout">
+/* iPhone klavyesi açıldığında sohbet ekranı büyüyüp sayfayı kaydırmasın. */
+#messagesPage.chat-active{position:fixed!important;left:0!important;right:0!important;bottom:auto!important}
+#messagesPage.chat-active #chatView .chat-compose input{
+  font-size:16px!important; /* iOS otomatik yakınlaştırmasını engeller */
+  touch-action:manipulation!important;
+}
+#messagesPage.chat-active #chatView .chat-messages{
+  overscroll-behavior:contain!important;
+  -webkit-overflow-scrolling:touch!important;
+}
+body.low-chat-keyboard-open{overflow:hidden!important;overscroll-behavior:none!important}
+</style>
+<script id="chat-keyboard-viewport-lock">
+(()=>{
+  const root=document.documentElement;
+  const page=document.getElementById("messagesPage");
+  const input=document.getElementById("chatMessageInput");
+  const viewport=window.visualViewport;
+  const update=()=>{
+    if(!page?.classList.contains("chat-active"))return;
+    const height=viewport?.height||window.innerHeight;
+    const top=viewport?.offsetTop||0;
+    root.style.setProperty("--low-chat-visual-height",Math.max(180,height)+"px");
+    root.style.setProperty("--low-chat-visual-top",Math.max(0,top)+"px");
+    document.body.classList.toggle("low-chat-keyboard-open",document.activeElement===input);
+  };
+  input?.addEventListener("focus",()=>{update();requestAnimationFrame(update);});
+  input?.addEventListener("blur",()=>{document.body.classList.remove("low-chat-keyboard-open");setTimeout(update,80);});
+  viewport?.addEventListener("resize",update);
+  viewport?.addEventListener("scroll",update);
+  window.addEventListener("resize",update);
+  document.addEventListener("visibilitychange",update);
+  const observer=new MutationObserver(update);
+  if(page)observer.observe(page,{attributes:true,attributeFilter:["class"]});
+})();
+</script>
