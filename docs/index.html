@@ -1856,7 +1856,7 @@ async function toggleChatRecording(){
   }catch(error){
     chatMediaStream?.getTracks().forEach(track=>track.stop());chatMediaStream=null;
     const denied=error?.name==="NotAllowedError"||error?.name==="SecurityError"||/denied|not allowed|permission/i.test(error?.message||"");
-    const message=denied?"Mikrofon izni verilmedi. İzin vermek için telefon ayarlarını kontrol et.":"Mikrofon açılamadı. Lütfen tekrar dene.";
+    const message=denied?"Mikrofon izni gerekli. Tekrar denemek için mikrofona yeniden dokun. İzin daha önce reddedildiyse iPhone ayarlarından aç.":"Mikrofon açılamadı. Tekrar denemek için mikrofona yeniden dokun.";
     chatNotice(message,true);
     const toast=$("chatToast");
     setTimeout(()=>{if(toast?.textContent===message)toast.style.display="none";},3800);
