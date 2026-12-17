@@ -2063,10 +2063,10 @@ async function sendSelectedChatGift(){
   try{
     const {data,error}=await client.rpc("send_chat_gift",{p_conversation_id:activeConversationId,p_gift_id:gift.id});
     if(error)throw error;
-    const {data:message,error:messageError}=await client.from("messages").select("id,sender_id,body,message_type,gift_data,created_at").eq("id",data.message_id).single();
+    const {data:message,error:messageError}=await client.from("messages").select("id,sender_id,body,message_type,gift_data,created_at,reply_to_message_id").eq("id",data.message_id).single();
     if(messageError)throw messageError;
     const empty=$("chatMessages").querySelector(".empty-state");if(empty)empty.remove();
-    await renderMessage(message);$("chatMessages").scrollTop=$("chatMessages").scrollHeight;
+    chatMessageCache.set(message.id,message);await renderMessage(message);$("chatMessages").scrollTop=$("chatMessages").scrollHeight;
     $("giftWalletBalance").textContent=Number(data.balance).toLocaleString("tr-TR")+" 🪙";
     setGiftStatus("Hediye gönderildi! 🎉");chatSelectedGiftId=null;
     button.textContent="Hediye gönderildi";button.disabled=true;
@@ -2146,7 +2146,7 @@ async function uploadChatMedia(file,type){
   chatNotice(type==="image"?"Fotoğraf gönderiliyor…":"Ses kaydı gönderiliyor…");
   const {error:uploadError}=await client.storage.from("chat-media").upload(path,file,{contentType:file.type|| (type==="image"?"image/jpeg":"audio/webm"),upsert:false});
   if(uploadError)throw uploadError;
-  const {data,error}=await client.from("messages").insert({conversation_id:activeConversationId,sender_id:currentUser.id,body:path,message_type:type}).select("id,sender_id,body,message_type,created_at").single();
+  const {data,error}=await client.from("messages").insert({conversation_id:activeConversationId,sender_id:currentUser.id,body:path,message_type:type}).select("id,sender_id,body,message_type,created_at,reply_to_message_id").single();
   if(error)throw error;
   const empty=$("chatMessages").querySelector(".empty-state");if(empty)empty.remove();
   await renderMessage(data);$("chatMessages").scrollTop=$("chatMessages").scrollHeight;
@@ -2258,14 +2258,17 @@ async function sendChatMessage(event){
       conversation_id:activeConversationId,
       sender_id:currentUser.id,
       body,
-      message_type:"text"
+      message_type:"text",
+      reply_to_message_id:chatReplyToMessage?.id||null
     }).select("id,sender_id,body,message_type,created_at").single();
     if(error)throw error;
     const empty=$("chatMessages").querySelector(".empty-state");if(empty)empty.remove();
+    chatMessageCache.set(data.id,data);
     await renderMessage(data);
     const messageList=$("chatMessages");
     messageList.scrollTop=messageList.scrollHeight;
     input.value="";
+    clearChatReply();
     updateChatComposer();
     // Gönder düğmesine basınca input'u yeniden focus etmek iOS'ta
     // sayfanın otomatik olarak orta noktaya kaymasına neden olabiliyor.
@@ -2277,12 +2280,15 @@ async function loadChatMessages(){
   if(!activeConversationId)return;
   chatReadReceiptIds=new Set();
   const conversationId=activeConversationId;
-  const {data,error}=await client.from("messages").select("id,sender_id,body,message_type,gift_data,created_at")
+  const {data,error}=await client.from("messages").select("id,sender_id,body,message_type,gift_data,created_at,reply_to_message_id")
     .eq("conversation_id",conversationId).order("created_at",{ascending:true}).limit(100);
   if(error)throw error;
   const {data:receipts,error:receiptError}=await client.from("message_read_receipts").select("message_id").eq("conversation_id",conversationId).eq("reader_id",activeChatFriend.id);
   if(receiptError)throw receiptError;
   chatReadReceiptIds=new Set((receipts||[]).map(receipt=>receipt.message_id));
+  chatMessageCache=new Map((data||[]).map(message=>[message.id,message]));
+  const {data:reactionRows}=await client.from("message_reactions").select("message_id,user_id,emoji").eq("conversation_id",conversationId);
+  chatReactionCache=new Map();(reactionRows||[]).forEach(row=>{const list=chatReactionCache.get(row.message_id)||[];list.push(row);chatReactionCache.set(row.message_id,list);});
   $("chatMessages").replaceChildren();
   if(!data?.length){$("chatMessages").innerHTML='<div class="empty-state">Henüz mesaj yok. İlk mesajı sen gönder.</div>';return;}
   for(const message of data) await renderMessage(message);
@@ -2438,7 +2444,7 @@ async function openChat(friend,options={}){
       const msg=payload.new;
       if(msg.sender_id!==currentUser.id && activeConversationId===conversationId){
         const empty=$("chatMessages").querySelector(".empty-state");if(empty)empty.remove();
-        await renderMessage(msg);$("chatMessages").scrollTop=$("chatMessages").scrollHeight;
+        chatMessageCache.set(msg.id,msg);await renderMessage(msg);$("chatMessages").scrollTop=$("chatMessages").scrollHeight;
         await markIncomingChatMessagesRead(conversationId,friend.id);
       }
     })
@@ -3128,4 +3134,131 @@ body.low-chat-keyboard-open #messagesPage.chat-active #chatView .chat-compose{
   viewport?.addEventListener("scroll",update);
   window.addEventListener("resize",update);
 })();
+</script>
+
+<style id="low-message-actions-style">
+#lowMessageActionMenu{position:fixed;z-index:120000;display:none;width:min(310px,calc(100vw - 24px));padding:10px;border:1px solid rgba(195,164,255,.28);border-radius:16px;background:#1b1526;box-shadow:0 14px 42px #0009;color:#f7efff}
+#lowMessageActionMenu.open{display:block}
+#lowMessageActionMenu .low-reaction-row{display:flex;align-items:center;justify-content:space-between;gap:5px;padding-bottom:9px;margin-bottom:7px;border-bottom:1px solid #ffffff18}
+#lowMessageActionMenu button{border:0;color:inherit;cursor:pointer}
+#lowMessageActionMenu .low-quick-emoji{width:38px;height:38px;border-radius:11px;background:#302440;font-size:23px}
+#lowMessageActionMenu .low-more-emoji{width:38px;height:38px;border-radius:11px;background:#493064;font-size:22px}
+#lowMessageActionMenu .low-action-item{display:block;width:100%;padding:11px 9px;text-align:left;border-radius:9px;background:transparent;font-size:14px}
+#lowMessageActionMenu .low-action-item:active{background:#39294d}
+#lowMessageActionMenu .low-emoji-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;max-height:230px;overflow:auto;padding-top:8px}
+#lowMessageActionMenu .low-emoji-grid button{height:37px;border-radius:8px;background:#302440;font-size:22px}
+#chatView .low-message-reactions{display:flex;flex-wrap:wrap;gap:5px;margin:4px 2px 0}
+#chatView .low-message-reaction{border:1px solid #a77bd044;border-radius:15px;background:#382849;color:#fff;padding:3px 8px;font-size:12px}
+#chatView .low-message-reaction.mine{border-color:#bd8cff;background:#543875}
+#chatView .low-reply-quote{display:block;margin:0 0 7px;padding:6px 9px;border-left:3px solid #b47be9;border-radius:7px;background:#ffffff12;color:#dfc9f5;font-size:11px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#chatView .low-reply-preview{display:flex;align-items:center;gap:8px;padding:8px 10px;margin:0 0 7px;border-left:3px solid #bd8cff;border-radius:9px;background:#21182f;color:#eee}
+#chatView .low-reply-preview>div{flex:1;min-width:0}
+#chatView .low-reply-preview strong{display:block;color:#c99bff;font-size:11px}
+#chatView .low-reply-preview span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+#chatView .low-reply-preview button{border:0;background:transparent;color:#fff;font-size:20px}
+</style>
+<script id="low-message-actions">
+let chatMessageCache=new Map(),chatReactionCache=new Map(),chatReplyToMessage=null;
+let lowMessageActionTarget=null,lowLongPressTimer=null,lowLongPressTriggered=false;
+const lowQuickReactions=["❤️","😂","😮","😢"];
+const lowMoreReactions="👍👎😍🥰😘😭😡🔥👏🙏🎉💯🤔🙄😎🥳🤩😴🤗💔❤️‍🔥💜💙💚🤍✨🌹";
+function lowEnsureMessageMenu(){
+ let menu=document.getElementById("lowMessageActionMenu");if(menu)return menu;
+ menu=document.createElement("div");menu.id="lowMessageActionMenu";menu.setAttribute("role","dialog");
+ const reactions=document.createElement("div");reactions.className="low-reaction-row";
+ lowQuickReactions.forEach(emoji=>{const b=document.createElement("button");b.className="low-quick-emoji";b.type="button";b.textContent=emoji;b.onclick=()=>lowSetReaction(emoji);reactions.appendChild(b);});
+ const more=document.createElement("button");more.className="low-more-emoji";more.type="button";more.textContent="+";more.title="Daha fazla emoji";more.onclick=()=>lowShowMoreEmojis(menu);reactions.appendChild(more);
+ menu.appendChild(reactions);
+ [["Cevap ver","reply"],["Kopyala","copy"],["Sil","delete"],["Çevir","translate"]].forEach(([label,action])=>{const b=document.createElement("button");b.type="button";b.className="low-action-item";b.textContent=label;b.onclick=()=>lowRunMessageAction(action);menu.appendChild(b);});
+ document.body.appendChild(menu);return menu;
+}
+function lowShowMessageMenu(line,x,y){
+ const id=line?.dataset?.messageId;const message=chatMessageCache.get(id);if(!message)return;
+ lowMessageActionTarget=message;const menu=lowEnsureMessageMenu();
+ menu.querySelector(".low-emoji-grid")?.remove();
+ menu.classList.add("open");
+ const left=Math.max(12,Math.min(window.innerWidth-322,x-145));
+ const top=Math.max(12,Math.min(window.innerHeight-260,y-115));
+ menu.style.left=left+"px";menu.style.top=top+"px";
+}
+function lowHideMessageMenu(){const m=document.getElementById("lowMessageActionMenu");if(m)m.classList.remove("open");lowMessageActionTarget=null;}
+function lowShowMoreEmojis(menu){
+ let grid=menu.querySelector(".low-emoji-grid");if(grid){grid.remove();return;}
+ grid=document.createElement("div");grid.className="low-emoji-grid";
+ Array.from(lowMoreReactions).forEach(emoji=>{const b=document.createElement("button");b.type="button";b.textContent=emoji;b.onclick=()=>lowSetReaction(emoji);grid.appendChild(b);});
+ menu.appendChild(grid);
+}
+async function lowSetReaction(emoji){
+ const message=lowMessageActionTarget;if(!message||!currentUser)return;
+ try{
+  const {data:existing,error:findError}=await client.from("message_reactions").select("id").eq("message_id",message.id).eq("user_id",currentUser.id).maybeSingle();
+  if(findError)throw findError;
+  if(existing){const {error}=await client.from("message_reactions").delete().eq("id",existing.id);if(error)throw error;}
+  else{const {error}=await client.from("message_reactions").insert({message_id:message.id,conversation_id:activeConversationId,user_id:currentUser.id,emoji});if(error)throw error;}
+  await lowRefreshMessageReactions(message.id);lowHideMessageMenu();
+ }catch(error){chatNotice("Emoji bırakılamadı: "+(error.message||"Hata"),true);}
+}
+async function lowRefreshMessageReactions(messageId){
+ const {data,error}=await client.from("message_reactions").select("id,user_id,emoji").eq("message_id",messageId);
+ if(error)throw error;chatReactionCache.set(messageId,data||[]);
+ const line=document.querySelector('.chat-message-row[data-message-id="'+messageId+'"]');if(!line)return;
+ line.querySelector(".low-message-reactions")?.remove();
+ lowRenderReactionStrip(line,messageId);
+}
+function lowRenderReactionStrip(line,messageId){
+ const rows=chatReactionCache.get(messageId)||[];if(!rows.length)return;
+ const wrap=document.createElement("div");wrap.className="low-message-reactions";
+ const groups=new Map();rows.forEach(r=>groups.set(r.emoji,(groups.get(r.emoji)||[]).concat(r)));
+ groups.forEach((items,emoji)=>{const b=document.createElement("button");b.type="button";b.className="low-message-reaction"+(items.some(x=>x.user_id===currentUser?.id)?" mine":"");b.textContent=emoji+" "+items.length;b.onclick=async()=>{lowMessageActionTarget=chatMessageCache.get(messageId);await lowSetReaction(emoji);};wrap.appendChild(b);});
+ line.appendChild(wrap);
+}
+function lowEnsureReplyPreview(){
+ let el=document.getElementById("lowReplyPreview");if(el)return el;
+ el=document.createElement("div");el.id="lowReplyPreview";el.className="low-reply-preview";el.hidden=true;
+ const content=document.createElement("div"),title=document.createElement("strong"),body=document.createElement("span"),close=document.createElement("button");
+ title.textContent="Yanıtlanıyor";body.id="lowReplyPreviewText";close.type="button";close.textContent="×";close.setAttribute("aria-label","Yanıtı iptal et");close.onclick=clearChatReply;
+ content.append(title,body);el.append(content,close);
+ const form=document.getElementById("chatComposeForm");form?.parentNode.insertBefore(el,form);return el;
+}
+function lowReplyText(message){return message.message_type==="text"?(message.body||""):(message.message_type==="image"?"📷 Fotoğraf":message.message_type==="audio"?"🎤 Ses kaydı":message.message_type==="gift"?"🎁 Hediye":"Mesaj");}
+function lowSetReply(message){
+ chatReplyToMessage=message;const preview=lowEnsureReplyPreview();preview.hidden=false;
+ const text=document.getElementById("lowReplyPreviewText");if(text)text.textContent=lowReplyText(message);
+ const input=document.getElementById("chatMessageInput");input?.focus();lowHideMessageMenu();
+}
+function clearChatReply(){chatReplyToMessage=null;const preview=document.getElementById("lowReplyPreview");if(preview)preview.hidden=true;}
+async function lowRunMessageAction(action){
+ const message=lowMessageActionTarget;if(!message)return;
+ if(action==="reply"){lowSetReply(message);return;}
+ if(action==="copy"){
+  try{await navigator.clipboard.writeText(lowReplyText(message));chatNotice("Mesaj kopyalandı.");}catch(e){chatNotice("Bu cihazda kopyalama izni verilemedi.",true);}
+  lowHideMessageMenu();return;
+ }
+ if(action==="delete"){
+  if(message.sender_id!==currentUser.id){chatNotice("Yalnızca kendi mesajlarını silebilirsin.",true);lowHideMessageMenu();return;}
+  if(!confirm("Bu mesajı silmek istiyor musun?"))return;
+  const {error}=await client.from("messages").delete().eq("id",message.id);if(error){chatNotice("Mesaj silinemedi: "+error.message,true);return;}
+  chatMessageCache.delete(message.id);document.querySelector('.chat-message-row[data-message-id="'+message.id+'"]')?.remove();lowHideMessageMenu();return;
+ }
+ if(action==="translate"){
+  const text=lowReplyText(message);if(!text){lowHideMessageMenu();return;}
+  window.open("https://translate.google.com/?sl=auto&tl=tr&text="+encodeURIComponent(text)+"&op=translate","_blank","noopener");
+  lowHideMessageMenu();return;
+ }
+}
+function lowInitMessageGestures(){
+ const list=document.getElementById("chatMessages");if(!list||list.dataset.lowActionsReady)return;list.dataset.lowActionsReady="1";
+ list.addEventListener("pointerdown",event=>{
+  const line=event.target.closest(".chat-message-row");if(!line||event.target.closest("button,a,audio"))return;
+  lowLongPressTriggered=false;clearTimeout(lowLongPressTimer);
+  const x=event.clientX,y=event.clientY;
+  lowLongPressTimer=setTimeout(()=>{lowLongPressTriggered=true;lowShowMessageMenu(line,x,y);},520);
+ });
+ ["pointerup","pointercancel","pointerleave"].forEach(type=>list.addEventListener(type,()=>clearTimeout(lowLongPressTimer)));
+ list.addEventListener("contextmenu",event=>{const line=event.target.closest(".chat-message-row");if(!line)return;event.preventDefault();lowShowMessageMenu(line,event.clientX,event.clientY);});
+ list.addEventListener("click",event=>{if(lowLongPressTriggered){event.preventDefault();event.stopPropagation();lowLongPressTriggered=false;}});
+ document.addEventListener("pointerdown",event=>{if(!event.target.closest("#lowMessageActionMenu")&&!event.target.closest(".chat-message-row"))lowHideMessageMenu();});
+}
+document.addEventListener("DOMContentLoaded",lowInitMessageGestures);
+setTimeout(lowInitMessageGestures,0);
 </script>
