@@ -1996,6 +1996,15 @@ async function renderMessage(message){
   }else{
     const body=document.createElement("div");body.textContent=message.body;bubble.append(body);
   }
+  if(message.reply_to_message_id){
+    const parent=chatMessageCache.get(message.reply_to_message_id);
+    if(parent){
+      const quote=document.createElement("div");quote.className="low-reply-quote";
+      const who=parent.sender_id===currentUser.id?"Sen":(activeChatFriend?.display_name||activeChatFriend?.username||"Kişi");
+      quote.textContent=who+": "+lowReplyText(parent);
+      bubble.insertBefore(quote,bubble.firstChild);
+    }
+  }
   if(mine){
     const receipt=document.createElement("span");
     receipt.className="chat-message-read-indicator"+(chatReadReceiptIds.has(message.id)?" read":"");
@@ -2007,6 +2016,7 @@ async function renderMessage(message){
   }else{line.append(avatar,bubble);}
   line.dataset.messageId=message.id||"";
   chatMessages.appendChild(line);
+  lowRenderReactionStrip(line,message.id);
 }
 let chatGiftCatalogCache=[],chatSelectedGiftId=null,chatCoinPackagesCache=[];
 function setGiftStatus(message,isError=false){
@@ -2447,6 +2457,10 @@ async function openChat(friend,options={}){
         chatMessageCache.set(msg.id,msg);await renderMessage(msg);$("chatMessages").scrollTop=$("chatMessages").scrollHeight;
         await markIncomingChatMessagesRead(conversationId,friend.id);
       }
+    })
+    .on("postgres_changes",{event:"*",schema:"public",table:"message_reactions",filter:"conversation_id=eq."+conversationId},payload=>{
+      const messageId=payload.new?.message_id||payload.old?.message_id;
+      if(messageId&&activeConversationId===conversationId)lowRefreshMessageReactions(messageId).catch(error=>console.warn("Emoji tepkisi yenilenemedi:",error.message));
     })
     .on("postgres_changes",{event:"INSERT",schema:"public",table:"message_read_receipts",filter:"conversation_id=eq."+conversationId},payload=>{
       const receipt=payload.new;
