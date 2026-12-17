@@ -529,6 +529,20 @@ body.is-authenticated .bottom-nav[hidden],
 .low-settings-switch{border:1px solid rgba(191,145,245,.35);background:rgba(157,105,210,.13);color:#e8d5ff}
 .low-settings-logout{border:1px solid rgba(255,100,125,.28);background:rgba(190,55,85,.13);color:#ff9bad}
 </style>
+<style>
+.low-notification-settings-page{padding:22px 18px calc(110px + env(safe-area-inset-bottom));min-height:calc(100dvh - 70px)}
+.low-notif-settings-head{height:48px;display:flex;align-items:center;justify-content:center;position:relative;margin-bottom:18px}
+.low-notif-settings-head h1{margin:0;font-size:24px;font-weight:800;text-align:center}
+.low-notif-settings-head button{position:absolute;left:0;width:40px;height:40px;border:1px solid var(--line);border-radius:13px;background:#21182f;color:#fff;font-size:27px;line-height:1}
+.low-notif-settings-help{margin:0 2px 30px;color:var(--muted,#aaa);font-size:13px;line-height:1.65;text-align:left}
+.low-notif-settings-group{margin:0 0 28px}
+.low-notif-settings-group h2{margin:0 0 10px;font-size:16px;font-weight:800;color:var(--text,#fff)}
+.low-notif-settings-subtitle{font-size:13px;font-weight:700;color:#cbb1e8;margin:0 0 4px}
+.low-notif-setting-row{min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 2px;border-bottom:1px solid rgba(210,180,245,.12);font-size:14px;color:var(--text,#fff)}
+.low-setting-switch{width:48px;height:28px;flex:0 0 48px;border:0;border-radius:20px;background:#554b60;padding:3px;display:flex;align-items:center;justify-content:flex-start;transition:background .18s}
+.low-setting-switch i{width:22px;height:22px;border-radius:50%;background:#fff;display:block;transition:transform .18s}
+.low-setting-switch[aria-pressed="true"]{background:#8c52cf;justify-content:flex-end}
+</style>
 </head>
 <body><main class="shell">
 
@@ -581,6 +595,19 @@ body.is-authenticated .bottom-nav[hidden],
     <button type="button" class="logout-button" onclick="if(window.confirm('LOW Social hesabından çıkış yapmak istiyor musun?')) signOut()">↪ &nbsp; Çıkış Yap</button>
   </div>
 </section>
+<section id="lowNotificationSettingsPage" class="screen standalone-page low-notification-settings-page" aria-label="Bildirimler">
+<header class="low-notif-settings-head"><button type="button" onclick="navigate('settingsPage')" aria-label="Geri">‹</button><h1>Bildirimler</h1></header>
+<p class="low-notif-settings-help">LOW uygulamasından bildirim almak için cihazının Ayarlar bölümünde LOW uygulamasını bul ve bildirimlere izin ver.</p>
+<div class="low-notif-settings-group"><h2>Sohbet bildirimleri</h2><div class="low-notif-settings-subtitle">Özel mesaj bildirimleri</div>
+<div class="low-notif-setting-row"><span>Uygulama içi bildirimler</span></div>
+<div class="low-notif-setting-row"><span>Ses</span><button type="button" class="low-setting-switch" data-low-setting="messageSound" aria-label="Ses" aria-pressed="true" onclick="lowToggleSetting(this)"><i></i></button></div>
+<div class="low-notif-setting-row"><span>Titreşim</span><button type="button" class="low-setting-switch" data-low-setting="messageVibration" aria-label="Titreşim" aria-pressed="true" onclick="lowToggleSetting(this)"><i></i></button></div>
+</div>
+<div class="low-notif-settings-group"><h2>Diğer mesaj bildirimleri</h2>
+<div class="low-notif-setting-row"><span>Ziyaretçi bildirimi</span><button type="button" class="low-setting-switch" data-low-setting="visitorNotifications" aria-label="Ziyaretçi bildirimi" aria-pressed="true" onclick="lowToggleSetting(this)"><i></i></button></div>
+<div class="low-notif-setting-row"><span>Sohbet odası bildirimi</span><button type="button" class="low-setting-switch" data-low-setting="roomNotifications" aria-label="Sohbet odası bildirimi" aria-pressed="true" onclick="lowToggleSetting(this)"><i></i></button></div>
+<div class="low-notif-setting-row"><span>Sesli arama bildirimi</span><button type="button" class="low-setting-switch" data-low-setting="callNotifications" aria-label="Sesli arama bildirimi" aria-pressed="true" onclick="lowToggleSetting(this)"><i></i></button></div>
+</div></section>
 <section id="settingsPage" class="screen standalone-page low-settings-page" aria-label="Ayarlar">
 <header class="low-settings-head"><h1>Ayarlar</h1></header>
 <nav class="low-settings-list" aria-label="Ayarlar menüsü">
@@ -1343,11 +1370,13 @@ function openProfileView() {
   navigate("profile");
   toggleEdit(false);
 }
-function lowSettingsItem(name){ if(name==="Hesap ve güvenlik"){navigate("editPage");return;} alert(name+" ayarları yakında kullanıma açılacak."); }
+function lowLoadNotificationSettings(){document.querySelectorAll(".low-setting-switch[data-low-setting]").forEach(button=>{let enabled=true;try{const saved=localStorage.getItem("low_setting_"+button.dataset.lowSetting);if(saved!==null)enabled=saved==="true";}catch(e){}button.setAttribute("aria-pressed",String(enabled));});}
+function lowToggleSetting(button){const enabled=button.getAttribute("aria-pressed")!=="true";button.setAttribute("aria-pressed",String(enabled));try{localStorage.setItem("low_setting_"+button.dataset.lowSetting,String(enabled));}catch(e){}}
+function lowSettingsItem(name){ if(name==="Hesap ve güvenlik"){navigate("editPage");return;} if(name==="Bildirim"){navigate("lowNotificationSettingsPage");lowLoadNotificationSettings();return;} alert(name+" ayarları yakında kullanıma açılacak."); }
 function lowClearCache(){ try{ const keys=Object.keys(localStorage); keys.filter(k=>k.startsWith("low_cache_")).forEach(k=>localStorage.removeItem(k)); }catch(e){} alert("LOW önbelleği temizlendi."); }
 function navigate(route,options={}) {
   if(route!=="profile"||!options.memberId)restoreMemberActionBar();
-  const valid = ["discover","rooms","messages","me","friends","profile","home","editPage","settingsPage","following","followers","favorites","goldLoadPage","goldHistoryPage","visitorsPage"];
+  const valid = ["discover","rooms","messages","me","friends","profile","home","editPage","settingsPage","following","followers","favorites","goldLoadPage","goldHistoryPage","visitorsPage","lowNotificationSettingsPage"];
   if (!valid.includes(route)) route = "discover";
   const nextState={lowRoute:route,lowMemberId:options.memberId||null,lowReturnRoute:options.returnRoute||null};
   if(options.fromHistory){history.replaceState(nextState,"",location.href);}
@@ -1360,7 +1389,7 @@ function navigate(route,options={}) {
   }
   try { localStorage.setItem("low_last_route", route); } catch (_) {}
   const targetId = ["following","followers","favorites"].includes(route) ? "socialListPage" : route === "friends" ? "friendsPage" : route === "messages" ? "messagesPage" : route === "rooms" ? "roomsPage" : route === "discover" ? "home" : route === "me" ? "mePage" : route === "editPage" ? "profile" : route;
-  const screens = ["auth","home","roomsPage","mePage","friendsPage","messagesPage","profile","socialListPage","goldLoadPage","goldHistoryPage","visitorsPage","settingsPage"];
+  const screens = ["auth","home","roomsPage","mePage","friendsPage","messagesPage","profile","socialListPage","goldLoadPage","goldHistoryPage","visitorsPage","settingsPage","lowNotificationSettingsPage"];
   screens.forEach(id => {
     const screen = $(id);
     if (screen) {
