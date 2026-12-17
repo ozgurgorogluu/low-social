@@ -251,6 +251,7 @@ body.is-authenticated .bottom-nav[hidden],
 .call-controls button{border:0;border-radius:14px;padding:13px 17px;color:#fff;background:#68409a;font-weight:850}
 .call-controls .call-danger{background:#b53656}.call-controls .call-accept{background:#238b5b}
 #profile.viewing-member #publicNickname{display:none!important}
+#chatView .photo-source-sheet button .chat-gallery-icon{width:21px;height:21px;vertical-align:middle;display:inline-block;margin-right:5px}
 </style>
 </head>
 <body><main class="shell">
@@ -327,7 +328,7 @@ body.is-authenticated .bottom-nav[hidden],
   </form>
   <input id="chatGalleryInput" type="file" accept="image/*" hidden onchange="sendChatImage(this)">
   <input id="chatCameraInput" type="file" accept="image/*" capture="environment" hidden onchange="sendChatImage(this)">
-  <div class="photo-source-backdrop" id="chatImageMenu" hidden onclick="if(event.target===this)closeChatImageMenu()"><div class="photo-source-sheet"><h3>Fotoğraf gönder</h3><button type="button" onclick="chooseChatGallery()">▧ &nbsp; Galeriden seç</button><button type="button" onclick="takeChatPhoto()">📷 &nbsp; Fotoğraf çek</button><button type="button" class="cancel" onclick="closeChatImageMenu()">Vazgeç</button></div></div>
+  <div class="photo-source-backdrop" id="chatImageMenu" hidden onclick="if(event.target===this)closeChatImageMenu()"><div class="photo-source-sheet"><h3>Fotoğraf gönder</h3><button type="button" onclick="chooseChatGallery()"><svg class="chat-gallery-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="9.5" r="1.7" fill="currentColor"/><path d="m5.5 17 4.2-4.1a1.5 1.5 0 0 1 2.1 0l1.5 1.5 1.6-1.6a1.5 1.5 0 0 1 2.1 0l2 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> &nbsp; Galeriden seç</button><button type="button" onclick="takeChatPhoto()">📷 &nbsp; Fotoğraf çek</button><button type="button" class="cancel" onclick="closeChatImageMenu()">Vazgeç</button></div></div>
   <div class="toast" id="chatToast" role="status" aria-live="polite"></div>
 </div></div></div>
   <div id="messagesSearchPage" class="messages-search-page" hidden><div class="messages-search-head"><button type="button" onclick="closeMessageSearchPage()" aria-label="Geri">‹</button><h2>Arama</h2></div><div class="search-input-wrap"><input id="messagePeopleSearch" type="search" placeholder="Mesaj atan kişilerde ara" oninput="filterMessagePeople()" autocomplete="off"></div><div id="messagePeopleRows" class="social-list-rows"><div class="empty-state">Mesaj atan kişiler yükleniyor…</div></div></div>
