@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090711"><meta name="description" content="LOW Social — Connect Beyond"><title>LOW — Connect Beyond</title>
+<script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#090711;--panel:#151222;--panel2:#1d1830;--purple:#9b5cff;--pink:#d65cff;--muted:#aaa2bd;--line:#302744}
@@ -393,6 +394,12 @@ body.is-authenticated .bottom-nav[hidden],
 .low-live-room-footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .low-live-room-footer small{font-size:10px;color:var(--muted)}
 .low-live-room-join{border:0;border-radius:10px;background:#7745a7;color:white;font-size:11px;font-weight:800;padding:9px 14px}
+.low-audio-room-page{padding-bottom:30px}.low-audio-room-stage{margin:28px 0 24px;padding:28px 16px;text-align:center;border-radius:24px;background:radial-gradient(circle at 50% 30%,#44245f,#171020 68%);border:1px solid rgba(190,160,255,.2)}
+.low-audio-room-orb{width:104px;height:104px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;font-size:42px;background:linear-gradient(145deg,#a65ee2,#512d78);box-shadow:0 0 0 12px rgba(160,93,220,.09),0 0 45px rgba(160,93,220,.28)}
+.low-audio-room-stage h2{font-size:17px;margin:8px 0}.low-audio-room-stage p{font-size:11px;color:var(--muted);margin:0}
+.low-audio-members{display:grid;gap:9px}.low-audio-member{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;background:#191426;border:1px solid var(--line);font-size:12px}
+.low-audio-member .avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#38234d}.low-audio-member .state{margin-left:auto;color:#a9e5bb;font-size:10px}
+.low-audio-controls{display:flex;gap:10px;margin-top:25px}.low-audio-controls button{flex:1;border:0;border-radius:13px;padding:14px 8px;background:#7542a4;color:white;font-weight:800;font-size:12px}.low-audio-controls button:disabled{opacity:.45}.low-audio-controls .leave{background:#482435;color:#ffc4d5}
 .low-room-coming-head{margin-bottom:12px}
 .low-room-types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 .low-room-types>div{min-width:0;padding:13px 9px;border-radius:16px;background:#15111f;border:1px solid rgba(190,160,255,.11)}
@@ -803,6 +810,16 @@ body.is-authenticated .bottom-nav[hidden],
     <button type="submit" class="low-room-submit">Oda bilgilerini kaydet</button>
     <p class="low-room-form-note">Canlı oda açılması ve katılımcıların bağlanması için oda sunucusu/veritabanı bağlantısı ayrıca gereklidir.</p>
   </form>
+</section>
+<section id="lowAudioRoomPage" class="screen standalone-page low-audio-room-page">
+  <header class="low-room-search-head"><button type="button" onclick="lowLeaveAudioRoom()" aria-label="Geri">‹</button><h1 id="lowAudioRoomTitle">Sesli oda</h1><span class="low-live-room-badge">● CANLI</span></header>
+  <div class="low-audio-room-stage"><div class="low-audio-room-orb">🎙</div><h2 id="lowAudioRoomStatus">Odaya bağlanılıyor…</h2><p id="lowAudioRoomHint">Ses bağlantısı hazırlanıyor.</p></div>
+  <div class="low-audio-members" id="lowAudioMembers"></div>
+  <div class="low-audio-controls">
+    <button type="button" id="lowAudioMicButton" onclick="lowToggleAudioMic()" disabled>🎙 Mikrofon</button>
+    <button type="button" class="leave" onclick="lowLeaveAudioRoom()">Odayı terk et</button>
+  </div>
+  <div id="lowAudioElements" hidden></div>
 </section>
 <section id="roomSearchPage" class="screen standalone-page low-room-search-page" aria-label="Oda ara">
   <header class="low-room-search-head"><button type="button" onclick="navigate('rooms')" aria-label="Geri">‹</button><h1>Oda ara</h1><span></span></header>
@@ -1548,8 +1565,7 @@ function submitLowRoomCreate(event){
       }
       form.reset();
       showMessage("Odan oluşturuldu.");
-      navigate("rooms");
-      await lowLoadRooms();
+      await lowOpenAudioRoom(room.id);
     }catch(error){
       console.error("Oda oluşturulamadı:",error);
       showMessage("Oda oluşturulamadı: "+(error.message||"Bilinmeyen hata"),true);
@@ -1595,13 +1611,96 @@ async function lowJoinRoom(roomId){
   if(userError||!userData.user){showMessage("Oturum doğrulanamadı.",true);return;}
   const {error}=await client.from("room_participants").insert({room_id:roomId,user_id:userData.user.id,role:"listener"});
   if(error&&error.code!=="23505"){showMessage("Odaya katılınamadı: "+error.message,true);return;}
-  showMessage("Odaya katıldın. Ses bağlantısı bir sonraki aşamada bağlanacak.");
-  await lowLoadRooms();
+  await lowOpenAudioRoom(roomId);
 }
 
+let lowActiveAudioRoomId=null;
+let lowActiveAudioRoomHost=false;
+let lowAudioRoomInstance=null;
+async function lowOpenAudioRoom(roomId){
+  lowActiveAudioRoomId=roomId;
+  navigate("lowAudioRoomPage");
+  $("lowAudioRoomStatus").textContent="Ses bağlantısı hazırlanıyor…";
+  $("lowAudioRoomHint").textContent="Mikrofon izni istenebilir.";
+  $("lowAudioMembers").innerHTML="";
+  try{
+    if(!window.LivekitClient)throw new Error("Ses kütüphanesi yüklenemedi. Sayfayı yenile.");
+    const {data:authData,error:authError}=await client.auth.getUser();
+    if(authError||!authData.user)throw new Error("Oturum doğrulanamadı.");
+    const {data:member,error:memberError}=await client.from("room_participants").select("role").eq("room_id",roomId).eq("user_id",authData.user.id).is("left_at",null).maybeSingle();
+    if(memberError||!member)throw new Error("Oda katılımın bulunamadı.");
+    lowActiveAudioRoomHost=member.role==="host";
+    const {data:session,error:tokenError}=await client.functions.invoke("low-audio-token",{body:{roomId}});
+    if(tokenError)throw tokenError;
+    if(session?.error)throw new Error(session.error);
+    if(!session?.token||!session?.serverUrl)throw new Error("Ses sunucusu ayarları eksik.");
+    $("lowAudioRoomTitle").textContent=session.roomTitle||"Sesli oda";
+    const room=new LivekitClient.Room({adaptiveStream:true,dynacast:true});
+    lowAudioRoomInstance=room;
+    room.on(LivekitClient.RoomEvent.TrackSubscribed,(track,publication,participant)=>{
+      if(track.kind===LivekitClient.Track.Kind.Audio){
+        const el=track.attach();el.autoplay=true;$("lowAudioElements").appendChild(el);
+      }
+      lowRenderAudioMembers();
+    });
+    room.on(LivekitClient.RoomEvent.TrackUnsubscribed,(track)=>{
+      track.detach().forEach(el=>el.remove());lowRenderAudioMembers();
+    });
+    room.on(LivekitClient.RoomEvent.ParticipantConnected,lowRenderAudioMembers);
+    room.on(LivekitClient.RoomEvent.ParticipantDisconnected,lowRenderAudioMembers);
+    room.on(LivekitClient.RoomEvent.ActiveSpeakersChanged,lowRenderAudioMembers);
+    room.on(LivekitClient.RoomEvent.Disconnected,()=>{
+      $("lowAudioRoomStatus").textContent="Bağlantı kesildi";
+      $("lowAudioRoomHint").textContent="Odaya yeniden katılabilirsin.";
+    });
+    await room.connect(session.serverUrl,session.token);
+    if(lowActiveAudioRoomHost)await room.localParticipant.setMicrophoneEnabled(true);
+    $("lowAudioRoomStatus").textContent="Sesli odaya bağlandın";
+    $("lowAudioRoomHint").textContent=lowActiveAudioRoomHost?"Mikrofonun açık. Diğer katılımcılar seni duyabilir.":"Dinleyici olarak katıldın. Mikrofonun kapalı.";
+    $("lowAudioMicButton").disabled=!lowActiveAudioRoomHost;
+    $("lowAudioMicButton").textContent=lowActiveAudioRoomHost?"🎙 Mikrofonu kapat":"🎧 Dinleyici";
+    lowRenderAudioMembers();
+  }catch(error){
+    console.error("LOW audio join:",error);
+    $("lowAudioRoomStatus").textContent="Ses bağlantısı kurulamadı";
+    $("lowAudioRoomHint").textContent=error.message||"Bağlantı hatası";
+    showMessage(error.message||"Ses odasına bağlanılamadı.",true);
+  }
+}
+function lowRenderAudioMembers(){
+  const room=lowAudioRoomInstance;if(!room)return;
+  const local=room.localParticipant;
+  const rows=[{identity:"Sen",isLocal:true,mic:local.isMicrophoneEnabled},{...{} }];
+  room.remoteParticipants.forEach(p=>rows.push({identity:p.name||"LOW üyesi",isLocal:false,mic:p.isMicrophoneEnabled}));
+  $("lowAudioMembers").innerHTML=rows.filter(Boolean).map(p=>'<div class="low-audio-member"><span class="avatar">👤</span><b>'+lowEscapeRoomText(p.identity)+'</b><span class="state">'+(p.mic?"● Konuşuyor":"Dinliyor")+'</span></div>').join("");
+}
+async function lowToggleAudioMic(){
+  if(!lowAudioRoomInstance||!lowActiveAudioRoomHost)return;
+  const enabled=!lowAudioRoomInstance.localParticipant.isMicrophoneEnabled;
+  try{
+    await lowAudioRoomInstance.localParticipant.setMicrophoneEnabled(enabled);
+    $("lowAudioMicButton").textContent=enabled?"🎙 Mikrofonu kapat":"🎙 Mikrofonu aç";
+    $("lowAudioRoomHint").textContent=enabled?"Mikrofonun açık.":"Mikrofonun kapalı.";
+    lowRenderAudioMembers();
+  }catch(error){showMessage("Mikrofon açılamadı: "+error.message,true);}
+}
+async function lowLeaveAudioRoom(){
+  const room=lowAudioRoomInstance;lowAudioRoomInstance=null;
+  if(room){try{await room.disconnect();}catch(e){}}
+  if(lowActiveAudioRoomId){
+    try{
+      const {data:authData}=await client.auth.getUser();
+      if(authData?.user)await client.from("room_participants").delete().eq("room_id",lowActiveAudioRoomId).eq("user_id",authData.user.id);
+      if(lowActiveAudioRoomHost)await client.from("rooms").update({status:"ended",ended_at:new Date().toISOString()}).eq("id",lowActiveAudioRoomId);
+    }catch(e){console.warn("Room leave cleanup",e);}
+  }
+  lowActiveAudioRoomId=null;lowActiveAudioRoomHost=false;
+  $("lowAudioMicButton").disabled=true;
+  navigate("rooms");
+}
 function navigate(route,options={}) {
   if(route!=="profile"||!options.memberId)restoreMemberActionBar();
-  const valid = ["discover","rooms","messages","me","friends","profile","home","editPage","settingsPage","following","followers","favorites","goldLoadPage","goldHistoryPage","visitorsPage","lowNotificationSettingsPage","lowLanguagePage","lowChatSettingsPage","roomSearchPage","roomCreatePage"];
+  const valid = ["discover","rooms","messages","me","friends","profile","home","editPage","settingsPage","following","followers","favorites","goldLoadPage","goldHistoryPage","visitorsPage","lowNotificationSettingsPage","lowLanguagePage","lowChatSettingsPage","roomSearchPage","roomCreatePage","lowAudioRoomPage"];
   if (!valid.includes(route)) route = "discover";
   const nextState={lowRoute:route,lowMemberId:options.memberId||null,lowReturnRoute:options.returnRoute||null};
   if(options.fromHistory){history.replaceState(nextState,"",location.href);}
@@ -1613,7 +1712,7 @@ function navigate(route,options={}) {
     }else history.replaceState(nextState,"",location.href);
   }
   try { localStorage.setItem("low_last_route", route); } catch (_) {}
-  const targetId = ["following","followers","favorites"].includes(route) ? "socialListPage" : route === "friends" ? "friendsPage" : route === "messages" ? "messagesPage" : route === "rooms" ? "roomsPage" : route === "roomSearchPage" ? "roomSearchPage" : route === "roomCreatePage" ? "roomCreatePage" : route === "discover" ? "home" : route === "me" ? "mePage" : route === "editPage" ? "profile" : route;
+  const targetId = ["following","followers","favorites"].includes(route) ? "socialListPage" : route === "friends" ? "friendsPage" : route === "messages" ? "messagesPage" : route === "rooms" ? "roomsPage" : route === "roomSearchPage" ? "roomSearchPage" : route === "roomCreatePage" ? "roomCreatePage" : route === "lowAudioRoomPage" ? "lowAudioRoomPage" : route === "discover" ? "home" : route === "me" ? "mePage" : route === "editPage" ? "profile" : route;
   const screens = ["auth","home","roomsPage","mePage","friendsPage","messagesPage","profile","socialListPage","goldLoadPage","goldHistoryPage","visitorsPage","settingsPage","lowNotificationSettingsPage","lowLanguagePage","lowChatSettingsPage","roomSearchPage","roomCreatePage"];
   screens.forEach(id => {
     const screen = $(id);
