@@ -311,7 +311,7 @@ body.is-authenticated .bottom-nav{display:flex}
   <div id="messagePeopleRows" class="social-list-rows"><div class="empty-state">Mesaj atan kişiler yükleniyor…</div></div>
 </div>
 <div id="chatView" hidden>
-  <div class="chat-top"><div class="chat-title" id="chatTitle">Sohbet</div></div>
+  <div class="chat-top"><button type="button" class="chat-inbox-return" onclick="closeChat()">Kişiler</button><div class="chat-title" id="chatTitle">Sohbet</div></div>
   <div class="chat-messages" id="chatMessages" aria-live="polite"><div class="empty-state">Sohbet açılıyor…</div></div>
   <form class="chat-compose" id="chatForm"><input id="chatInput" maxlength="5000" autocomplete="off" placeholder="Mesajını yaz…" required><button type="submit" id="chatSend">Gönder</button></form>
   <div class="toast" id="chatToast" role="status" aria-live="polite"></div>
@@ -893,8 +893,11 @@ function navigate(route,options={}) {
   if (route === "messages") {
     $("messagesPanel").classList.add("open");
     messagesPanelOpen = true;
-    if (!$("chatView").hidden) closeChat();
-    loadMessageInbox();
+    if (!activeConversationId) {
+      $("chatView").hidden=true;
+      $("messagesInbox").hidden=false;
+      loadMessageInbox();
+    }
   }
   if (["following","followers","favorites"].includes(route)) loadSocialList(route);
   if (route === "me") loadSocialCounts();
@@ -2034,4 +2037,10 @@ body .member-profile-actions.member-actions-floating button{min-height:42px}
 #messagesInbox .message-preview{display:block;color:#9d93aa;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px;max-width:100%}
 #chatView[hidden],#messagesInbox[hidden]{display:none!important}
 #chatView .chat-top{padding:4px 0 12px;margin-bottom:8px;border-bottom:1px solid rgba(255,255,255,.07)}
+</style>
+
+<style id="messages-inbox-return-style">
+#chatView .chat-inbox-return{border:1px solid var(--line);background:#21182f;color:#d9c4f5;border-radius:10px;padding:8px 11px;font-size:11px;font-weight:750}
+#chatView .chat-top{display:flex;align-items:center;gap:12px}
+#chatView .chat-title{min-width:0}
 </style>
