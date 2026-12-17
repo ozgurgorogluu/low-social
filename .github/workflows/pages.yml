@@ -1,4 +1,5 @@
 name: Deploy LOW preview to GitHub Pages
+# Keep deployments on fresh workflow runs to avoid duplicate artifacts on retries.
 on:
   push:
     branches: [main]
