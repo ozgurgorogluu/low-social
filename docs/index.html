@@ -533,6 +533,7 @@ body.is-authenticated .bottom-nav[hidden],
   <div id="messagesSearchPage" class="messages-search-page" hidden><div class="messages-search-head"><button type="button" onclick="closeMessageSearchPage()" aria-label="Geri">‹</button><h2>Arama</h2></div><div class="search-input-wrap"><input id="messagePeopleSearch" type="search" placeholder="Mesaj atan kişilerde ara" oninput="filterMessagePeople()" autocomplete="off"></div><div id="messagePeopleRows" class="social-list-rows"><div class="empty-state">Mesaj atan kişiler yükleniyor…</div></div></div>
 </section>
 <section id="profile" class="screen">
+<button type="button" id="lowNotificationBell" class="low-notification-bell" onclick="lowToggleNotificationCenter()" aria-label="Bildirimler" title="Bildirimler"><span>▢</span><i id="lowNotificationBadge" hidden>0</i></button>
 <div id="memberProfileBack" class="member-profile-back" hidden><button type="button" onclick="closeMemberProfile()">‹</button><span>Kişi profili</span></div>
 <div class="card profile-card">
   <div class="profile-photo-stage"><div class="avatar profile-main-photo" id="avatarLetter">L</div><div class="member-other-photos" id="memberOtherPhotos" aria-label="Diğer profil fotoğrafları"></div><button class="profile-pencil" type="button" onclick="openEditPage()" aria-label="Profili düzenle" title="Profili düzenle">✎</button></div>
@@ -2921,6 +2922,107 @@ body.low-chat-keyboard-open #messagesPage.chat-active #chatView .toast:empty{
   align-self:stretch!important;flex:0 0 auto!important;
 }
 </style>
+
+<style id="low-notification-center-style">
+#profile{position:relative}
+.low-notification-bell{position:absolute;right:16px;top:12px;z-index:15;width:44px;height:44px;border:1px solid rgba(195,164,255,.25);border-radius:15px;background:linear-gradient(145deg,#292039,#171220);color:#ead8ff;font-size:25px;display:grid;place-items:center;box-shadow:0 8px 24px #0005}
+.low-notification-bell i{position:absolute;right:-5px;top:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:12px;background:#f12d45;color:#fff;border:2px solid #100c19;font-size:10px;line-height:15px;font-style:normal;font-weight:900}
+.low-notification-bell i[hidden]{display:none}
+#lowNotificationCenter{position:fixed;inset:0;z-index:150000;background:rgba(7,5,12,.97);backdrop-filter:blur(18px);display:none;overflow:auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));}
+#lowNotificationCenter.open{display:block}
+#lowNotificationCenter .low-notif-inner{width:min(100%,520px);margin:0 auto}
+#lowNotificationCenter .low-notif-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 20px}
+#lowNotificationCenter h2{font-size:23px;margin:0}
+#lowNotificationCenter .low-notif-head button{border:1px solid var(--line);background:#21182f;color:#fff;border-radius:12px;width:40px;height:40px;font-size:23px}
+#lowNotificationCenter .low-notif-tools{display:flex;justify-content:flex-end;margin-bottom:12px}
+#lowNotificationCenter .low-notif-tools button{border:0;background:transparent;color:#cda7ff;font-size:11px;font-weight:800}
+#lowNotificationCenter .low-notif-row{display:flex;align-items:center;gap:12px;padding:14px 4px;border-bottom:1px solid rgba(255,255,255,.08);cursor:pointer}
+#lowNotificationCenter .low-notif-icon{width:43px;height:43px;flex:0 0 43px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#422b5b,#21172f);font-size:20px}
+#lowNotificationCenter .low-notif-copy{flex:1;min-width:0}
+#lowNotificationCenter .low-notif-copy b{display:block;font-size:13px;margin-bottom:4px}
+#lowNotificationCenter .low-notif-copy span{display:block;color:#aaa1b8;font-size:11px;line-height:1.45;overflow-wrap:anywhere}
+#lowNotificationCenter .low-notif-copy small{display:block;color:#82798e;font-size:9px;margin-top:6px}
+#lowNotificationCenter .low-notif-row.unread .low-notif-copy b{color:#e3c7ff}
+#lowNotificationCenter .low-notif-row.unread:after{content:"";width:7px;height:7px;border-radius:50%;background:#b77aff;flex:0 0 7px}
+#lowNotificationCenter .low-notif-empty{text-align:center;color:#9d93aa;padding:55px 20px;font-size:13px}
+</style>
+<div id="lowNotificationCenter" aria-label="Bildirimler" aria-modal="true" role="dialog">
+ <div class="low-notif-inner">
+  <div class="low-notif-head"><h2>Bildirimler</h2><button type="button" onclick="lowToggleNotificationCenter(false)" aria-label="Kapat">×</button></div>
+  <div class="low-notif-tools"><button type="button" onclick="lowMarkAllNotificationsRead()">Tümünü okundu işaretle</button></div>
+  <div id="lowNotificationRows"><div class="low-notif-empty">Bildirimler yükleniyor…</div></div>
+ </div>
+</div>
+<script id="low-notification-center">
+let lowNotificationChannel=null;
+const lowNotificationIcons={message:"✉",friend_request:"👥",friend_accepted:"✓",gift:"🎁",call:"☎",follow:"♡"};
+function lowToggleNotificationCenter(force){
+ const panel=document.getElementById("lowNotificationCenter");if(!panel)return;
+ const open=typeof force==="boolean"?force:!panel.classList.contains("open");
+ panel.classList.toggle("open",open);
+ if(open)lowLoadNotifications(true);
+}
+function lowNotificationTime(value){
+ const d=new Date(value);if(Number.isNaN(d.getTime()))return "";
+ return d.toLocaleString("tr-TR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+}
+function lowNotificationRoute(item){
+ const route=item.target||"me";
+ lowToggleNotificationCenter(false);
+ if(route==="messages")navigate("messages");
+ else if(route==="friends")navigate("friends");
+ else if(route==="followers")navigate("followers");
+ else navigate("me");
+}
+function lowRenderNotifications(rows){
+ const host=document.getElementById("lowNotificationRows");if(!host)return;
+ host.replaceChildren();
+ const unread=rows.filter(x=>!x.is_read).length;
+ const badge=document.getElementById("lowNotificationBadge");
+ if(badge){badge.textContent=unread>99?"99+":String(unread);badge.hidden=unread===0;}
+ if(!rows.length){const empty=document.createElement("div");empty.className="low-notif-empty";empty.textContent="Henüz bildirimin yok.";host.appendChild(empty);return;}
+ rows.forEach(item=>{
+  const row=document.createElement("div");row.className="low-notif-row"+(item.is_read?"":" unread");row.onclick=()=>lowOpenNotification(item);
+  const icon=document.createElement("div");icon.className="low-notif-icon";icon.textContent=lowNotificationIcons[item.type]||"•";
+  const copy=document.createElement("div");copy.className="low-notif-copy";
+  const title=document.createElement("b");title.textContent=item.title||"Bildirim";
+  const body=document.createElement("span");body.textContent=item.body||"";
+  const time=document.createElement("small");time.textContent=lowNotificationTime(item.created_at);
+  copy.append(title,body,time);row.append(icon,copy);host.appendChild(row);
+ });
+}
+async function lowLoadNotifications(markVisible=false){
+ if(!currentUser||!client)return;
+ const host=document.getElementById("lowNotificationRows");if(host&& !host.children.length){host.textContent="Yükleniyor…";}
+ try{
+  const {data,error}=await client.from("notifications").select("id,actor_id,type,title,body,target,reference_id,is_read,created_at").eq("recipient_id",currentUser.id).order("created_at",{ascending:false}).limit(100);
+  if(error)throw error;
+  const rows=data||[];lowRenderNotifications(rows);
+  if(markVisible&&rows.some(x=>!x.is_read)){
+   const ids=rows.filter(x=>!x.is_read).map(x=>x.id);
+   const {error:updateError}=await client.from("notifications").update({is_read:true}).in("id",ids);
+   if(updateError)console.warn("Bildirim okundu durumu güncellenemedi:",updateError.message);
+   else lowRenderNotifications(rows.map(x=>({...x,is_read:true})));
+  }
+ }catch(error){if(host){host.replaceChildren();const msg=document.createElement("div");msg.className="low-notif-empty";msg.textContent="Bildirimler yüklenemedi. "+(error.message||"");host.appendChild(msg);}console.warn("Bildirimler yüklenemedi:",error);}
+}
+async function lowOpenNotification(item){
+ try{if(!item.is_read){const {error}=await client.from("notifications").update({is_read:true}).eq("id",item.id);if(error)throw error;}}
+ catch(error){console.warn("Bildirim okundu yapılamadı:",error.message);}
+ lowNotificationRoute(item);
+}
+async function lowMarkAllNotificationsRead(){
+ if(!currentUser)return;
+ try{const {error}=await client.from("notifications").update({is_read:true}).eq("recipient_id",currentUser.id).eq("is_read",false);if(error)throw error;await lowLoadNotifications(false);}
+ catch(error){alert("Bildirimler güncellenemedi: "+error.message);}
+}
+function lowInitNotificationRealtime(){
+ if(!currentUser||!client||lowNotificationChannel)return;
+ lowNotificationChannel=client.channel("low-notifications-"+currentUser.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"notifications",filter:"recipient_id=eq."+currentUser.id},()=>lowLoadNotifications(false)).subscribe();
+}
+document.addEventListener("DOMContentLoaded",()=>{setTimeout(()=>{lowInitNotificationRealtime();lowLoadNotifications(false);},500);});
+</script>
+
 </body></html>
 <!-- Route persistence deployment refresh -->
 
