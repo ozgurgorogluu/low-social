@@ -904,6 +904,8 @@ function navigate(route,options={}) {
   }
   if (["following","followers","favorites"].includes(route)) loadSocialList(route);
   if (route === "me") loadSocialCounts();
+  const bottomNav=$("bottomNav");
+  if(bottomNav) bottomNav.hidden = !["discover","home","rooms","me"].includes(route);
   document.querySelectorAll(".bottom-nav button").forEach(button =>
     button.classList.toggle("active", button.dataset.route === route || (route === "home" && button.dataset.route === "discover") || (route === "profile" && button.dataset.route === "me")));
   window.scrollTo({top:0,behavior:"instant"});
@@ -934,6 +936,7 @@ function showAuth() {
       screen.setAttribute("aria-hidden", "true");
     }
   });
+  const bottomNav=$("bottomNav");if(bottomNav)bottomNav.hidden=true;
   const auth = $("auth");
   auth.classList.add("active");
   auth.style.setProperty("display", "block", "important");
