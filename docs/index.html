@@ -1548,15 +1548,16 @@ async function sendMemberHello(){
   try{
     await openChat(activeMemberProfile,{allowNonFriend:true});
     if(memberProfileConversationId===null){
-      const {data,error}=await client.from("messages").insertfunction showCallChoices(){
-  if(!activeMemberProfile)return;
-  $("callChoiceModal").hidden=false;
-}
-function closeCallChoices(){$("callChoiceModal").hidden=true;}
-function chooseCallType(type){
-  closeCallChoices();
-  startOutgoingCall(type);
-}-state");if(empty)empty.remove();renderMessage(data);
+      const {data,error}=await client.from("messages").insert({
+        conversation_id:activeConversationId,
+        sender_id:currentUser.id,
+        body:"Hello 👋",
+        message_type:"text"
+      }).select("id,sender_id,body,message_type,created_at").single();
+      if(error)throw error;
+      const empty=$("chatMessages").querySelector(".empty-state");if(empty)empty.remove();
+      renderMessage(data);
+      $("chatMessages").scrollTop=$("chatMessages").scrollHeight;
       memberProfileConversationId=activeConversationId;
     }
     navigate("messages");
@@ -1565,9 +1566,13 @@ function chooseCallType(type){
 }
 function showCallChoices(){
   if(!activeMemberProfile)return;
-  const choice=window.prompt("Arama türünü seç:\n1 - Sesli Ara\n2 - Görüntülü Ara","1");
-  if(choice==="1")startOutgoingCall("audio");
-  else if(choice==="2")startOutgoingCall("video");
+  $("callChoiceModal").hidden=false;
+}
+function closeCallChoices(){$("callChoiceModal").hidden=true;}
+function chooseCallType(type){
+  if(type!=="audio"&&type!=="video")return;
+  closeCallChoices();
+  startOutgoingCall(type);
 }
 let activeCall=null,callPeer=null,localCallStream=null,callSignalChannel=null,callPollTimer=null,incomingCallId=null,lastCallSignalId=0,pendingRemoteCandidates=[];
 async function startOutgoingCall(type){
