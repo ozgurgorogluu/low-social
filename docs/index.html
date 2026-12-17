@@ -415,6 +415,23 @@ body.is-authenticated .bottom-nav[hidden],
 .gold-demo-note{margin:14px 4px 0;text-align:center;color:#91879c;font-size:10px;line-height:1.6}
 .gold-package-notice{min-height:18px;margin-top:9px;text-align:center;color:#f5d58b;font-size:11px}
 @media(max-width:360px){.gold-package-grid{gap:7px}.gold-package{min-height:136px}.gold-package b{font-size:16px}.gold-package strong{font-size:12px}.gold-load-head h1{font-size:18px}}
+
+.gold-load-head .gold-history-button{left:auto;right:0;width:40px;height:40px;display:grid;place-items:center;font-size:0;color:#f4d58d;border-color:rgba(244,190,83,.28)}
+.gold-history-button svg{width:21px;height:21px;display:block}
+.gold-history-backdrop{position:fixed;inset:0;z-index:10090;background:rgba(4,3,9,.76);display:flex;align-items:flex-end;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+.gold-history-backdrop[hidden]{display:none!important}
+.gold-history-sheet{width:min(100%,470px);max-height:min(76dvh,650px);overflow:auto;padding:18px 17px 24px;border:1px solid rgba(244,190,83,.24);border-bottom:0;border-radius:23px 23px 0 0;background:linear-gradient(155deg,#241b18,#15111b 72%);box-shadow:0 -18px 60px #0009}
+.gold-history-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+.gold-history-head h2{margin:0 0 4px;font-size:18px;font-weight:900;color:#ffe0a0}
+.gold-history-head p{margin:0;color:#b8ad9d;font-size:11px}
+.gold-history-head>button{width:34px;height:34px;border:0;border-radius:50%;background:#382b25;color:#fff;font-size:24px}
+.gold-history-list{display:flex;flex-direction:column;gap:8px}
+.gold-history-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid rgba(224,174,77,.18);border-radius:13px;background:linear-gradient(155deg,#211b24,#14111b)}
+.gold-history-item strong{display:block;color:#ffda82;font-size:14px}
+.gold-history-item small{display:block;margin-top:4px;color:#aaa2bd;font-size:10px}
+.gold-history-empty{padding:26px 12px;text-align:center;color:#b8ad9d;font-size:12px}
+.gold-history-amount{display:flex;align-items:center;gap:6px;white-space:nowrap;color:#ffda82;font-weight:900;font-size:13px}
+.gold-history-amount img{width:23px;height:18px;object-fit:contain}
 </style>
 
 <style id="low-gold-load-fit">
@@ -526,7 +543,7 @@ body.is-authenticated .bottom-nav[hidden],
   </div>
 </section>
 <section id="goldLoadPage" class="screen standalone-page gold-load-page">
-  <div class="gold-load-head"><button type="button" onclick="navigate('me')" aria-label="Geri">‹</button><h1>Altın Bakiyesi Yükleme</h1></div>
+  <div class="gold-load-head"><button type="button" onclick="navigate('me')" aria-label="Geri">‹</button><h1>Altın Bakiyesi Yükleme</h1><button type="button" class="gold-history-button" onclick="lowOpenGoldHistory()" aria-label="Altın yükleme geçmişi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h7l4 4V20a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 20V5A1.5 1.5 0 0 1 7.5 3.5Z"/><path d="M14 3.5V8h4M9 12h6M9 16h6"/></svg></button></div>
   <div class="gold-balance-panel">
     <img class="gold-bar-hero" src="gold-bullion.webp" alt="Altın külçesi">
     <div class="gold-balance-label">Mevcut Altın Bakiyen</div>
@@ -552,6 +569,12 @@ body.is-authenticated .bottom-nav[hidden],
   </div>
   <p class="gold-demo-note">Paket miktarları ve fiyatlar şimdilik örnektir. Yönetici panelinden düzenlenecek; ödeme işlemi henüz aktif değildir.</p>
   <div id="goldPackageNotice" class="gold-package-notice" role="status" aria-live="polite"></div>
+  <div id="goldHistoryBackdrop" class="gold-history-backdrop" hidden onclick="if(event.target===this)lowCloseGoldHistory()">
+    <section class="gold-history-sheet" role="dialog" aria-modal="true" aria-labelledby="goldHistoryTitle">
+      <div class="gold-history-head"><div><h2 id="goldHistoryTitle">Altın Yükleme Geçmişi</h2><p>Yaptığın altın yüklemeleri burada listelenir.</p></div><button type="button" onclick="lowCloseGoldHistory()" aria-label="Kapat">×</button></div>
+      <div id="goldHistoryList" class="gold-history-list"><div class="gold-history-empty">Geçmiş yüklemeler getiriliyor…</div></div>
+    </section>
+  </div>
 </section>
 <!-- Following, followers and favorites collections -->
 <section id="socialListPage" class="screen standalone-page">
@@ -3592,6 +3615,33 @@ function lowInitMessageGestures(){
  document.addEventListener("pointerdown",event=>{if(!event.target.closest("#lowMessageActionMenu")&&!event.target.closest(".chat-message-row"))lowHideMessageMenu();});
 }
 function lowMeFeature(name){const t=document.getElementById("toast");if(!t){window.alert(name+" bölümü hazırlanıyor.");return;}t.textContent=name+" bölümü hazırlanıyor.";t.classList.add("show");clearTimeout(window.lowMeFeatureToastTimer);window.lowMeFeatureToastTimer=setTimeout(()=>t.classList.remove("show"),2400);}
+
+async function lowOpenGoldHistory(){
+ const backdrop=document.getElementById("goldHistoryBackdrop"),list=document.getElementById("goldHistoryList");
+ if(!backdrop||!list)return;
+ backdrop.hidden=false;document.body.classList.add("gift-sheet-open");
+ list.innerHTML='<div class="gold-history-empty">Yükleme geçmişin getiriliyor…</div>';
+ try{
+  const {data,error}=await client.from("coin_ledger").select("amount,description,created_at").eq("user_id",currentUser.id).eq("entry_type","topup").gt("amount",0).order("created_at",{ascending:false}).limit(100);
+  if(error)throw error;
+  if(!data||!data.length){list.innerHTML='<div class="gold-history-empty">Henüz tamamlanmış bir altın yüklemen bulunmuyor.</div>';return;}
+  list.replaceChildren();
+  data.forEach(item=>{
+   const row=document.createElement("div");row.className="gold-history-item";
+   const info=document.createElement("div"),title=document.createElement("strong"),date=document.createElement("small");
+   title.textContent=item.description||"Altın yüklemesi";
+   date.textContent=new Date(item.created_at).toLocaleString("tr-TR",{day:"2-digit",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"});
+   const amount=document.createElement("div");amount.className="gold-history-amount";
+   const img=document.createElement("img");img.src="gold-bullion.webp";img.alt="";amount.append(img,document.createTextNode("+"+Number(item.amount).toLocaleString("tr-TR")+" ALTIN"));
+   info.append(title,date);row.append(info,amount);list.append(row);
+  });
+ }catch(error){console.error("Altın geçmişi yüklenemedi:",error);list.innerHTML='<div class="gold-history-empty">Yükleme geçmişi şu anda alınamadı. Lütfen tekrar dene.</div>';}
+}
+function lowCloseGoldHistory(){
+ const backdrop=document.getElementById("goldHistoryBackdrop");if(backdrop)backdrop.hidden=true;
+ document.body.classList.remove("gift-sheet-open");
+}
+
 async function lowRefreshGoldBalance(){
  const balanceEl=document.getElementById("lowGoldBalance");
  if(!balanceEl||!client||!currentUser)return;
