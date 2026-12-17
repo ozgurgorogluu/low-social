@@ -478,9 +478,12 @@ async function showProfile(user) {
   currentUser = user;
   $("auth").classList.remove("active");
   let savedRoute = "home";
-  try { savedRoute = localStorage.getItem("low_last_route") || "home"; } catch (_) {}
+  try { savedRoute = history.state?.lowRoute || localStorage.getItem("low_last_route") || "home"; } catch (_) {}
   if (!["discover","rooms","messages","me","friends","profile","home","editPage","following","followers","favorites"].includes(savedRoute)) savedRoute = "home";
-  navigate(savedRoute);
+  const savedMemberId = history.state?.lowMemberId || null;
+  if (!history.state?.lowRoute) history.replaceState({lowRoute:savedRoute,lowMemberId:null}, "", location.href);
+  if (savedMemberId) openMemberProfile(savedMemberId,{fromHistory:true,returnRoute:history.state?.lowReturnRoute});
+  else navigate(savedRoute,{fromHistory:true});
   const metadata = user.user_metadata || {};
   let displayName = metadata.display_name || user.email?.split("@")[0] || "LOW Üyesi";
   let bio = metadata.bio || "";
@@ -703,13 +706,13 @@ function renderPublicProfile(user,name,bio,details){
 
 let viewingMemberProfileId=null;
 let profileReturnRoute="friends";
-async function openMemberProfile(userId){
+async function openMemberProfile(userId,options={}){
   if(!userId||userId===currentUser?.id){openProfileView();return;}
-  profileReturnRoute=localStorage.getItem("low_last_route")||"friends";
-  if(!["friends","following","followers","favorites"].includes(profileReturnRoute))profileReturnRoute="friends";
+  profileReturnRoute=options.returnRoute||history.state?.lowRoute||localStorage.getItem("low_last_route")||"friends";
+  if(!["discover","rooms","messages","me","friends","profile","home","editPage","following","followers","favorites"].includes(profileReturnRoute)||profileReturnRoute==="profile")profileReturnRoute="friends";
   const back=$("memberProfileBack");back.hidden=false;
   $("profile").classList.add("viewing-member");$("profile").classList.remove("editing");$("editPage").classList.remove("open");
-  navigate("profile");
+  navigate("profile",{memberId:userId,returnRoute:profileReturnRoute,fromHistory:!!options.fromHistory});
   mountMemberActionBar();
   viewingMemberProfileId=userId;
   $("profileName").textContent="Profil yükleniyor…";$("publicNickname").textContent="Profil yükleniyor…";
@@ -828,6 +831,7 @@ function restoreMemberActionBar(){
   bar._returnMarker=null;
 }
 function closeMemberProfile(){
+  if(history.state?.lowMemberId){history.back();return;}
   restoreMemberActionBar();
   viewingMemberProfileId=null;activeMemberProfile=null;$("profile").classList.remove("viewing-member");$("memberProfileBack").hidden=true;$("specialAlbumsSection").style.display="";
   navigate(profileReturnRoute||"friends");
@@ -838,10 +842,19 @@ function openProfileView() {
   navigate("profile");
   toggleEdit(false);
 }
-function navigate(route) {
-  if(route!=="profile")restoreMemberActionBar();
+function navigate(route,options={}) {
+  if(route!=="profile"||!options.memberId)restoreMemberActionBar();
   const valid = ["discover","rooms","messages","me","friends","profile","home","editPage","following","followers","favorites"];
   if (!valid.includes(route)) route = "discover";
+  const nextState={lowRoute:route,lowMemberId:options.memberId||null,lowReturnRoute:options.returnRoute||null};
+  if(options.fromHistory){history.replaceState(nextState,"",location.href);}
+  else{
+    const current=history.state||{};
+    if(current.lowRoute!==route||current.lowMemberId!==(options.memberId||null)){
+      const suffix=options.memberId?"/"+encodeURIComponent(options.memberId):"";
+      history.pushState(nextState,"",location.pathname+location.search+"#"+route+suffix);
+    }else history.replaceState(nextState,"",location.href);
+  }
   try { localStorage.setItem("low_last_route", route); } catch (_) {}
   const targetId = ["following","followers","favorites"].includes(route) ? "socialListPage" : route === "friends" ? "friendsPage" : route === "messages" ? "messagesPage" : route === "rooms" ? "roomsPage" : route === "discover" ? "home" : route === "me" ? "mePage" : route === "editPage" ? "profile" : route;
   const screens = ["auth","home","roomsPage","mePage","friendsPage","messagesPage","profile","socialListPage"];
@@ -875,6 +888,21 @@ function navigate(route) {
     button.classList.toggle("active", button.dataset.route === route || (route === "home" && button.dataset.route === "discover") || (route === "profile" && button.dataset.route === "me")));
   window.scrollTo({top:0,behavior:"instant"});
 }
+window.addEventListener("popstate",event=>{
+  const state=event.state||{};
+  const route=state.lowRoute||"home";
+  if(state.lowMemberId){
+    openMemberProfile(state.lowMemberId,{fromHistory:true,returnRoute:state.lowReturnRoute});
+    return;
+  }
+  restoreMemberActionBar();
+  viewingMemberProfileId=null;activeMemberProfile=null;
+  $("profile").classList.remove("viewing-member");
+  $("memberProfileBack").hidden=true;
+  $("specialAlbumsSection").style.display="";
+  navigate(route,{fromHistory:true});
+});
+
 function showAuth() {
   currentUser = null;
   document.body.classList.remove("is-authenticated");
