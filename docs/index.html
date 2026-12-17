@@ -382,7 +382,7 @@ body.is-authenticated .bottom-nav[hidden],
   <div id="messagePeopleRows" class="social-list-rows"><div class="empty-state">Mesaj atan kişiler yükleniyor…</div></div>
 </div>
 <div id="chatView" hidden>
-  <div class="chat-top"><button type="button" class="chat-inbox-return" onclick="closeChat()" aria-label="Geri">‹</button><div class="chat-person-heading"><div class="chat-person-avatar" id="chatHeaderAvatar"><img id="chatHeaderAvatarImage" alt="" hidden><span id="chatHeaderAvatarLetter">L</span></div><div class="chat-person-info"><div class="chat-person-presence chat-header-status offline" id="chatHeaderInlinePresence">Çevrim dışı</div><div class="chat-title" id="chatTitle"></div></div></div><button type="button" class="chat-call-button" onclick="showCallChoices(event)" aria-label="Ara" title="Ara"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.8 9.1 3.3l2 4.7-1.8 1.6a15.2 15.2 0 0 0 5.1 5.1l1.6-1.8 4.7 2-.5 2.5a2 2 0 0 1-2.2 1.6A16.8 16.8 0 0 1 5 6a2 2 0 0 1 1.6-2.2Z"/></svg></button><div class="chat-person-profile-link" id="chatPersonProfileLink" role="link" tabindex="0" aria-label="Kişinin profilini görüntüle"><div class="chat-person-details"><div class="chat-title" id="chatTitleDetails"></div><div class="chat-person-facts" id="chatHeaderFacts"></div><div class="chat-person-presence" id="chatHeaderPresence"></div><div class="chat-person-location" id="chatHeaderLocation"></div></div><section class="chat-profile-photos" id="chatProfilePhotosSection" hidden><div class="chat-profile-photos-grid" id="chatProfilePhotosGrid"></div></section></div></div>
+  <div class="chat-top"><button type="button" class="chat-inbox-return" onclick="closeChat()" aria-label="Geri">‹<span id="chatBackUnreadBadge" class="chat-back-unread-badge" hidden>0</span></button><div class="chat-person-heading"><div class="chat-person-avatar" id="chatHeaderAvatar"><img id="chatHeaderAvatarImage" alt="" hidden><span id="chatHeaderAvatarLetter">L</span></div><div class="chat-person-info"><div class="chat-person-presence chat-header-status offline" id="chatHeaderInlinePresence">Çevrim dışı</div><div class="chat-title" id="chatTitle"></div></div></div><button type="button" class="chat-call-button" onclick="showCallChoices(event)" aria-label="Ara" title="Ara"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.8 9.1 3.3l2 4.7-1.8 1.6a15.2 15.2 0 0 0 5.1 5.1l1.6-1.8 4.7 2-.5 2.5a2 2 0 0 1-2.2 1.6A16.8 16.8 0 0 1 5 6a2 2 0 0 1 1.6-2.2Z"/></svg></button><div class="chat-person-profile-link" id="chatPersonProfileLink" role="link" tabindex="0" aria-label="Kişinin profilini görüntüle"><div class="chat-person-details"><div class="chat-title" id="chatTitleDetails"></div><div class="chat-person-facts" id="chatHeaderFacts"></div><div class="chat-person-presence" id="chatHeaderPresence"></div><div class="chat-person-location" id="chatHeaderLocation"></div></div><section class="chat-profile-photos" id="chatProfilePhotosSection" hidden><div class="chat-profile-photos-grid" id="chatProfilePhotosGrid"></div></section></div></div>
   <div class="chat-messages" id="chatMessages" aria-live="polite"><div class="empty-state">Sohbet açılıyor…</div></div>
   <div class="chat-emoji-picker" id="chatEmojiPicker" hidden aria-label="Emoji seç">
     <div class="chat-emoji-categories" role="tablist" aria-label="Emoji kategorileri">
@@ -1847,7 +1847,7 @@ function renderMessagePeople(){
   const searchInput=$("messagePeopleSearch");
   const term=normalizeSocialSearch(searchInput?searchInput.value:"");
   const people=messagePeopleCache.filter(person=>(messageInboxTab==="all"||(messageInboxTab==="following"&&messageFollowingIds.has(person.id))||(messageInboxTab==="online"&&person.last_seen_at&&Date.now()-new Date(person.last_seen_at).getTime()<120000))&&normalizeSocialSearch((person.display_name||"")+" "+(person.username||"")).includes(term));
-  if(!people.length){const empty=messageInboxTab==="following"?"Takip ettiğin ve sana mesaj atan kişi bulunmuyor.":messageInboxTab==="online"?"Şu anda çevrimiçi olup sana mesaj atan kimse yok.":"Henüz mesaj atan kimse yok.";showRows("messagePeopleRows",[],empty);return;}
+  if(!people.length){const empty=messageInboxTab==="following"?"Takip ettiğin ve sana mesaj atan kişi bulunmuyor.":messageInboxTab==="online"?"Şu anda çevrimiçi olup sana mesaj atan kimse yok.":"Henüz mesaj atan kimse yok.";showRows("messagePeopleRows",[],empty);updateChatBackUnreadBadge();return;}
   const rows=people.map(person=>{
     const row=makePersonRow(person,"",null,false,true);
     const meta=row.querySelector(".person-meta");
@@ -1875,6 +1875,7 @@ function renderMessagePeople(){
     return row;
   });
   showRows("messagePeopleRows",rows,term?"Aramana uygun mesaj atan kişi bulunamadı.":"Henüz sana mesaj atan kimse yok.");
+  updateChatBackUnreadBadge();
 }
 function filterMessagePeople(){renderMessagePeople();}
 function openMessageSearchPage(){
@@ -1886,6 +1887,13 @@ function closeMessageSearchPage(){
   $("messagesSearchPage").hidden=true;
 }
 
+function updateChatBackUnreadBadge(){
+  const badge=$("chatBackUnreadBadge");
+  if(!badge)return;
+  const total=messagePeopleCache.reduce((sum,person)=>sum+(Number(person.unreadCount)||0),0);
+  badge.textContent=total>99?"99+":String(total);
+  badge.hidden=total<=0;
+}
 let activeConversationId = null;
 let activeChatFriend = null;
 let chatChannel = null;
@@ -2380,6 +2388,7 @@ async function openChat(friend,options={}){
   activeConversationId=conversationId;
   try{localStorage.setItem("low_last_read_"+currentUser.id+"_"+friend.id,new Date().toISOString());}catch(e){}
   const cachedPerson=messagePeopleCache.find(p=>p.id===friend.id);if(cachedPerson)cachedPerson.unreadCount=0;
+  updateChatBackUnreadBadge();
   await loadChatMessages();
   chatChannel=client.channel("low-chat-"+conversationId)
     .on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"conversation_id=eq."+conversationId},async payload=>{
@@ -2900,6 +2909,9 @@ body .member-profile-actions.member-actions-floating button{min-height:42px}
 </style>
 
 <style id="messages-inbox-return-style">
+#chatView .chat-inbox-return{position:relative!important;overflow:visible!important}
+#chatView .chat-back-unread-badge{position:absolute;top:-8px;right:-8px;min-width:19px;height:19px;padding:0 5px;border-radius:12px;background:#f12d45;color:#fff;border:2px solid #100c19;font-size:10px;font-weight:900;line-height:15px;text-align:center;white-space:nowrap;box-shadow:0 2px 9px rgba(241,45,69,.35)}
+#chatView .chat-back-unread-badge[hidden]{display:none!important}
 #chatView .chat-inbox-return{border:1px solid var(--line);background:#21182f;color:#d9c4f5;border-radius:10px;padding:8px 11px;font-size:11px;font-weight:750}
 #chatView .chat-top{display:flex;align-items:center;gap:12px}
 #chatView .chat-title{min-width:0}
