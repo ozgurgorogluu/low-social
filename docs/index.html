@@ -1869,7 +1869,7 @@ async function lowOpenAudioRoom(roomId){
   const roomImage=roomHead.data?.image_url||"";
   const titleNode=$("lowAudioRoomTitle"),idNode=$("lowAudioRoomId"),imageNode=$("lowAudioRoomImage"),fallbackNode=$("lowAudioRoomImageFallback");
   if(titleNode)titleNode.textContent=roomTitle;
-  if(idNode){try{idNode.textContent="ID: "+BigInt("0x"+String(roomId).replace(/-/g,"")).toString();}catch(e){idNode.textContent="ID: "+String(roomId);}}
+  if(idNode){let hash=2166136261;for(const ch of String(roomId)){hash^=ch.charCodeAt(0);hash=Math.imul(hash,16777619);}const shortId=(10000000+(hash>>>0)%90000000).toString();idNode.textContent="ID: "+shortId;}
   if(imageNode){imageNode.src=roomImage;imageNode.hidden=!roomImage;}
   if(fallbackNode)fallbackNode.hidden=!!roomImage;
   lowRenderSeats();
