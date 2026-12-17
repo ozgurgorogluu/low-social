@@ -326,6 +326,7 @@ body.is-authenticated .bottom-nav[hidden],
     <input id="chatMessageInput" type="text" placeholder="Bir şeyler yaz..." autocomplete="off" enterkeyhint="send" aria-label="Mesaj yaz" oninput="updateChatComposer()">
     <button type="submit" id="chatSendButton" aria-label="Gönder" title="Gönder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.8 21 12 4 19.2l2-6.1 8-1.1-8-1.1L4 4.8Z" fill="currentColor"/></svg></button>
   </form>
+  <div class="chat-voice-preview" id="chatVoicePreview" hidden><audio id="chatVoicePreviewPlayer" controls preload="metadata"></audio><button type="button" id="chatVoicePreviewSend" onclick="sendChatVoice()">Gönder</button><button type="button" class="chat-voice-cancel" onclick="cancelChatVoice()">İptal</button></div>
   <input id="chatGalleryInput" type="file" accept="image/*" hidden onchange="sendChatImage(this)">
   <input id="chatCameraInput" type="file" accept="image/*" capture="environment" hidden onchange="sendChatImage(this)">
   <div class="photo-source-backdrop" id="chatImageMenu" hidden onclick="if(event.target===this)closeChatImageMenu()"><div class="photo-source-sheet"><h3>Fotoğraf gönder</h3><button type="button" onclick="chooseChatGallery()"><svg class="chat-gallery-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="9.5" r="1.7" fill="currentColor"/><path d="m5.5 17 4.2-4.1a1.5 1.5 0 0 1 2.1 0l1.5 1.5 1.6-1.6a1.5 1.5 0 0 1 2.1 0l2 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> &nbsp; Galeriden seç</button><button type="button" onclick="takeChatPhoto()">📷 &nbsp; Fotoğraf çek</button><button type="button" class="cancel" onclick="closeChatImageMenu()">Vazgeç</button></div></div>
@@ -1800,11 +1801,29 @@ async function sendChatImage(input){
   if(!file.type.startsWith("image/")){chatNotice("Lütfen bir fotoğraf seç.",true);return;}
   try{await uploadChatMedia(file,"image");}catch(error){chatNotice("Fotoğraf gönderilemedi: "+(error.message||"Hata"),true);}
 }
+let chatPendingVoiceFile=null,chatPendingVoiceUrl=null;
+function clearChatVoicePreview(){
+  if(chatPendingVoiceUrl)URL.revokeObjectURL(chatPendingVoiceUrl);
+  chatPendingVoiceUrl=null;chatPendingVoiceFile=null;
+  const preview=$("chatVoicePreview");if(preview)preview.hidden=true;
+  const player=$("chatVoicePreviewPlayer");if(player){player.pause();player.removeAttribute("src");player.load();}
+}
+function cancelChatVoice(){clearChatVoicePreview();$("chatVoiceButton").classList.remove("is-recording");$("chatVoiceButton").textContent="🎙️";$("chatVoiceButton").disabled=false;updateChatComposer();}
+async function sendChatVoice(){
+  if(!chatPendingVoiceFile)return;
+  const file=chatPendingVoiceFile;
+  const send=$("chatVoicePreviewSend");if(send)send.disabled=true;
+  try{await uploadChatMedia(file,"audio");clearChatVoicePreview();}
+  catch(error){chatNotice("Ses kaydı gönderilemedi: "+(error.message||"Hata"),true);}
+  finally{if(send)send.disabled=false;}
+}
 async function toggleChatRecording(){
   if(chatRecordingBusy)return;
   if(chatMediaRecorder&&chatMediaRecorder.state==="recording"){
-    chatMediaRecorder.stop();$("chatVoiceButton").textContent="⏳";$("chatVoiceButton").disabled=true;return;
+    $("chatVoiceButton").disabled=true;
+    chatMediaRecorder.stop();return;
   }
+  if(chatPendingVoiceFile){clearChatVoicePreview();return;}
   if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==="undefined"){
     chatNotice("Bu cihazda ses kaydı desteklenmiyor.",true);return;
   }
@@ -1815,18 +1834,25 @@ async function toggleChatRecording(){
     chatMediaRecorder=new MediaRecorder(chatMediaStream,mime?{mimeType:mime}:{});
     chatAudioChunks=[];
     chatMediaRecorder.ondataavailable=e=>{if(e.data?.size)chatAudioChunks.push(e.data);};
-    chatMediaRecorder.onstop=async()=>{
+    chatMediaRecorder.onstop=()=>{
       chatRecordingBusy=true;
       try{
         const blob=new Blob(chatAudioChunks,{type:chatMediaRecorder.mimeType||"audio/webm"});
-        if(blob.size)await uploadChatMedia(new File([blob],"voice-message."+(blob.type.includes("mp4")?"mp4":blob.type.includes("ogg")?"ogg":"webm"),{type:blob.type}),"audio");
-      }catch(error){chatNotice("Ses kaydı gönderilemedi: "+(error.message||"Hata"),true);}
+        if(blob.size){
+          const ext=blob.type.includes("mp4")?"mp4":blob.type.includes("ogg")?"ogg":"webm";
+          chatPendingVoiceFile=new File([blob],"voice-message."+ext,{type:blob.type});
+          chatPendingVoiceUrl=URL.createObjectURL(blob);
+          $("chatVoicePreviewPlayer").src=chatPendingVoiceUrl;
+          $("chatVoicePreview").hidden=false;
+          chatNotice("Kayıt hazır. Dinleyebilir, gönderebilir veya iptal edebilirsin.");
+        }
+      }catch(error){chatNotice("Ses kaydı hazırlanamadı: "+(error.message||"Hata"),true);}
       finally{
         chatMediaStream?.getTracks().forEach(track=>track.stop());chatMediaStream=null;chatMediaRecorder=null;chatAudioChunks=[];chatRecordingBusy=false;
-        $("chatVoiceButton").textContent="🎙️";$("chatVoiceButton").disabled=false;updateChatComposer();
+        $("chatVoiceButton").classList.remove("is-recording");$("chatVoiceButton").textContent="🎙️";$("chatVoiceButton").disabled=false;updateChatComposer();
       }
     };
-    chatMediaRecorder.start();$("chatVoiceButton").textContent="⏹";chatNotice("Ses kaydediliyor. Bitirmek için kırmızı düğmeye dokun.");
+    chatMediaRecorder.start();$("chatVoiceButton").classList.add("is-recording");$("chatVoiceButton").textContent="●";chatNotice("Ses kaydediliyor. Bitirmek için kırmızı noktaya dokun.");
   }catch(error){chatMediaStream?.getTracks().forEach(track=>track.stop());chatMediaStream=null;chatNotice("Mikrofon açılamadı: "+(error.message||"İzin verilemedi."),true);}
 }
 async function sendChatMessage(event){
@@ -2399,6 +2425,14 @@ body.low-chat-keyboard-open #messagesPage.chat-active #chatView .toast:empty{
 .chat-shared-audio{display:block;width:min(64vw,260px);max-width:260px;height:40px}
 #chatView .chat-compose .chat-tool-button:disabled{opacity:.65}
 @media(prefers-reduced-motion:reduce){#chatView .chat-compose *{transition:none!important}}
+
+#chatView .chat-compose #chatVoiceButton.is-recording{background:#e53945!important;color:#fff!important;box-shadow:0 0 0 0 rgba(229,57,69,.65);animation:chatVoicePulse 1s infinite}
+@keyframes chatVoicePulse{0%{box-shadow:0 0 0 0 rgba(229,57,69,.65)}70%{box-shadow:0 0 0 9px rgba(229,57,69,0)}100%{box-shadow:0 0 0 0 rgba(229,57,69,0)}}
+#chatView .chat-voice-preview{display:flex;align-items:center;gap:8px;padding:9px 10px;margin:0 0 8px;border-radius:13px;background:rgba(171,125,220,.13)}
+#chatView .chat-voice-preview[hidden]{display:none!important}
+#chatView .chat-voice-preview audio{flex:1;min-width:0;height:38px}
+#chatView .chat-voice-preview button{border:0;border-radius:9px;padding:9px 12px;background:#8148d1;color:#fff;font-weight:600}
+#chatView .chat-voice-preview .chat-voice-cancel{background:rgba(255,255,255,.12);color:#f1eafa}
 </style>
 </body></html>
 <!-- Route persistence deployment refresh -->
