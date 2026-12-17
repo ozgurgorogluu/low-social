@@ -1308,6 +1308,7 @@ function navigate(route,options={}) {
     }
   }
   if (["following","followers","favorites"].includes(route)) loadSocialList(route);
+  if (route === "goldLoadPage") lowRefreshGoldBalance();
   if (route === "me") {
     loadSocialCounts();
     loadAvatarGallery();
@@ -3588,6 +3589,20 @@ function lowInitMessageGestures(){
  document.addEventListener("pointerdown",event=>{if(!event.target.closest("#lowMessageActionMenu")&&!event.target.closest(".chat-message-row"))lowHideMessageMenu();});
 }
 function lowMeFeature(name){const t=document.getElementById("toast");if(!t){window.alert(name+" bölümü hazırlanıyor.");return;}t.textContent=name+" bölümü hazırlanıyor.";t.classList.add("show");clearTimeout(window.lowMeFeatureToastTimer);window.lowMeFeatureToastTimer=setTimeout(()=>t.classList.remove("show"),2400);}
+async function lowRefreshGoldBalance(){
+ const balanceEl=document.getElementById("lowGoldBalance");
+ if(!balanceEl||!client||!currentUser)return;
+ balanceEl.textContent="…";
+ try{
+  const {data,error}=await client.rpc("get_my_coin_balance");
+  if(error)throw error;
+  const balance=Number(data);
+  balanceEl.textContent=(Number.isFinite(balance)?balance:0).toLocaleString("tr-TR");
+ }catch(error){
+  console.error("Altın bakiyesi alınamadı:",error);
+  balanceEl.textContent="—";
+ }
+}
 function lowSelectGoldPackage(button,amount,price){
  document.querySelectorAll(".gold-package.selected").forEach(item=>item.classList.remove("selected"));
  button.classList.add("selected");
