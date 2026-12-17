@@ -408,7 +408,7 @@ body.is-authenticated .bottom-nav[hidden],
 .profile-visitor-gender.male{background:rgba(134,202,255,.16);color:#86caff}
 .profile-visitor-vip{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;padding:5px 9px;border-radius:20px;background:linear-gradient(110deg,#493016,#765020);border:1px solid #d9a64b66;color:#ffd98a;font-size:11px;font-weight:850;line-height:normal;white-space:nowrap}
 .profile-visitor-info strong{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.profile-visitor-info small,.profile-visitor-time{font-size:10px;color:#a99eb8}
+.profile-visitor-info small,.profile-visitor-time{font-size:10px;color:#a99eb8}.profile-visitor-online{display:inline-flex;align-items:center;gap:5px;margin-top:2px;color:#55e69a;font-size:11px;font-weight:750;line-height:1.2}.profile-visitor-online i{display:inline-block;width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#35df85;box-shadow:0 0 7px #35df8580}
 .profile-visitor-time{white-space:normal;padding:0 4px 7px}
 .profile-visitor-arrow{display:none}
 .profile-visitors-empty{min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;color:#a99eb8;font-size:12px}
@@ -3649,7 +3649,7 @@ async function lowLoadProfileVisitors(){
  if(!list||!currentUser)return;
  list.innerHTML='<div class="profile-visitors-empty">Ziyaretçiler yükleniyor…</div>';
  try{
-  const {data,error}=await client.from("profile_visits").select("id,visited_at,visitor:profiles!profile_visits_visitor_id_fkey(id,username,display_name,avatar_url,gender,birthday,vip_level)").eq("visited_user_id",currentUser.id).order("visited_at",{ascending:false}).limit(100);
+  const {data,error}=await client.from("profile_visits").select("id,visited_at,visitor:profiles!profile_visits_visitor_id_fkey(id,username,display_name,avatar_url,gender,birthday,vip_level,last_seen_at)").eq("visited_user_id",currentUser.id).order("visited_at",{ascending:false}).limit(100);
   if(error)throw error;
   if(!data||!data.length){list.innerHTML='<div class="profile-visitors-empty"><span>👀</span><strong>Henüz ziyaretçi yok</strong><small>Profilini ziyaret eden kişiler burada görünecek.</small></div>';return;}
   list.replaceChildren();
@@ -3683,7 +3683,10 @@ async function lowLoadProfileVisitors(){
    const vipLevel=Math.max(0,Math.min(5,Number(person.vip_level)||0));if(vipLevel>0){const vipBadge=document.createElement("span");vipBadge.className="profile-visitor-vip";vipBadge.textContent="♛ VIP "+vipLevel;nameLine.append(vipBadge);}
    
    const handle=document.createElement("small");handle.textContent=person.username?"@"+person.username:"";
-   info.append(nameLine);if(handle.textContent)info.append(handle);row.append(avatar,info);list.append(row);
+   info.append(nameLine);if(handle.textContent)info.append(handle);
+   const isOnline=person.last_seen_at&&Date.now()-new Date(person.last_seen_at).getTime()<120000;
+   if(isOnline){const presence=document.createElement("span");presence.className="profile-visitor-online";const dot=document.createElement("i");dot.setAttribute("aria-hidden","true");const label=document.createElement("span");label.textContent="Çevrimiçi";presence.append(dot,label);info.append(presence);}
+   row.append(avatar,info);list.append(row);
   });
  }catch(error){console.error("Profil ziyaretçileri yüklenemedi:",error);list.innerHTML='<div class="profile-visitors-empty">Ziyaretçiler şu anda yüklenemedi. Tekrar deneyebilirsin.</div>';}
 }
