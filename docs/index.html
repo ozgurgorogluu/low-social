@@ -394,7 +394,7 @@ body.is-authenticated .bottom-nav[hidden],
 .low-live-room-footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .low-live-room-footer small{font-size:10px;color:var(--muted)}
 .low-live-room-join{border:0;border-radius:10px;background:#7745a7;color:white;font-size:11px;font-weight:800;padding:9px 14px}
-.low-audio-room-page{padding-bottom:30px}.low-audio-room-stage{margin:28px 0 24px;padding:28px 16px;text-align:center;border-radius:24px;background:radial-gradient(circle at 50% 30%,#44245f,#171020 68%);border:1px solid rgba(190,160,255,.2)}
+.low-audio-seat-section{margin:18px 0 20px}.low-audio-seat-heading{display:flex;align-items:center;justify-content:space-between;margin:0 2px 12px}.low-audio-seat-heading b{font-size:14px}.low-audio-seat-heading span{font-size:11px;color:var(--muted)}.low-audio-seats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 8px;padding:14px 8px 18px;border-radius:22px;background:radial-gradient(ellipse at 50% 10%,rgba(137,78,190,.2),transparent 70%),#100d19;border:1px solid var(--line)}.low-audio-seat{min-width:0;border:0;background:transparent;color:#fff;padding:0;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer}.low-audio-seat-circle{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;border:1px dashed #765b91;background:#21182e;color:#c9a7f3;font-size:23px;position:relative;overflow:hidden}.low-audio-seat.occupied .low-audio-seat-circle{border:2px solid #9d69d6;background:linear-gradient(145deg,#39234f,#20172c)}.low-audio-seat-circle img{width:100%;height:100%;object-fit:cover}.low-audio-seat.speaking .low-audio-seat-circle{border-color:#5ce6a0;box-shadow:0 0 0 3px #5ce6a022,0 0 18px #45d98b55}.low-audio-seat-name{max-width:100%;font-size:9px;color:#d8cde5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.low-audio-seat:disabled{cursor:default}.low-audio-seat:disabled .low-audio-seat-circle{opacity:.95}.low-audio-seat-hint{text-align:center;color:var(--muted);font-size:10px;margin:9px 0 0}.low-audio-members{display:none}.low-audio-room-page{padding-bottom:30px}.low-audio-room-stage{margin:28px 0 24px;padding:28px 16px;text-align:center;border-radius:24px;background:radial-gradient(circle at 50% 30%,#44245f,#171020 68%);border:1px solid rgba(190,160,255,.2)}
 .low-audio-room-orb{width:104px;height:104px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;font-size:42px;background:linear-gradient(145deg,#a65ee2,#512d78);box-shadow:0 0 0 12px rgba(160,93,220,.09),0 0 45px rgba(160,93,220,.28)}
 .low-audio-room-stage h2{font-size:17px;margin:8px 0}.low-audio-room-stage p{font-size:11px;color:var(--muted);margin:0}
 .low-audio-members{display:grid;gap:9px}.low-audio-member{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;background:#191426;border:1px solid var(--line);font-size:12px}
@@ -814,7 +814,7 @@ body.is-authenticated .bottom-nav[hidden],
 <section id="lowAudioRoomPage" class="screen standalone-page low-audio-room-page">
   <header class="low-room-search-head"><button type="button" onclick="lowLeaveAudioRoom()" aria-label="Geri">‹</button><h1 id="lowAudioRoomTitle">Sesli oda</h1><span class="low-live-room-badge">● CANLI</span></header>
   <div class="low-audio-room-stage"><div class="low-audio-room-orb">🎙</div><h2 id="lowAudioRoomStatus">Odaya bağlanılıyor…</h2><p id="lowAudioRoomHint">Ses bağlantısı hazırlanıyor.</p></div>
-  <div class="low-audio-members" id="lowAudioMembers"></div>
+  <div class="low-audio-seat-section"><div class="low-audio-seat-heading"><b>Konuşmacı koltukları</b><span id="lowAudioSeatCount">0/25 dolu</span></div><div class="low-audio-seats" id="lowAudioSeats"></div><p class="low-audio-seat-hint">Konuşmak için boş bir + koltuğuna dokun.</p></div><div class="low-audio-members" id="lowAudioMembers"></div>
   <div class="low-audio-controls">
     <button type="button" id="lowAudioMicButton" onclick="lowToggleAudioMic()" disabled>🎙 Mikrofon</button>
     <button type="button" class="leave" onclick="lowLeaveAudioRoom()">Odayı terk et</button>
@@ -1616,7 +1616,7 @@ async function lowJoinRoom(roomId){
 
 let lowActiveAudioRoomId=null;
 let lowActiveAudioRoomHost=false;
-let lowAudioRoomInstance=null;
+let lowAudioRoomInstance=null;\nlet lowAudioRoomCapacity=25;\nlet lowAudioSeatChannel=null;
 async function lowOpenAudioRoom(roomId){
   lowActiveAudioRoomId=roomId;
   navigate("lowAudioRoomPage");
@@ -1630,6 +1630,12 @@ async function lowOpenAudioRoom(roomId){
     const {data:member,error:memberError}=await client.from("room_participants").select("role").eq("room_id",roomId).eq("user_id",authData.user.id).is("left_at",null).maybeSingle();
     if(memberError||!member)throw new Error("Oda katılımın bulunamadı.");
     lowActiveAudioRoomHost=member.role==="host";
+    const {data:roomInfo}=await client.from("rooms").select("max_participants").eq("id",roomId).maybeSingle();
+    lowAudioRoomCapacity=Math.max(1,Math.min(100,Number(roomInfo?.max_participants)||25));
+    if(member.role==="host"||member.role==="speaker"){
+      const {error:seatError}=await client.rpc("claim_room_seat",{p_room_id:roomId});
+      if(seatError)console.warn("Koltuk otomatik alınamadı:",seatError.message);
+    }
     const {data:session,error:tokenError}=await client.functions.invoke("low-audio-token",{body:{roomId}});
     if(tokenError)throw tokenError;
     if(session?.error)throw new Error(session.error);
@@ -1654,7 +1660,7 @@ async function lowOpenAudioRoom(roomId){
       $("lowAudioRoomHint").textContent="Odaya yeniden katılabilirsin.";
     });
     await room.connect(session.serverUrl,session.token);
-    if(lowActiveAudioRoomHost)await room.localParticipant.setMicrophoneEnabled(true);
+    if(lowActiveAudioRoomHost||member.role==="speaker")await room.localParticipant.setMicrophoneEnabled(true);
     $("lowAudioRoomStatus").textContent="Sesli odaya bağlandın";
     $("lowAudioRoomHint").textContent=lowActiveAudioRoomHost?"Mikrofonun açık. Diğer katılımcılar seni duyabilir.":"Dinleyici olarak katıldın. Mikrofonun kapalı.";
     $("lowAudioMicButton").disabled=!lowActiveAudioRoomHost;
@@ -1667,12 +1673,52 @@ async function lowOpenAudioRoom(roomId){
     showMessage(error.message||"Ses odasına bağlanılamadı.",true);
   }
 }
+function lowSubscribeSeatUpdates(roomId){
+  if(lowAudioSeatChannel){client.removeChannel(lowAudioSeatChannel);lowAudioSeatChannel=null;}
+  lowAudioSeatChannel=client.channel("low-room-seats-"+roomId)
+    .on("postgres_changes",{event:"*",schema:"public",table:"room_participants",filter:"room_id=eq."+roomId},()=>lowRenderSeats())
+    .subscribe();
+}
+async function lowRenderSeats(){
+  const grid=$("lowAudioSeats");if(!grid||!lowActiveAudioRoomId)return;
+  const {data:room}=await client.from("rooms").select("max_participants").eq("id",lowActiveAudioRoomId).maybeSingle();
+  lowAudioRoomCapacity=Math.max(1,Math.min(100,Number(room?.max_participants)||lowAudioRoomCapacity||25));
+  const {data:members,error}=await client.from("room_participants")
+    .select("user_id,role,seat_index,profiles(display_name,username,avatar_url)")
+    .eq("room_id",lowActiveAudioRoomId).is("left_at",null).not("seat_index","is",null).order("seat_index");
+  if(error)console.warn("Koltuklar yüklenemedi:",error.message);
+  const bySeat={};(members||[]).forEach(m=>{if(m.seat_index)bySeat[m.seat_index]=m;});
+  const occupied=Object.keys(bySeat).length;
+  $("lowAudioSeatCount").textContent=occupied+"/"+lowAudioRoomCapacity+" dolu";
+  const me=await client.auth.getUser();const myId=me.data?.user?.id;
+  grid.innerHTML=Array.from({length:lowAudioRoomCapacity},(_,i)=>{
+    const n=i+1,m=bySeat[n],profile=m?.profiles||{},name=profile.display_name||profile.username||(m?.user_id===myId?"Sen":"LOW üyesi");
+    const avatar=profile.avatar_url?'<img src="'+lowEscapeRoomText(profile.avatar_url)+'" alt="">':(m?"👤":"+");
+    const speaking=!!m&&m.role!=="listener"&&Array.from(lowAudioRoomInstance?.remoteParticipants?.values?.()||[]).some(p=>p.identity===m.user_id&&p.isMicrophoneEnabled);
+    const mine=!!m&&m.user_id===myId;
+    return '<button type="button" class="low-audio-seat '+(m?'occupied':'')+(speaking?' speaking':'')+'" '+(m||!lowAudioRoomInstance?'disabled':'onclick="lowClaimAudioSeat()"')+' aria-label="'+(m?lowEscapeRoomText(name):'Boş konuşmacı koltuğu '+n)+'"><span class="low-audio-seat-circle">'+avatar+'</span><span class="low-audio-seat-name">'+(m?lowEscapeRoomText(mine?"Sen":name):String(n))+'</span></button>';
+  }).join("");
+}
 function lowRenderAudioMembers(){
   const room=lowAudioRoomInstance;if(!room)return;
   const local=room.localParticipant;
   const rows=[{identity:"Sen",isLocal:true,mic:local.isMicrophoneEnabled}];
   room.remoteParticipants.forEach(p=>rows.push({identity:p.name||"LOW üyesi",isLocal:false,mic:p.isMicrophoneEnabled}));
   $("lowAudioMembers").innerHTML=rows.filter(Boolean).map(p=>'<div class="low-audio-member"><span class="avatar">👤</span><b>'+lowEscapeRoomText(p.identity)+'</b><span class="state">'+(p.mic?"● Konuşuyor":"Dinliyor")+'</span></div>').join("");
+  lowRenderSeats();
+}
+async function lowClaimAudioSeat(){
+  if(!lowActiveAudioRoomId||!lowAudioRoomInstance)return;
+  try{
+    const {data:seat,error}=await client.rpc("claim_room_seat",{p_room_id:lowActiveAudioRoomId});
+    if(error)throw error;
+    await lowAudioRoomInstance.localParticipant.setMicrophoneEnabled(true);
+    $("lowAudioMicButton").disabled=false;
+    $("lowAudioMicButton").textContent="🎙 Mikrofonu kapat";
+    $("lowAudioRoomHint").textContent="Konuşmacı koltuğuna oturdun. Mikrofonun açık.";
+    await lowRenderSeats();
+    lowRenderAudioMembers();
+  }catch(error){showMessage(error.message||"Koltuk alınamadı.",true);}
 }
 async function lowToggleAudioMic(){
   if(!lowAudioRoomInstance||!lowActiveAudioRoomHost)return;
@@ -1694,7 +1740,7 @@ async function lowLeaveAudioRoom(){
       if(lowActiveAudioRoomHost)await client.from("rooms").update({status:"ended",ended_at:new Date().toISOString()}).eq("id",lowActiveAudioRoomId);
     }catch(e){console.warn("Room leave cleanup",e);}
   }
-  lowActiveAudioRoomId=null;lowActiveAudioRoomHost=false;
+  if(lowAudioSeatChannel){client.removeChannel(lowAudioSeatChannel);lowAudioSeatChannel=null;}\n  lowActiveAudioRoomId=null;lowActiveAudioRoomHost=false;
   $("lowAudioMicButton").disabled=true;
   navigate("rooms");
 }
