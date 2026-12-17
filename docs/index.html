@@ -2376,9 +2376,13 @@ body.low-chat-keyboard-open #messagesPage.chat-active #chatView .toast:empty{
 #chatView .chat-compose #chatEmojiButton{order:3}
 #chatView .chat-compose #chatImageButton{order:4}
 #chatView .chat-compose #chatSendButton{order:5}
+#chatView .chat-compose.has-text #chatSendButton{order:2}
+#chatView .chat-compose.has-text #chatEmojiButton{order:3}
+#chatView .chat-compose.has-text #chatImageButton{order:4}
+#chatView .chat-compose.has-text #chatVoiceButton{order:5}
 #chatView .chat-compose .chat-tool-button{width:36px;height:40px;flex:0 0 36px;border:0;border-radius:11px;background:rgba(171,125,220,.14);color:#eadbff;font-size:19px;display:grid;place-items:center;padding:0;opacity:1;transform:translateX(0);transition:width .24s ease,flex-basis .24s ease,margin .24s ease,opacity .18s ease,transform .24s ease}
 #chatView .chat-compose #chatVoiceButton{will-change:width,transform,opacity}
-#chatView .chat-compose.has-text #chatVoiceButton{width:36px;flex-basis:36px;margin-left:0;margin-right:0;opacity:0;transform:none;pointer-events:none;visibility:hidden;overflow:hidden}
+#chatView .chat-compose.has-text #chatVoiceButton{width:0!important;flex-basis:0!important;min-width:0!important;margin-left:0!important;margin-right:0!important;padding:0!important;border:0!important;opacity:0;transform:translateX(-12px);pointer-events:none;visibility:hidden;overflow:hidden}
 #chatView .chat-compose #chatEmojiButton{width:36px;flex:0 0 36px;opacity:1;transform:translateX(0);transition:transform .24s ease}
 #chatView .chat-compose #chatSendButton{width:0!important;height:40px!important;flex:0 0 0!important;min-width:0!important;margin-left:-5px!important;display:grid;place-items:center;padding:0!important;border:0;border-radius:12px;background:linear-gradient(110deg,#8148d1,#b44dd6);color:#fff;opacity:0;transform:translateX(18px);pointer-events:none;overflow:hidden;transition:width .24s ease,flex-basis .24s ease,margin .24s ease,opacity .18s ease,transform .24s ease}
 #chatView .chat-compose.has-text #chatSendButton{width:40px!important;flex-basis:40px!important;min-width:40px!important;margin-left:0!important;opacity:1;transform:translateX(0);pointer-events:auto}
