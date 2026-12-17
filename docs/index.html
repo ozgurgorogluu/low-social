@@ -397,13 +397,20 @@ body.is-authenticated .bottom-nav[hidden],
 .low-room-form-note{font-size:10px;line-height:1.5;color:#a99bb9;margin:12px 2px 0}
 .low-room-list{display:grid;gap:10px;margin-bottom:22px}
 .low-live-room-card{padding:16px;border-radius:20px;background:linear-gradient(150deg,#241832,#15111f);border:1px solid rgba(190,160,255,.2);text-align:center;overflow:hidden}
-.low-live-room-card{position:relative;isolation:isolate;background:linear-gradient(145deg,#fff8fb 0%,#f9e9f0 58%,#f4dce6 100%);border:1px solid rgba(255,255,255,.78);box-shadow:0 8px 24px rgba(20,8,25,.16),inset 0 1px 0 rgba(255,255,255,.9);color:#392b38}
-.low-live-room-card:before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;opacity:.34;background:radial-gradient(circle at 13% 20%,rgba(255,255,255,.95) 0 13px,rgba(255,255,255,0) 14px),radial-gradient(circle at 86% 18%,rgba(255,255,255,.8) 0 8px,rgba(255,255,255,0) 9px),radial-gradient(circle at 78% 82%,rgba(238,112,151,.22) 0 20px,rgba(238,112,151,0) 21px),radial-gradient(circle at 22% 88%,rgba(255,255,255,.8) 0 11px,rgba(255,255,255,0) 12px)}
-.low-live-room-card.low-room-chat{background:linear-gradient(145deg,#fbfff9,#e8f5ed 100%);border-color:#d9efdf}
-.low-live-room-card.low-room-music{background:linear-gradient(145deg,#fffaff,#f0e8fa 100%);border-color:#e8d9f7}
-.low-live-room-card.low-room-meet{background:linear-gradient(145deg,#fffafb 0%,#fbe9ef 65%,#f5dce5 100%);border-color:#f4d5e0}
-.low-live-room-card.low-room-game{background:linear-gradient(145deg,#fbfdff,#e8f0fb 100%);border-color:#d9e6f7}
-.low-live-room-card.low-room-other{background:linear-gradient(145deg,#fffdf8,#f8f0df 100%);border-color:#eee2c8}
+.low-live-room-card{position:relative;isolation:isolate;background:linear-gradient(145deg,#f3c4d3 0%,#e9aabd 58%,#df96ad 100%);border:1px solid rgba(255,255,255,.48);box-shadow:0 8px 24px rgba(20,8,25,.16),inset 0 1px 0 rgba(255,255,255,.48);color:#392b38}
+.low-live-room-card:before{content:"";position:absolute;z-index:0;inset:0;pointer-events:none;opacity:.22;background:radial-gradient(circle at 13% 20%,rgba(255,255,255,.8) 0 13px,rgba(255,255,255,0) 14px),radial-gradient(circle at 86% 18%,rgba(255,255,255,.7) 0 8px,rgba(255,255,255,0) 9px),radial-gradient(circle at 78% 82%,rgba(255,255,255,.35) 0 20px,rgba(255,255,255,0) 21px),radial-gradient(circle at 22% 88%,rgba(255,255,255,.65) 0 11px,rgba(255,255,255,0) 12px)}
+.low-live-room-card:after{position:absolute;z-index:0;right:10px;bottom:3px;pointer-events:none;font-size:76px;line-height:1;opacity:.13;filter:grayscale(.15)}
+.low-live-room-card.low-room-chat{background:linear-gradient(145deg,#c5e3cf,#9bc9aa 100%);border-color:#a9d2b5}
+.low-live-room-card.low-room-chat:after{content:"💬"}
+.low-live-room-card.low-room-music{background:linear-gradient(145deg,#d9c7ed,#bba0d9 100%);border-color:#c5addf}
+.low-live-room-card.low-room-music:after{content:"🎵"}
+.low-live-room-card.low-room-meet{background:linear-gradient(145deg,#f0bdce,#df91ad 100%);border-color:#e4a3b9}
+.low-live-room-card.low-room-meet:after{content:"💗"}
+.low-live-room-card.low-room-game{background:linear-gradient(145deg,#c2d8f0,#96b8df 100%);border-color:#a8c5e6}
+.low-live-room-card.low-room-game:after{content:"🎮"}
+.low-live-room-card.low-room-other{background:linear-gradient(145deg,#ead7ad,#d7bc83 100%);border-color:#dfc994}
+.low-live-room-card.low-room-other:after{content:"✨"}
+#lowLiveRooms .low-live-room-card>*{position:relative;z-index:1}
 .low-live-room-info b{color:#392d3b}
 .low-live-room-desc{color:#756775}
 .low-live-room-meta span{color:#665667;background:rgba(255,255,255,.66);border:1px solid rgba(130,100,135,.13)}
