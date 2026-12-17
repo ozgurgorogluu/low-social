@@ -1732,7 +1732,6 @@ async function loadChatProfilePhotos(userId,mainAvatarUrl){
     tile.setAttribute("aria-label",photo.selected?"Seçili profil fotoğrafını büyüt":"Profil fotoğrafını büyüt");
     const img=document.createElement("img");img.src=photo.url;img.alt="Profil fotoğrafı";img.loading="lazy";
     tile.appendChild(img);
-    if(photo.selected){const tag=document.createElement("span");tag.className="chat-profile-photo-selected";tag.textContent="Profil";tile.appendChild(tag);}
     tile.onclick=()=>openMemberPhotoViewer(photo.url);
     grid.appendChild(tile);
   });
@@ -2223,6 +2222,6 @@ body .member-profile-actions.member-actions-floating button{min-height:42px}
 #chatView .chat-profile-photo-tile{position:relative;display:block;width:100%;aspect-ratio:1/1;min-width:0;padding:0;overflow:hidden;border:1px solid rgba(255,255,255,.12);border-radius:9px;background:#21182c;cursor:pointer}
 #chatView .chat-profile-photo-tile img{display:block;width:100%;height:100%;object-fit:cover}
 #chatView .chat-profile-photo-tile.selected{border:2px solid #d9a64b}
-#chatView .chat-profile-photo-selected{position:absolute;left:4px;bottom:4px;padding:3px 6px;border-radius:10px;background:rgba(73,48,22,.9);color:#ffd98a;font-size:9px;font-weight:800}
+#chatView 
 @media(max-width:360px){#chatView .chat-profile-photos-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
