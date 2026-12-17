@@ -517,22 +517,23 @@ body.is-authenticated .bottom-nav[hidden],
 /* LOW oda fotoğrafı 1:1 kırpma */
 .low-room-crop-backdrop{position:fixed;inset:0;z-index:10050;background:rgba(5,3,9,.88);display:flex;align-items:center;justify-content:center;padding:18px}.low-room-crop-backdrop[hidden]{display:none!important}.low-room-crop-panel{width:min(100%,390px);background:#17111f;border:1px solid rgba(210,180,245,.2);border-radius:22px;padding:18px;color:#fff}.low-room-crop-panel h3{margin:0 0 7px;font-size:18px}.low-room-crop-panel p{margin:0 0 15px;color:#bcaecb;font-size:12px}.low-room-crop-stage{position:relative;width:min(100%,320px);aspect-ratio:1/1;margin:0 auto 17px;overflow:hidden;background:#08060c;border-radius:13px;touch-action:none}.low-room-crop-stage:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to right,transparent 33.15%,rgba(255,255,255,.8) 33.33%,transparent 33.55%,transparent 66.45%,rgba(255,255,255,.8) 66.67%,transparent 66.85%),linear-gradient(to bottom,transparent 33.15%,rgba(255,255,255,.8) 33.33%,transparent 33.55%,transparent 66.45%,rgba(255,255,255,.8) 66.67%,transparent 66.85%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.95)}.low-room-crop-stage img{position:absolute;left:50%;top:50%;max-width:none;max-height:none;transform-origin:center center;user-select:none;-webkit-user-drag:none;pointer-events:none}.low-room-crop-controls{display:flex;align-items:center;gap:10px;margin-bottom:17px}.low-room-crop-controls span{font-size:19px;color:#d9b8ff}.low-room-crop-controls input{flex:1;accent-color:#b77bea}.low-room-crop-actions{display:flex;gap:10px}.low-room-crop-actions button{flex:1;border:0;border-radius:12px;padding:12px;font-weight:800;background:#a96be0;color:#160d20}.low-room-crop-actions .secondary{background:#30263a;color:#eee}
 
-/* Odalar: sabit aralık ve eşit boyutlu kart ızgarası */
+/* Odalar: eşit aralıklı tam kare kartlar */
 #lowLiveRooms.low-room-list{
   display:grid!important;
   grid-template-columns:repeat(2,minmax(0,1fr))!important;
-  grid-auto-rows:230px!important;
+  grid-auto-rows:auto!important;
   gap:12px!important;
   align-items:stretch!important;
 }
 #lowLiveRooms .low-live-room-card{
   width:100%!important;
-  height:230px!important;
-  min-height:230px!important;
-  max-height:230px!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  aspect-ratio:1 / 1!important;
   min-width:0!important;
   margin:0!important;
-  padding:8px 10px!important;
+  padding:clamp(7px,2.2vw,12px)!important;
   display:flex!important;
   flex-direction:column!important;
   align-items:stretch!important;
@@ -540,33 +541,36 @@ body.is-authenticated .bottom-nav[hidden],
   overflow:hidden!important;
 }
 #lowLiveRooms .low-live-room-cover{
-  width:82px!important;height:82px!important;flex:0 0 82px!important;
-  margin:0 auto 6px!important;
+  width:clamp(48px,18vw,88px)!important;
+  height:clamp(48px,18vw,88px)!important;
+  flex:0 0 clamp(48px,18vw,88px)!important;
+  margin:0 auto 5px!important;
 }
-#lowLiveRooms .low-live-room-info{width:100%!important;min-height:40px!important;flex:0 0 40px!important}
+#lowLiveRooms .low-live-room-info{
+  width:100%!important;min-height:0!important;flex:0 0 auto!important;
+}
 #lowLiveRooms .low-live-room-info b{
   display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;
-  min-height:40px!important;max-height:40px!important;overflow:hidden!important;
-  font-size:14px!important;line-height:20px!important;text-align:left!important;
+  min-height:0!important;max-height:36px!important;overflow:hidden!important;
+  font-size:clamp(11px,3.2vw,14px)!important;line-height:18px!important;text-align:left!important;
 }
 #lowLiveRooms .low-live-room-desc{
-  display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;
-  min-height:28px!important;max-height:28px!important;overflow:hidden!important;
-  margin:5px 0 0!important;font-size:10px!important;line-height:14px!important;
+  display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:1!important;
+  min-height:0!important;max-height:15px!important;overflow:hidden!important;
+  margin:3px 0 0!important;font-size:clamp(9px,2.5vw,10px)!important;line-height:15px!important;
 }
 #lowLiveRooms .low-live-room-meta{
-  width:100%!important;min-height:30px!important;margin-top:auto!important;margin-bottom:0!important;
-  padding-top:8px!important;display:flex!important;align-items:center!important;
-  justify-content:space-between!important;gap:4px!important;flex-wrap:nowrap!important;
+  width:100%!important;min-height:0!important;margin-top:auto!important;margin-bottom:0!important;
+  padding-top:5px!important;display:flex!important;align-items:center!important;
+  justify-content:space-between!important;gap:3px!important;flex-wrap:nowrap!important;
 }
-#lowLiveRooms .low-live-room-meta>span{white-space:nowrap!important}
+#lowLiveRooms .low-live-room-meta>span{white-space:nowrap!important;font-size:clamp(8px,2.4vw,10px)!important}
 @media(max-width:360px){
-  #lowLiveRooms.low-room-list{grid-auto-rows:244px!important;gap:10px!important}
-  #lowLiveRooms .low-live-room-card{height:244px!important;min-height:244px!important;max-height:244px!important;padding:10px!important}
-  #lowLiveRooms .low-live-room-cover{width:82px!important;height:82px!important;flex-basis:82px!important}
-  #lowLiveRooms .low-live-room-info,#lowLiveRooms .low-live-room-info b{min-height:36px!important;max-height:36px!important;flex-basis:36px!important;line-height:18px!important}
+  #lowLiveRooms.low-room-list{gap:10px!important}
+  #lowLiveRooms .low-live-room-cover{width:46px!important;height:46px!important;flex-basis:46px!important}
+  #lowLiveRooms .low-live-room-info b{font-size:10px!important;line-height:15px!important;max-height:30px!important}
+  #lowLiveRooms .low-live-room-desc{font-size:8px!important;line-height:12px!important;max-height:12px!important}
 }
-
 </style>
 <style id="chat-gift-wallet-style">
 #chatView .chat-gift-button{font-size:21px;background:linear-gradient(145deg,#3b2857,#251936);border:1px solid #8b63b9!important}
