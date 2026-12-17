@@ -1630,6 +1630,7 @@ function closeChat(){
   activeConversationId=null; activeChatFriend=null;
   $("chatView").hidden=true;
   $("messagesInbox").hidden=false;
+  renderMessagePeople();
 }
 function chatNotice(message,isError=false){
   const box=$("chatToast");box.textContent=message;box.style.display="block";
