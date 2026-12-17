@@ -1757,9 +1757,12 @@ async function renderMessage(message){
 let chatMediaRecorder=null,chatMediaStream=null,chatAudioChunks=[],chatRecordingBusy=false;
 function updateChatComposer(){
   const hasText=!!$("chatMessageInput")?.value.trim();
-  $("chatVoiceButton").hidden=hasText;
-  $("chatImageButton").hidden=hasText;
-  $("chatSendButton").hidden=!hasText;
+  const form=$("chatComposeForm");
+  form?.classList.toggle("has-text",hasText);
+  $("chatVoiceButton").setAttribute("aria-hidden",hasText?"true":"false");
+  $("chatImageButton").setAttribute("aria-hidden",hasText?"true":"false");
+  $("chatSendButton").setAttribute("aria-hidden",hasText?"false":"true");
+  $("chatSendButton").disabled=!hasText;
 }
 function toggleChatEmoji(){
   const picker=$("chatEmojiPicker");picker.hidden=!picker.hidden;
@@ -2368,10 +2371,14 @@ body.low-chat-keyboard-open #messagesPage.chat-active #chatView .toast:empty{
 .chat-time-separator:first-child{margin-top:10px}
 </style>
 <style id="chat-media-composer-style">
-#chatView .chat-compose{gap:5px!important}
-#chatView .chat-compose .chat-tool-button{width:36px;height:40px;flex:0 0 36px;border:0;border-radius:11px;background:rgba(171,125,220,.14);color:#eadbff;font-size:19px;display:grid;place-items:center;padding:0}
-#chatView .chat-compose .chat-tool-button[hidden],#chatView .chat-compose #chatSendButton[hidden]{display:none!important}
-#chatView .chat-compose #chatSendButton{width:40px;height:40px;flex:0 0 40px}
+#chatView .chat-compose{gap:5px!important;overflow:hidden}
+#chatView .chat-compose .chat-tool-button{width:36px;height:40px;flex:0 0 36px;border:0;border-radius:11px;background:rgba(171,125,220,.14);color:#eadbff;font-size:19px;display:grid;place-items:center;padding:0;opacity:1;transform:translateX(0);transition:width .24s ease,flex-basis .24s ease,margin .24s ease,opacity .18s ease,transform .24s ease}
+#chatView .chat-compose #chatVoiceButton,#chatView .chat-compose #chatImageButton{will-change:width,transform,opacity}
+#chatView .chat-compose.has-text #chatVoiceButton,#chatView .chat-compose.has-text #chatImageButton{width:0;flex-basis:0;margin-left:-5px;margin-right:-5px;opacity:0;transform:translateX(-18px);pointer-events:none;overflow:hidden}
+#chatView .chat-compose #chatEmojiButton{width:36px;flex:0 0 36px;opacity:1;transform:translateX(0);transition:transform .24s ease}
+#chatView .chat-compose #chatSendButton{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;padding:0;border:0;border-radius:12px;background:linear-gradient(110deg,#8148d1,#b44dd6);color:#fff;opacity:0;transform:translateX(18px);pointer-events:none;transition:opacity .18s ease,transform .24s ease}
+#chatView .chat-compose.has-text #chatSendButton{opacity:1;transform:translateX(0);pointer-events:auto}
+#chatView .chat-compose #chatSendButton svg{width:21px;height:21px;display:block}
 #chatView .chat-compose #chatMessageInput{flex:1 1 0;width:0;min-width:0}
 #chatView .chat-emoji-picker{display:flex;flex-wrap:wrap;gap:5px;padding:10px;margin:0 0 8px;border:1px solid rgba(195,164,255,.2);border-radius:14px;background:#171321}
 #chatView .chat-emoji-picker[hidden]{display:none!important}
@@ -2379,6 +2386,7 @@ body.low-chat-keyboard-open #messagesPage.chat-active #chatView .toast:empty{
 .chat-shared-image{display:block;max-width:min(65vw,270px);max-height:340px;object-fit:cover;border-radius:10px}
 .chat-shared-audio{display:block;width:min(64vw,260px);max-width:260px;height:40px}
 #chatView .chat-compose .chat-tool-button:disabled{opacity:.65}
+@media(prefers-reduced-motion:reduce){#chatView .chat-compose *{transition:none!important}}
 </style>
 </body></html>
 <!-- Route persistence deployment refresh -->
