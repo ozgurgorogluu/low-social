@@ -2939,6 +2939,7 @@ body.low-chat-keyboard-open #messagesPage.chat-active #chatView .toast:empty{
 #lowNotificationCenter .low-notif-tools button{border:0;background:transparent;color:#cda7ff;font-size:11px;font-weight:800}
 #lowNotificationCenter .low-notif-row{display:flex;align-items:center;gap:12px;padding:14px 4px;border-bottom:1px solid rgba(255,255,255,.08);cursor:pointer}
 #lowNotificationCenter .low-notif-icon{width:43px;height:43px;flex:0 0 43px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#422b5b,#21172f);font-size:20px}
+#lowNotificationCenter .low-notif-avatar{width:46px;height:46px;flex:0 0 46px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(145deg,#68458b,#251936);color:#fff;font-size:17px;font-weight:850;border:1px solid rgba(205,167,255,.35)}#lowNotificationCenter .low-notif-avatar img{width:100%;height:100%;object-fit:cover;display:block}
 #lowNotificationCenter .low-notif-copy{flex:1;min-width:0}
 #lowNotificationCenter .low-notif-copy b{display:block;font-size:13px;margin-bottom:4px}
 #lowNotificationCenter .low-notif-copy span{display:block;color:#aaa1b8;font-size:11px;line-height:1.45;overflow-wrap:anywhere}
@@ -2984,7 +2985,10 @@ function lowRenderNotifications(rows){
  if(!rows.length){const empty=document.createElement("div");empty.className="low-notif-empty";empty.textContent="Henüz bildirimin yok.";host.appendChild(empty);return;}
  rows.forEach(item=>{
   const row=document.createElement("div");row.className="low-notif-row"+(item.is_read?"":" unread");row.onclick=()=>lowOpenNotification(item);
-  const icon=document.createElement("div");icon.className="low-notif-icon";icon.textContent=lowNotificationIcons[item.type]||"•";
+  const actor=item.actor_profile;
+  const icon=document.createElement("div");icon.className="low-notif-avatar";
+  if(actor?.avatar_url){const img=document.createElement("img");img.src=actor.avatar_url;img.alt=(actor.display_name||"Gönderen")+" profil fotoğrafı";icon.appendChild(img);}
+  else icon.textContent=(actor?.display_name||item.title||"L").trim().charAt(0).toLocaleUpperCase("tr-TR")||"L";
   const copy=document.createElement("div");copy.className="low-notif-copy";
   const title=document.createElement("b");title.textContent=item.title||"Bildirim";
   const body=document.createElement("span");body.textContent=item.body||"";
@@ -2998,7 +3002,15 @@ async function lowLoadNotifications(markVisible=false){
  try{
   const {data,error}=await client.from("notifications").select("id,actor_id,type,title,body,target,reference_id,is_read,created_at").eq("recipient_id",currentUser.id).order("created_at",{ascending:false}).limit(100);
   if(error)throw error;
-  const rows=data||[];lowRenderNotifications(rows);
+  let rows=data||[];
+  const actorIds=[...new Set(rows.map(x=>x.actor_id).filter(Boolean))];
+  if(actorIds.length){
+   const {data:actors,error:actorError}=await client.from("profiles").select("id,display_name,avatar_url").in("id",actorIds);
+   if(actorError)console.warn("Bildirim gönderen profilleri yüklenemedi:",actorError.message);
+   const actorMap=new Map((actors||[]).map(p=>[p.id,p]));
+   rows=rows.map(item=>({...item,actor_profile:actorMap.get(item.actor_id)||null}));
+  }
+  lowRenderNotifications(rows);
   if(markVisible&&rows.some(x=>!x.is_read)){
    const ids=rows.filter(x=>!x.is_read).map(x=>x.id);
    const {error:updateError}=await client.from("notifications").update({is_read:true}).in("id",ids);
