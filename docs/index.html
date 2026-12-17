@@ -312,6 +312,10 @@ body.is-authenticated .bottom-nav{display:flex}
 <div id="chatView" hidden>
   <div class="chat-top"><button type="button" class="chat-inbox-return" onclick="closeChat()" aria-label="Geri">‹</button><div class="chat-person-heading"><div class="chat-person-avatar" id="chatHeaderAvatar"><img id="chatHeaderAvatarImage" alt="" hidden><span id="chatHeaderAvatarLetter">L</span></div><div class="chat-person-info"><div class="chat-title" id="chatTitle"></div></div></div><div class="chat-person-profile-link" id="chatPersonProfileLink" role="link" tabindex="0" aria-label="Kişinin profilini görüntüle"><div class="chat-person-details"><div class="chat-title" id="chatTitleDetails"></div><div class="chat-person-facts" id="chatHeaderFacts"></div><div class="chat-person-presence" id="chatHeaderPresence"></div><div class="chat-person-location" id="chatHeaderLocation"></div></div><section class="chat-profile-photos" id="chatProfilePhotosSection" hidden><div class="chat-profile-photos-grid" id="chatProfilePhotosGrid"></div></section></div></div>
   <div class="chat-messages" id="chatMessages" aria-live="polite"><div class="empty-state">Sohbet açılıyor…</div></div>
+  <form class="chat-compose" id="chatComposeForm" onsubmit="sendChatMessage(event)">
+    <input id="chatMessageInput" type="text" placeholder="Bir şeyler yaz..." autocomplete="off" enterkeyhint="send" aria-label="Mesaj yaz">
+    <button type="submit" aria-label="Gönder" title="Gönder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.8 21 12 4 19.2l2-6.1 8-1.1-8-1.1L4 4.8Z" fill="currentColor"/></svg></button>
+  </form>
   <div class="toast" id="chatToast" role="status" aria-live="polite"></div>
 </div></div></div>
   <div id="messagesSearchPage" class="messages-search-page" hidden><div class="messages-search-head"><button type="button" onclick="closeMessageSearchPage()" aria-label="Geri">‹</button><h2>Arama</h2></div><div class="search-input-wrap"><input id="messagePeopleSearch" type="search" placeholder="Mesaj atan kişilerde ara" oninput="filterMessagePeople()" autocomplete="off"></div><div id="messagePeopleRows" class="social-list-rows"><div class="empty-state">Mesaj atan kişiler yükleniyor…</div></div></div>
@@ -1696,6 +1700,28 @@ function renderMessage(message){
   time.textContent=new Date(message.created_at).toLocaleString("tr-TR",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"short"});
   row.append(body,time);$("chatMessages").appendChild(row);
 }
+async function sendChatMessage(event){
+  event?.preventDefault();
+  const input=$("chatMessageInput"),button=$("chatComposeForm")?.querySelector('button[type="submit"]');
+  const body=(input?.value||"").trim();
+  if(!body||!currentUser||!activeConversationId)return;
+  if(button)button.disabled=true;
+  try{
+    const {data,error}=await client.from("messages").insert({
+      conversation_id:activeConversationId,
+      sender_id:currentUser.id,
+      body,
+      message_type:"text"
+    }).select("id,sender_id,body,message_type,created_at").single();
+    if(error)throw error;
+    const empty=$("chatMessages").querySelector(".empty-state");if(empty)empty.remove();
+    renderMessage(data);
+    $("chatMessages").scrollTop=$("chatMessages").scrollHeight;
+    input.value="";
+    input.focus();
+  }catch(error){chatNotice("Mesaj gönderilemedi: "+(error.message||"Bilinmeyen hata"),true);}
+  finally{if(button)button.disabled=false;}
+}
 async function loadChatMessages(){
   if(!activeConversationId)return;
   const {data,error}=await client.from("messages").select("id,sender_id,body,message_type,created_at")
@@ -2076,6 +2102,14 @@ client.auth.getSession().then(({ data, error }) => {
 #chatView .chat-person-profile-link:active{background:rgba(195,164,255,.09)}
 #chatView .chat-person-profile-link:focus-visible{outline:2px solid #c18aff;outline-offset:2px}
 #chatView .chat-person-profile-link .chat-person-details{margin:0}
+</style>
+<style id="chat-compose-input-style">
+#chatView .chat-compose{display:flex;align-items:center;gap:8px;margin:10px 0 0;padding:7px;border:1px solid rgba(195,164,255,.2);border-radius:15px;background:#11101a}
+#chatView .chat-compose input{flex:1;min-width:0;height:44px;margin:0;padding:0 10px;border:0!important;background:transparent!important;box-shadow:none!important;font-size:14px}
+#chatView .chat-compose input::placeholder{color:#93899f}
+#chatView .chat-compose button{width:43px;height:43px;flex:0 0 43px;display:grid;place-items:center;padding:0;border:0;border-radius:12px;background:linear-gradient(110deg,#8148d1,#b44dd6);color:#fff}
+#chatView .chat-compose button svg{width:21px;height:21px;display:block}
+#chatView .chat-compose button:disabled{opacity:.55}
 </style>
 </body></html>
 <!-- Route persistence deployment refresh -->
