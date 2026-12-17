@@ -1722,6 +1722,7 @@ async function openChat(friend,options={}){
   $("chatView").hidden=false;
   $("chatToast").style.display="none";
   $("chatTitle").textContent=friend.display_name||friend.username||"LOW Üyesi";
+  $("chatTitleDetails").textContent=friend.display_name||friend.username||"LOW Üyesi";
   const factsEl=$("chatHeaderFacts"),presenceEl=$("chatHeaderPresence"),locationEl=$("chatHeaderLocation");
   factsEl.textContent="";presenceEl.textContent="";locationEl.textContent="";
   try{
