@@ -2458,15 +2458,18 @@ async function sendMemberHello(){
   }catch(error){profileMessage("Hello gönderilemedi: "+error.message,true);}
   finally{b.disabled=false;}
 }
-function showCallChoices(){
+function showCallChoices(event){
+  if(event){event.preventDefault();event.stopPropagation();}
   const chatTarget=activeChatFriend||activeMemberProfile;
   if(!chatTarget){chatNotice("Önce bir sohbet açmalısın.",true);return;}
   activeMemberProfile=chatTarget;
   const modal=$("callChoiceModal");
   if(!modal){chatNotice("Arama seçenekleri açılamadı.",true);return;}
+  if(modal.parentElement!==document.body)document.body.appendChild(modal);
   modal.hidden=false;
+  modal.style.display="flex";
 }
-function closeCallChoices(){$("callChoiceModal").hidden=true;}
+function closeCallChoices(){const modal=$("callChoiceModal");if(modal){modal.hidden=true;modal.style.display="none";}}
 function chooseCallType(type){
   if(type!=="audio"&&type!=="video")return;
   closeCallChoices();
