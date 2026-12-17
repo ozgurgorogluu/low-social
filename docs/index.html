@@ -1602,6 +1602,8 @@ function renderMessagePeople(){
   const people=messagePeopleCache.filter(person=>normalizeSocialSearch((person.display_name||"")+" "+(person.username||"")).includes(term));
   const rows=people.map(person=>{
     const row=makePersonRow(person,"",null,false,true);
+    const meta=row.querySelector(".person-meta");
+    if(meta&&person.lastMessage){const preview=document.createElement("small");preview.textContent=person.lastMessage.body||"Yeni mesaj";preview.className="message-preview";meta.appendChild(preview);}
     const avatar=row.querySelector(".person-avatar");
     const isOnline=person.last_seen_at&&Date.now()-new Date(person.last_seen_at).getTime()<120000;
     if(isOnline){const dot=document.createElement("span");dot.className="online-indicator";dot.setAttribute("aria-label","Çevrim içi");avatar.appendChild(dot);}
