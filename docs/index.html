@@ -1172,7 +1172,7 @@ let profileReturnRoute="friends";
 async function openMemberProfile(userId,options={}){
   if(!userId||userId===currentUser?.id){openProfileView();return;}
   profileReturnRoute=options.returnRoute||history.state?.lowRoute||localStorage.getItem("low_last_route")||"friends";
-  if(!["discover","rooms","messages","me","friends","profile","home","editPage","following","followers","favorites"].includes(profileReturnRoute)||profileReturnRoute==="profile")profileReturnRoute="friends";
+  if(!["discover","rooms","messages","me","friends","profile","home","editPage","following","followers","favorites","visitorsPage"].includes(profileReturnRoute)||profileReturnRoute==="profile")profileReturnRoute="friends";
   const back=$("memberProfileBack");back.hidden=false;
   $("profile").classList.add("viewing-member");$("profile").classList.remove("editing");$("editPage").classList.remove("open");
   navigate("profile",{memberId:userId,returnRoute:profileReturnRoute,fromHistory:!!options.fromHistory});
