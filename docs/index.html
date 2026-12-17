@@ -513,6 +513,9 @@ body.is-authenticated .bottom-nav[hidden],
 #lowLiveRooms .low-live-room-meta{width:100%;margin-top:auto!important;margin-bottom:0!important;padding-top:10px;justify-content:space-between!important;align-items:center!important;gap:5px}
 /* Seviye etiketi: beyaz zemin, siyah yazı ve rakam */
 #lowLiveRooms .low-live-room-meta>span:nth-child(2){background:#fff!important;color:#000!important;border:1px solid #fff!important;font-weight:800}
+
+/* LOW oda fotoğrafı 1:1 kırpma */
+.low-room-crop-backdrop{position:fixed;inset:0;z-index:10050;background:rgba(5,3,9,.88);display:flex;align-items:center;justify-content:center;padding:18px}.low-room-crop-backdrop[hidden]{display:none!important}.low-room-crop-panel{width:min(100%,390px);background:#17111f;border:1px solid rgba(210,180,245,.2);border-radius:22px;padding:18px;color:#fff}.low-room-crop-panel h3{margin:0 0 7px;font-size:18px}.low-room-crop-panel p{margin:0 0 15px;color:#bcaecb;font-size:12px}.low-room-crop-stage{position:relative;width:min(100%,320px);aspect-ratio:1/1;margin:0 auto 17px;overflow:hidden;background:#08060c;border-radius:13px;touch-action:none}.low-room-crop-stage img{position:absolute;left:50%;top:50%;max-width:none;max-height:none;transform-origin:center center;user-select:none;-webkit-user-drag:none;pointer-events:none}.low-room-crop-controls{display:flex;align-items:center;gap:10px;margin-bottom:17px}.low-room-crop-controls span{font-size:19px;color:#d9b8ff}.low-room-crop-controls input{flex:1;accent-color:#b77bea}.low-room-crop-actions{display:flex;gap:10px}.low-room-crop-actions button{flex:1;border:0;border-radius:12px;padding:12px;font-weight:800;background:#a96be0;color:#160d20}.low-room-crop-actions .secondary{background:#30263a;color:#eee}
 </style>
 <style id="chat-gift-wallet-style">
 #chatView .chat-gift-button{font-size:21px;background:linear-gradient(145deg,#3b2857,#251936);border:1px solid #8b63b9!important}
@@ -1649,13 +1652,32 @@ function lowLoadSameGenderMessages(){const toggle=document.getElementById("lowSa
 function lowToggleSameGenderMessages(button){const enabled=button.getAttribute("aria-checked")!=="true";button.setAttribute("aria-checked",String(enabled));try{localStorage.setItem("low_setting_sameGenderMessages",String(enabled));}catch(e){alert("Sohbet tercihi kaydedilemedi.");button.setAttribute("aria-checked",String(!enabled));return;} }
 function lowSettingsItem(name){ if(name==="Hesap ve güvenlik"){navigate("editPage");return;} if(name==="Bildirim"){navigate("lowNotificationSettingsPage");lowLoadNotificationSettings();return;} if(name==="Dil"){navigate("lowLanguagePage");lowLoadLanguage();return;} if(name==="Sohbet ayarları"){navigate("lowChatSettingsPage");lowLoadSameGenderMessages();return;} alert(name+" ayarları yakında kullanıma açılacak."); }
 function lowClearCache(){ try{ const keys=Object.keys(localStorage); keys.filter(k=>k.startsWith("low_cache_")).forEach(k=>localStorage.removeItem(k)); }catch(e){} alert("LOW önbelleği temizlendi."); }
+let lowRoomCroppedFile=null,lowRoomCropImageObject=null,lowRoomCropUrl=null,lowRoomCropZoom=1,lowRoomCropX=0,lowRoomCropY=0,lowRoomCropBaseW=0,lowRoomCropBaseH=0,lowRoomCropScale=1,lowRoomCropDragging=false,lowRoomCropStartX=0,lowRoomCropStartY=0,lowRoomCropPointerX=0,lowRoomCropPointerY=0;
 function lowPreviewRoomImage(event){
  const file=event.target.files&&event.target.files[0];if(!file)return;
  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){showMessage("JPG, PNG veya WEBP fotoğraf seç.",true);event.target.value="";return;}
  if(file.size>5*1024*1024){showMessage("Fotoğraf en fazla 5 MB olabilir.",true);event.target.value="";return;}
- const preview=document.getElementById("lowRoomImagePreview"),camera=document.getElementById("lowRoomCameraIcon");
- const reader=new FileReader();reader.onload=()=>{preview.src=reader.result;preview.hidden=false;camera.hidden=true;};reader.readAsDataURL(file);
+ lowRoomCroppedFile=null;
+ const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{lowRoomCropImageObject=img;lowRoomCropUrl=reader.result;lowOpenRoomCrop();};img.onerror=()=>showMessage("Fotoğraf açılamadı. Başka bir fotoğraf dene.",true);img.src=reader.result;};reader.readAsDataURL(file);
 }
+function lowOpenRoomCrop(){
+ const modal=document.getElementById("lowRoomCropModal"),stage=document.getElementById("lowRoomCropStage"),img=document.getElementById("lowRoomCropImage");
+ img.src=lowRoomCropUrl;const size=stage.clientWidth;lowRoomCropScale=Math.max(size/lowRoomCropImageObject.naturalWidth,size/lowRoomCropImageObject.naturalHeight);lowRoomCropBaseW=lowRoomCropImageObject.naturalWidth*lowRoomCropScale;lowRoomCropBaseH=lowRoomCropImageObject.naturalHeight*lowRoomCropScale;lowRoomCropZoom=1;lowRoomCropX=0;lowRoomCropY=0;document.getElementById("lowRoomCropZoom").value="1";lowRenderRoomCrop();modal.hidden=false;
+}
+function lowRenderRoomCrop(){const img=document.getElementById("lowRoomCropImage");img.style.width=lowRoomCropBaseW+"px";img.style.height=lowRoomCropBaseH+"px";img.style.transform="translate(calc(-50% + "+lowRoomCropX+"px),calc(-50% + "+lowRoomCropY+"px)) scale("+lowRoomCropZoom+")";}
+function lowCancelRoomCrop(){document.getElementById("lowRoomCropModal").hidden=true;const input=document.getElementById("lowRoomImage");input.value="";lowRoomCroppedFile=null;lowRoomCropImageObject=null;document.getElementById("lowRoomImagePreview").hidden=true;document.getElementById("lowRoomCameraIcon").hidden=false;}
+function lowApplyRoomCrop(){
+ if(!lowRoomCropImageObject)return;const stage=document.getElementById("lowRoomCropStage"),size=stage.clientWidth,scale=lowRoomCropScale*lowRoomCropZoom;
+ const sx=Math.max(0,Math.min(lowRoomCropImageObject.naturalWidth-size/scale,(lowRoomCropImageObject.naturalWidth/2-(size/2+lowRoomCropX)/scale)));
+ const sy=Math.max(0,Math.min(lowRoomCropImageObject.naturalHeight-size/scale,(lowRoomCropImageObject.naturalHeight/2-(size/2+lowRoomCropY)/scale)));
+ const sw=Math.min(lowRoomCropImageObject.naturalWidth,size/scale),sh=Math.min(lowRoomCropImageObject.naturalHeight,size/scale);
+ const canvas=document.createElement("canvas");canvas.width=1024;canvas.height=1024;const ctx=canvas.getContext("2d");ctx.drawImage(lowRoomCropImageObject,sx,sy,sw,sh,0,0,1024,1024);
+ canvas.toBlob(blob=>{if(!blob){showMessage("Fotoğraf kırpılamadı. Tekrar dene.",true);return;}lowRoomCroppedFile=new File([blob],"low-room-cover.jpg",{type:"image/jpeg"});const preview=document.getElementById("lowRoomImagePreview");preview.src=URL.createObjectURL(blob);preview.hidden=false;document.getElementById("lowRoomCameraIcon").hidden=true;document.getElementById("lowRoomCropModal").hidden=true;}, "image/jpeg",.92);
+}
+document.getElementById("lowRoomCropZoom")?.addEventListener("input",e=>{lowRoomCropZoom=Number(e.target.value);lowRenderRoomCrop();});
+document.getElementById("lowRoomCropStage")?.addEventListener("pointerdown",e=>{lowRoomCropDragging=true;lowRoomCropPointerX=e.clientX;lowRoomCropPointerY=e.clientY;e.currentTarget.setPointerCapture(e.pointerId);});
+document.getElementById("lowRoomCropStage")?.addEventListener("pointermove",e=>{if(!lowRoomCropDragging)return;lowRoomCropX+=e.clientX-lowRoomCropPointerX;lowRoomCropY+=e.clientY-lowRoomCropPointerY;lowRoomCropPointerX=e.clientX;lowRoomCropPointerY=e.clientY;const size=e.currentTarget.clientWidth,halfW=lowRoomCropBaseW*lowRoomCropZoom/2,halfH=lowRoomCropBaseH*lowRoomCropZoom/2;lowRoomCropX=Math.max(size/2-halfW,Math.min(halfW-size/2,lowRoomCropX));lowRoomCropY=Math.max(size/2-halfH,Math.min(halfH-size/2,lowRoomCropY));lowRenderRoomCrop();});
+["pointerup","pointercancel","lostpointercapture"].forEach(name=>document.getElementById("lowRoomCropStage")?.addEventListener(name,()=>{lowRoomCropDragging=false;}));
 function submitLowRoomCreate(event){
   event.preventDefault();
   const form=$("lowRoomCreateForm");
@@ -1670,11 +1692,11 @@ function submitLowRoomCreate(event){
       if(authError)throw authError;
       if(!authData.user)throw new Error("Oturum doğrulanamadı. Yeniden giriş yap.");
       let roomImageUrl=null;
-      const imageFile=document.getElementById("lowRoomImage")?.files?.[0];
+      const imageFile=lowRoomCroppedFile||document.getElementById("lowRoomImage")?.files?.[0];
       if(imageFile){
         if(!["image/jpeg","image/png","image/webp"].includes(imageFile.type))throw new Error("JPG, PNG veya WEBP fotoğraf seç.");
-        if(imageFile.size>5*1024*1024)throw new Error("Oda fotoğrafı en fazla 5 MB olabilir.");
-        const ext=imageFile.type==="image/png"?"png":imageFile.type==="image/webp"?"webp":"jpg";
+        if(imageFile.size>5*1024*1024)throw new Error("Kırpılmış oda fotoğrafı en fazla 5 MB olabilir.");
+        const ext="jpg";
         const imagePath=authData.user.id+"/"+crypto.randomUUID()+"."+ext;
         const {error:uploadError}=await client.storage.from("room-covers").upload(imagePath,imageFile,{contentType:imageFile.type,upsert:false});
         if(uploadError)throw uploadError;
@@ -3936,6 +3958,8 @@ function lowInitNotificationRealtime(){
 document.addEventListener("DOMContentLoaded",()=>{setTimeout(()=>{lowInitNotificationRealtime();lowLoadNotifications(false);},500);});
 </script>
 
+
+<div class="low-room-crop-backdrop" id="lowRoomCropModal" hidden><div class="low-room-crop-panel" role="dialog" aria-modal="true" aria-label="Oda fotoğrafını kırp"><h3>Fotoğrafı kırp</h3><p>Kare alanı parmağınla sürükleyerek ayarla, yakınlaştırmak için kaydırıcıyı kullan.</p><div class="low-room-crop-stage" id="lowRoomCropStage"><img id="lowRoomCropImage" alt="Kırpılacak fotoğraf"></div><div class="low-room-crop-controls"><span>−</span><input id="lowRoomCropZoom" type="range" min="1" max="3" step=".01" value="1" aria-label="Yakınlaştır"><span>＋</span></div><div class="low-room-crop-actions"><button type="button" class="secondary" onclick="lowCancelRoomCrop()">Vazgeç</button><button type="button" onclick="lowApplyRoomCrop()">Kareyi kaydet</button></div></div></div>
 </body></html>
 <!-- Route persistence deployment refresh -->
 
