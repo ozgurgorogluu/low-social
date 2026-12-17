@@ -311,6 +311,7 @@ body.is-authenticated .bottom-nav{display:flex}
 </div>
 <div id="chatView" hidden>
   <div class="chat-top"><button type="button" class="chat-inbox-return" onclick="closeChat()" aria-label="Geri">‹</button><div class="chat-person-heading"><div class="chat-person-avatar" id="chatHeaderAvatar"><img id="chatHeaderAvatarImage" alt="" hidden><span id="chatHeaderAvatarLetter">L</span></div><div class="chat-person-info"><div class="chat-title" id="chatTitle"></div></div></div><div class="chat-person-details"><div class="chat-title" id="chatTitleDetails"></div><div class="chat-person-facts" id="chatHeaderFacts"></div><div class="chat-person-presence" id="chatHeaderPresence"></div><div class="chat-person-location" id="chatHeaderLocation"></div></div></div>
+  <section class="chat-profile-photos" id="chatProfilePhotosSection" hidden aria-label="Profil fotoğrafları"><div class="chat-profile-photos-title">Profil fotoğrafları</div><div class="chat-profile-photos-grid" id="chatProfilePhotosGrid"></div></section>
   <div class="chat-messages" id="chatMessages" aria-live="polite"><div class="empty-state">Sohbet açılıyor…</div></div>
   <div class="toast" id="chatToast" role="status" aria-live="polite"></div>
 </div></div></div>
@@ -1706,6 +1707,36 @@ async function loadChatMessages(){
   data.forEach(renderMessage);
   $("chatMessages").scrollTop=$("chatMessages").scrollHeight;
 }
+async function loadChatProfilePhotos(userId,mainAvatarUrl){
+  const section=$("chatProfilePhotosSection"),grid=$("chatProfilePhotosGrid");
+  if(!section||!grid)return;
+  section.hidden=false;grid.replaceChildren();
+  const photos=[];
+  const addPhoto=(url,selected=false)=>{
+    if(!url||photos.some(p=>p.url===url))return;
+    photos.push({url,selected});
+  };
+  addPhoto(mainAvatarUrl,true);
+  try{
+    const {data,error}=await client.storage.from("avatars").list(userId,{limit:60,sortBy:{column:"created_at",order:"desc"}});
+    if(error)throw error;
+    (data||[]).filter(x=>x.name&&!x.name.startsWith(".")).forEach(x=>{
+      const url=client.storage.from("avatars").getPublicUrl(userId+"/"+x.name).data.publicUrl;
+      addPhoto(url,false);
+    });
+  }catch(error){console.warn("Sohbet profil fotoğrafları yüklenemedi:",error.message);}
+  if(!photos.length){section.hidden=true;return;}
+  photos.forEach((photo,index)=>{
+    const tile=document.createElement("button");tile.type="button";
+    tile.className="chat-profile-photo-tile"+(photo.selected?" selected":"");
+    tile.setAttribute("aria-label",photo.selected?"Seçili profil fotoğrafını büyüt":"Profil fotoğrafını büyüt");
+    const img=document.createElement("img");img.src=photo.url;img.alt="Profil fotoğrafı";img.loading="lazy";
+    tile.appendChild(img);
+    if(photo.selected){const tag=document.createElement("span");tag.className="chat-profile-photo-selected";tag.textContent="Profil";tile.appendChild(tag);}
+    tile.onclick=()=>openMemberPhotoViewer(photo.url);
+    grid.appendChild(tile);
+  });
+}
 async function openChat(friend,options={}){
   if(!currentUser||!friend?.id)return;
   const allowNonFriend=options.allowNonFriend===true;
@@ -1726,7 +1757,7 @@ async function openChat(friend,options={}){
   const factsEl=$("chatHeaderFacts"),presenceEl=$("chatHeaderPresence"),locationEl=$("chatHeaderLocation");
   factsEl.textContent="";presenceEl.textContent="";locationEl.textContent="";
   try{
-    const {data:chatProfile,error:chatProfileError}=await client.from("profiles").select("gender,birthday,country,city,last_seen_at").eq("id",friend.id).maybeSingle();
+    const {data:chatProfile,error:chatProfileError}=await client.from("profiles").select("gender,birthday,country,city,last_seen_at,avatar_url").eq("id",friend.id).maybeSingle();
     if(chatProfileError)throw chatProfileError;
     const gender=String(chatProfile?.gender||"").trim().toLocaleLowerCase("tr-TR");
     const female=["kadın","kadin","female","f","bayan"].includes(gender),male=["erkek","male","m","bay"].includes(gender);
@@ -1761,6 +1792,8 @@ async function openChat(friend,options={}){
     const place=[chatProfile?.country,chatProfile?.city].filter(Boolean).join(" · ");
     locationEl.textContent=(chatProfile?.country?countryFlag(chatProfile.country)+" ":"")+(place||"Konum belirtilmedi");
   }catch(profileError){console.warn("Sohbet kişi bilgileri yüklenemedi:",profileError);}
+
+  await loadChatProfilePhotos(friend.id,chatProfile?.avatar_url||friend.avatar_url||"");
 
   const headerImage=$("chatHeaderAvatarImage"),headerLetter=$("chatHeaderAvatarLetter");
   const headerName=friend.display_name||friend.username||"L";
@@ -2179,4 +2212,15 @@ body .member-profile-actions.member-actions-floating button{min-height:42px}
   line-height:1!important;
   white-space:nowrap!important;
 }
+</style>
+
+<style id="chat-profile-photos-style">
+#chatView .chat-profile-photos{margin:0 0 12px;padding:0 2px}
+#chatView .chat-profile-photos-title{margin:0 0 8px;color:#d9cce8;font-size:12px;font-weight:800}
+#chatView .chat-profile-photos-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#chatView .chat-profile-photo-tile{position:relative;display:block;width:100%;aspect-ratio:1/1;min-width:0;padding:0;overflow:hidden;border:1px solid rgba(255,255,255,.12);border-radius:9px;background:#21182c;cursor:pointer}
+#chatView .chat-profile-photo-tile img{display:block;width:100%;height:100%;object-fit:cover}
+#chatView .chat-profile-photo-tile.selected{border:2px solid #d9a64b}
+#chatView .chat-profile-photo-selected{position:absolute;left:4px;bottom:4px;padding:3px 6px;border-radius:10px;background:rgba(73,48,22,.9);color:#ffd98a;font-size:9px;font-weight:800}
+@media(max-width:360px){#chatView .chat-profile-photos-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
