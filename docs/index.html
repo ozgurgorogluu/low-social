@@ -2158,6 +2158,37 @@ client.auth.getSession().then(({ data, error }) => {
 
 
 
+
+<style id="app-full-vertical-page-layout">
+/* Tüm uygulama ekranları telefonun dikey alanını üstten alta kadar kullansın. */
+html,body{min-height:100%!important}
+body{min-height:100dvh!important}
+.shell{
+  min-height:100dvh!important;
+  box-sizing:border-box!important;
+  padding-top:10px!important;
+  padding-bottom:calc(82px + env(safe-area-inset-bottom))!important;
+}
+.screen.active{
+  min-height:calc(100dvh - 92px - env(safe-area-inset-bottom))!important;
+  box-sizing:border-box!important;
+}
+.standalone-page{
+  min-height:calc(100dvh - 82px - env(safe-area-inset-bottom))!important;
+  box-sizing:border-box!important;
+  padding-top:10px!important;
+  padding-bottom:calc(82px + env(safe-area-inset-bottom))!important;
+}
+#messagesPage.chat-active{
+  min-height:0!important;
+  padding:0!important;
+}
+@media(max-width:520px){
+  .shell{padding-top:8px!important}
+  .screen.active{min-height:calc(100dvh - 88px - env(safe-area-inset-bottom))!important}
+}
+</style>
+
 </body></html>
 <!-- Route persistence deployment refresh -->
 
