@@ -1698,13 +1698,27 @@ function chatNotice(message,isError=false){
   const box=$("chatToast");box.textContent=message;box.style.display="block";
   box.style.borderColor=isError?"#a94365":"#68449a";
 }
+let chatAvatarById={};
 function renderMessage(message){
-  const row=document.createElement("div");
-  row.className="bubble"+(message.sender_id===currentUser.id?" mine":"");
+  const mine=message.sender_id===currentUser.id;
+  const line=document.createElement("div");
+  line.className="chat-message-row"+(mine?" mine":"");
+  const avatar=document.createElement("div");
+  avatar.className="chat-message-avatar";
+  const avatarUrl=chatAvatarById[message.sender_id]||"";
+  if(avatarUrl){
+    const img=document.createElement("img");img.src=avatarUrl;img.alt="";avatar.appendChild(img);
+  }else{
+    avatar.textContent=mine?"S":(activeChatFriend?.display_name||activeChatFriend?.username||"L").trim().charAt(0).toUpperCase();
+  }
+  const bubble=document.createElement("div");
+  bubble.className="bubble"+(mine?" mine":"");
   const body=document.createElement("div");body.textContent=message.body;
   const time=document.createElement("small");
   time.textContent=new Date(message.created_at).toLocaleString("tr-TR",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"short"});
-  row.append(body,time);$("chatMessages").appendChild(row);
+  bubble.append(body,time);
+  if(mine){line.append(bubble,avatar);}else{line.append(avatar,bubble);}
+  $("chatMessages").appendChild(line);
 }
 async function sendChatMessage(event){
   event?.preventDefault();
@@ -1835,6 +1849,11 @@ async function openChat(friend,options={}){
   $("chatMessages").innerHTML='<div class="empty-state">Sohbet açılıyor…</div>';
   if(chatChannel){client.removeChannel(chatChannel);chatChannel=null;}
   activeChatFriend=friend;
+  chatAvatarById={[friend.id]:chatProfile?.avatar_url||friend.avatar_url||""};
+  try{
+    const {data:ownProfile}=await client.from("profiles").select("avatar_url").eq("id",currentUser.id).maybeSingle();
+    chatAvatarById[currentUser.id]=ownProfile?.avatar_url||currentUser.user_metadata?.avatar_url||"";
+  }catch(e){chatAvatarById[currentUser.id]=currentUser.user_metadata?.avatar_url||"";}
   const {data:mine,error:mineError}=await client.from("conversation_members").select("conversation_id").eq("user_id",currentUser.id);
   if(mineError)throw mineError;
   const ids=(mine||[]).map(x=>x.conversation_id);
@@ -2229,6 +2248,14 @@ body.low-chat-keyboard-open #messagesPage.chat-active #chatView .toast:empty{
 }
 </style>
 
+<style id="chat-message-sender-avatars">
+.chat-message-row{display:flex;align-items:flex-end;gap:8px;width:100%;margin:9px 0}
+.chat-message-row.mine{justify-content:flex-end}
+.chat-message-row .bubble{max-width:min(78%,330px);min-width:0;margin:0}
+.chat-message-avatar{width:30px;height:30px;flex:0 0 30px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(145deg,#7041a6,#bd78db);color:#fff;font-size:12px;font-weight:800;border:1px solid rgba(220,190,255,.35)}
+.chat-message-avatar img{width:100%;height:100%;display:block;object-fit:cover;border-radius:50%}
+.chat-message-row.mine .chat-message-avatar{order:2}
+</style>
 </body></html>
 <!-- Route persistence deployment refresh -->
 
