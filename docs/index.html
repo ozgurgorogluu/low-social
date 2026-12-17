@@ -1127,7 +1127,7 @@ function setMode(next) {
   $("toast").style.display = "none";
   $("name").required = next === "signup";
 }
-let currentUser = null;
+var currentUser = null; // Tüm klasik script blokları ve inline olaylar tarafından erişilebilir.
 let currentAvatarUrl = "";
 let presenceHeartbeat = null;
 let presenceDisplayTimer = null;
