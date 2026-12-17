@@ -1739,10 +1739,19 @@ async function openChat(friend,options={}){
     if(female||male){
       const genderEl=document.createElement("span");
       genderEl.className="chat-person-gender "+(female?"female":"male");
-      genderEl.textContent=(female?"♀":"♂")+(ageValue===null?"":" "+ageValue);
+      const symbolEl=document.createElement("span");
+      symbolEl.className="chat-person-gender-symbol";
+      symbolEl.textContent=female?"♀":"♂";
+      genderEl.append(symbolEl);
+      if(ageValue!==null){
+        const ageEl=document.createElement("span");
+        ageEl.className="chat-person-age";
+        ageEl.textContent=String(ageValue);
+        genderEl.append(ageEl);
+      }
       factsEl.append(genderEl);
     }else if(ageValue!==null){
-      const ageEl=document.createElement("span");ageEl.className="chat-person-gender";ageEl.textContent=String(ageValue);factsEl.append(ageEl);
+      const ageEl=document.createElement("span");ageEl.className="chat-person-gender chat-person-age-only";ageEl.textContent=String(ageValue);factsEl.append(ageEl);
     }
     const vip=Math.max(0,Math.min(5,Number(chatProfile?.vip_level)||0));
     const vipEl=document.createElement("span");vipEl.className="chat-person-vip";vipEl.textContent="♛ VIP "+vip;factsEl.append(vipEl);
@@ -2118,4 +2127,39 @@ body .member-profile-actions.member-actions-floating button{min-height:42px}
 #chatView .chat-inbox-return{border:1px solid var(--line);background:#21182f;color:#d9c4f5;border-radius:10px;padding:8px 11px;font-size:11px;font-weight:750}
 #chatView .chat-top{display:flex;align-items:center;gap:12px}
 #chatView .chat-title{min-width:0}
+</style>
+
+<style id="chat-gender-age-alignment-fix">
+#chatView #chatHeaderFacts .chat-person-gender{
+  display:inline-flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:5px!important;
+  width:max-content!important;
+  min-height:24px!important;
+  white-space:nowrap!important;
+  line-height:1!important;
+  vertical-align:middle!important;
+}
+#chatView #chatHeaderFacts .chat-person-gender-symbol{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:13px!important;
+  height:16px!important;
+  flex:0 0 13px!important;
+  font-family:Arial,sans-serif!important;
+  font-size:15px!important;
+  line-height:16px!important;
+}
+#chatView #chatHeaderFacts .chat-person-age{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  height:16px!important;
+  font-size:11px!important;
+  line-height:16px!important;
+  font-variant-numeric:tabular-nums!important;
+}
 </style>
