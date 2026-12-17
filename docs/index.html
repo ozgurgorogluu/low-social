@@ -1597,13 +1597,40 @@ async function loadMessageInbox(){
     renderMessagePeople();
   }catch(error){target.className="empty-state";target.textContent="Mesaj atan kişiler yüklenemedi: "+(error.message||"Bilinmeyen hata");}
 }
+function formatMessageAge(value){
+  if(!value)return "";
+  const elapsed=Math.max(0,Date.now()-new Date(value).getTime());
+  const minutes=Math.floor(elapsed/60000);
+  if(minutes<1)return "Şimdi";
+  if(minutes<60)return minutes+" dk";
+  const hours=Math.floor(minutes/60);
+  if(hours<24)return hours+" sa";
+  const days=Math.floor(hours/24);
+  if(days<30)return days+" gün";
+  const months=Math.floor(days/30);
+  if(months<12)return months+" ay";
+  const years=Math.floor(months/12);
+  return years+" yıl";
+}
 function renderMessagePeople(){
   const term=normalizeSocialSearch($("messagePeopleSearch").value);
   const people=messagePeopleCache.filter(person=>normalizeSocialSearch((person.display_name||"")+" "+(person.username||"")).includes(term));
   const rows=people.map(person=>{
     const row=makePersonRow(person,"",null,false,true);
     const meta=row.querySelector(".person-meta");
-    if(meta&&person.lastMessage){const preview=document.createElement("small");preview.textContent=person.lastMessage.body||"Yeni mesaj";preview.className="message-preview";meta.appendChild(preview);}
+    if(meta&&person.lastMessage){
+      const name=meta.querySelector("b");
+      if(name){
+        const line=document.createElement("div");line.className="message-name-line";
+        name.parentNode.insertBefore(line,name);line.appendChild(name);
+        const sentAt=document.createElement("time");sentAt.className="message-sent-time";
+        sentAt.dateTime=person.lastMessage.created_at||"";
+        sentAt.textContent=formatMessageAge(person.lastMessage.created_at);
+        sentAt.title=person.lastMessage.created_at?new Date(person.lastMessage.created_at).toLocaleString("tr-TR"):"";
+        line.appendChild(sentAt);
+      }
+      const preview=document.createElement("small");preview.textContent=person.lastMessage.body||"Yeni mesaj";preview.className="message-preview";meta.appendChild(preview);
+    }
     const avatar=row.querySelector(".person-avatar");
     const isOnline=person.last_seen_at&&Date.now()-new Date(person.last_seen_at).getTime()<120000;
     if(isOnline){const dot=document.createElement("span");dot.className="online-indicator";dot.setAttribute("aria-label","Çevrim içi");avatar.appendChild(dot);}
@@ -2020,6 +2047,9 @@ body .member-profile-actions.member-actions-floating button{min-height:42px}
 #messagesInbox .search-input-wrap{margin-bottom:12px}
 #messagesInbox .person-row{cursor:pointer}
 #messagesInbox .message-preview{display:block;color:#9d93aa;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px;max-width:100%}
+#messagesInbox .message-name-line{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+#messagesInbox .message-name-line>b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#messagesInbox .message-sent-time{flex:0 0 auto;color:#a99ab9;font-size:10px;font-weight:650;white-space:nowrap;margin-left:auto}
 #chatView[hidden],#messagesInbox[hidden]{display:none!important}
 #chatView .chat-top{padding:4px 0 12px;margin-bottom:8px;border-bottom:1px solid rgba(255,255,255,.07)}
 </style>
