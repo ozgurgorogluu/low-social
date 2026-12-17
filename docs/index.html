@@ -534,6 +534,16 @@ body.is-authenticated .bottom-nav[hidden],
 .low-notif-settings-head{height:48px;display:flex;align-items:center;justify-content:center;position:relative;margin-bottom:18px}
 .low-notif-settings-head h1{margin:0;font-size:24px;font-weight:800;text-align:center}
 .low-notif-settings-head button{position:absolute;left:0;width:40px;height:40px;border:1px solid var(--line);border-radius:13px;background:#21182f;color:#fff;font-size:27px;line-height:1}
+.low-notif-settings-head .low-notif-save{left:auto;right:0;width:auto;height:36px;padding:0 13px;border:0;border-radius:18px;background:#8c52cf;color:#fff;font-size:13px;font-weight:800}
+.low-private-filter-row{cursor:pointer}
+.low-private-filter-row .low-filter-arrow{font-size:22px;color:#cbb1e8;transition:transform .18s}
+.low-private-filter-row[aria-expanded="true"] .low-filter-arrow{transform:rotate(90deg)}
+.low-private-filter-options{display:none;padding:4px 2px 10px}
+.low-private-filter-options.open{display:block}
+.low-private-filter-option{width:100%;min-height:43px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 4px;border:0;background:transparent;color:var(--text,#fff);font-size:14px;text-align:left}
+.low-private-filter-radio{width:20px;height:20px;border:2px solid #82758e;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:0 0 20px}
+.low-private-filter-option[aria-checked="true"] .low-private-filter-radio{border-color:#a66be3}
+.low-private-filter-option[aria-checked="true"] .low-private-filter-radio:after{content:"";width:10px;height:10px;border-radius:50%;background:#a66be3}
 .low-notif-settings-help{margin:0 2px 30px;color:var(--muted,#aaa);font-size:13px;line-height:1.65;text-align:left}
 .low-notif-settings-group{margin:0 0 28px}
 .low-notif-settings-group h2{margin:0 0 10px;font-size:16px;font-weight:800;color:var(--text,#fff)}
@@ -596,9 +606,13 @@ body.is-authenticated .bottom-nav[hidden],
   </div>
 </section>
 <section id="lowNotificationSettingsPage" class="screen standalone-page low-notification-settings-page" aria-label="Bildirimler">
-<header class="low-notif-settings-head"><button type="button" onclick="navigate('settingsPage')" aria-label="Geri">‹</button><h1>Bildirimler</h1></header>
+<header class="low-notif-settings-head"><button type="button" onclick="navigate('settingsPage')" aria-label="Geri">‹</button><h1>Bildirimler</h1><button type="button" class="low-notif-save" onclick="lowSavePrivateMessageFilter()">Kaydet</button></header>
 <p class="low-notif-settings-help">LOW uygulamasından bildirim almak için cihazının Ayarlar bölümünde LOW uygulamasını bul ve bildirimlere izin ver.</p>
-<div class="low-notif-settings-group"><h2>Sohbet bildirimleri</h2><div class="low-notif-settings-subtitle">Özel mesaj bildirimleri</div>
+<div class="low-notif-settings-group"><h2>Sohbet bildirimleri</h2>
+<div class="low-notif-setting-row low-private-filter-row" role="button" tabindex="0" aria-expanded="false" onclick="lowTogglePrivateFilter()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();lowTogglePrivateFilter()}"><span>Özel mesaj bildirimleri</span><b class="low-filter-arrow">›</b></div>
+<div id="lowPrivateFilterOptions" class="low-private-filter-options">
+<button type="button" class="low-private-filter-option" data-filter-value="all" role="radio" aria-checked="false" onclick="lowChoosePrivateFilter(this)"><span>Hepsi</span><i class="low-private-filter-radio"></i></button><button type="button" class="low-private-filter-option" data-filter-value="friends" role="radio" aria-checked="false" onclick="lowChoosePrivateFilter(this)"><span>Yalnız arkadaşlardan</span><i class="low-private-filter-radio"></i></button><button type="button" class="low-private-filter-option" data-filter-value="following" role="radio" aria-checked="false" onclick="lowChoosePrivateFilter(this)"><span>Yalnız takip ettiklerimden</span><i class="low-private-filter-radio"></i></button><button type="button" class="low-private-filter-option" data-filter-value="chatted" role="radio" aria-checked="false" onclick="lowChoosePrivateFilter(this)"><span>Yalnız sohbet ettiklerimden</span><i class="low-private-filter-radio"></i></button><button type="button" class="low-private-filter-option" data-filter-value="none" role="radio" aria-checked="false" onclick="lowChoosePrivateFilter(this)"><span>Bana haber verme</span><i class="low-private-filter-radio"></i></button>
+</div>
 <div class="low-notif-setting-row"><span>Uygulama içi bildirimler</span></div>
 <div class="low-notif-setting-row"><span>Ses</span><button type="button" class="low-setting-switch" data-low-setting="messageSound" aria-label="Ses" aria-pressed="true" onclick="lowToggleSetting(this)"><i></i></button></div>
 <div class="low-notif-setting-row"><span>Titreşim</span><button type="button" class="low-setting-switch" data-low-setting="messageVibration" aria-label="Titreşim" aria-pressed="true" onclick="lowToggleSetting(this)"><i></i></button></div>
@@ -1370,8 +1384,12 @@ function openProfileView() {
   navigate("profile");
   toggleEdit(false);
 }
-function lowLoadNotificationSettings(){document.querySelectorAll(".low-setting-switch[data-low-setting]").forEach(button=>{let enabled=true;try{const saved=localStorage.getItem("low_setting_"+button.dataset.lowSetting);if(saved!==null)enabled=saved==="true";}catch(e){}button.setAttribute("aria-pressed",String(enabled));});}
+function lowLoadNotificationSettings(){document.querySelectorAll(".low-setting-switch[data-low-setting]").forEach(button=>{let enabled=true;try{const saved=localStorage.getItem("low_setting_"+button.dataset.lowSetting);if(saved!==null)enabled=saved==="true";}catch(e){}button.setAttribute("aria-pressed",String(enabled));});let savedFilter="all";try{savedFilter=localStorage.getItem("low_setting_privateMessageFilter")||"all";}catch(e){}window.lowPrivateFilterDraft=savedFilter;lowRenderPrivateFilter();}
 function lowToggleSetting(button){const enabled=button.getAttribute("aria-pressed")!=="true";button.setAttribute("aria-pressed",String(enabled));try{localStorage.setItem("low_setting_"+button.dataset.lowSetting,String(enabled));}catch(e){}}
+function lowTogglePrivateFilter(){const row=document.querySelector(".low-private-filter-row"),panel=$("lowPrivateFilterOptions");if(!row||!panel)return;const open=panel.classList.toggle("open");row.setAttribute("aria-expanded",String(open));}
+function lowChoosePrivateFilter(button){window.lowPrivateFilterDraft=button.dataset.filterValue;lowRenderPrivateFilter();}
+function lowRenderPrivateFilter(){document.querySelectorAll(".low-private-filter-option").forEach(button=>button.setAttribute("aria-checked",String(button.dataset.filterValue===(window.lowPrivateFilterDraft||"all"))));}
+function lowSavePrivateMessageFilter(){try{localStorage.setItem("low_setting_privateMessageFilter",window.lowPrivateFilterDraft||"all");}catch(e){}const panel=$("lowPrivateFilterOptions"),row=document.querySelector(".low-private-filter-row");if(panel)panel.classList.remove("open");if(row)row.setAttribute("aria-expanded","false");alert("Özel mesaj bildirim tercihin kaydedildi.");}
 function lowSettingsItem(name){ if(name==="Hesap ve güvenlik"){navigate("editPage");return;} if(name==="Bildirim"){navigate("lowNotificationSettingsPage");lowLoadNotificationSettings();return;} alert(name+" ayarları yakında kullanıma açılacak."); }
 function lowClearCache(){ try{ const keys=Object.keys(localStorage); keys.filter(k=>k.startsWith("low_cache_")).forEach(k=>localStorage.removeItem(k)); }catch(e){} alert("LOW önbelleği temizlendi."); }
 function navigate(route,options={}) {
