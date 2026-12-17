@@ -2009,9 +2009,82 @@ async function lowRenderSeats(){
 
 let lowRoomDetailsMembersExpanded=false;
 function lowToggleRoomMembers(){
-  lowRoomDetailsMembersExpanded=!lowRoomDetailsMembersExpanded;
-  lowRenderRoomDetailsMembers();
+  lowOpenRoomMembersSheet();
 }
+let lowRoomMembersCache=[];
+async function lowOpenRoomMembersSheet(){
+  const sheet=$("lowRoomMembersSheet");
+  if(!sheet)return;
+  sheet.hidden=false;
+  document.body.classList.add("low-room-members-open");
+  const list=$("lowRoomMembersList");
+  if(list)list.innerHTML='<p class="low-room-members-empty">Üyeler yükleniyor…</p>';
+  await lowLoadRoomMembersSheet();
+}
+function lowCloseRoomMembersSheet(){
+  const sheet=$("lowRoomMembersSheet");
+  if(sheet)sheet.hidden=true;
+  document.body.classList.remove("low-room-members-open");
+}
+function lowToggleRoomMembersSearch(){
+  const wrap=$("lowRoomMembersSearchWrap"),input=$("lowRoomMembersSearch");
+  if(!wrap)return;
+  wrap.hidden=!wrap.hidden;
+  if(!wrap.hidden){input?.focus();}else if(input){input.value="";lowFilterRoomMembers();}
+}
+function lowFilterRoomMembers(){
+  const q=String($("lowRoomMembersSearch")?.value||"").trim().toLocaleLowerCase("tr-TR");
+  const list=$("lowRoomMembersList");
+  if(!list)return;
+  const filtered=lowRoomMembersCache.filter(m=>{
+    const p=m.profile||{};
+    return [p.display_name,p.username,p.gender,p.country,p.city].filter(Boolean).join(" ").toLocaleLowerCase("tr-TR").includes(q);
+  });
+  lowRenderRoomMembersRows(filtered);
+}
+async function lowLoadRoomMembersSheet(){
+  if(!lowActiveAudioRoomId)return;
+  const list=$("lowRoomMembersList"),count=$("lowRoomMembersCount");
+  const {data:rows,error}=await client.from("room_participants")
+    .select("user_id,profiles(id,username,display_name,avatar_url,gender,birthday,country,city,last_seen_at,vip_level)")
+    .eq("room_id",lowActiveAudioRoomId).order("joined_at");
+  if(error){if(list)list.innerHTML='<p class="low-room-members-empty">Üyeler şu anda yüklenemedi.</p>';console.warn("Oda üyeleri:",error.message);return;}
+  const unique=[...new Map((rows||[]).map(m=>[m.user_id,m])).values()];
+  const {data:activeRows, error:activeError}=await client.from("room_participants")
+    .select("user_id,room_id").is("left_at",null);
+  if(activeError)console.warn("Aktif oda üyeleri alınamadı:",activeError.message);
+  const activeByUser=new Map();
+  (activeRows||[]).forEach(m=>{if(!activeByUser.has(m.user_id)||m.room_id===lowActiveAudioRoomId)activeByUser.set(m.user_id,m.room_id);});
+  lowRoomMembersCache=unique.map(m=>({id:m.user_id,profile:m.profiles||{},activeRoomId:activeByUser.get(m.user_id)||null}));
+  const activeCount=new Set((activeRows||[]).filter(m=>m.room_id===lowActiveAudioRoomId).map(m=>m.user_id)).size;
+  if(count)count.textContent="("+unique.length+" / "+activeCount+" aktif)";
+  lowRenderRoomMembersRows(lowRoomMembersCache);
+}
+function lowRenderRoomMembersRows(members){
+  const list=$("lowRoomMembersList");
+  if(!list)return;
+  if(!members.length){list.innerHTML='<p class="low-room-members-empty">Eşleşen üye bulunamadı.</p>';return;}
+  const now=Date.now();
+  list.innerHTML=members.map(m=>{
+    const p=m.profile||{},name=p.display_name||p.username||"LOW üyesi";
+    const avatar=p.avatar_url?'<img src="'+lowEscapeRoomText(p.avatar_url)+'" alt="">':'<span class="low-room-member-fallback">👤</span>';
+    const age=calculatePersonAge(p.birthday);
+    const gender=p.gender?'<span class="low-room-member-fact">'+lowEscapeRoomText(p.gender==="male"?"Erkek":p.gender==="female"?"Kadın":p.gender)+'</span>':"";
+    const vip=Number(p.vip_level)>0?'<span class="low-room-member-vip">♛ VIP '+Number(p.vip_level)+'</span>':"";
+    const small=[age?age+" yaş": "",p.city||"",p.country||""].filter(Boolean).join(" · ");
+    const online=p.last_seen_at&&now-new Date(p.last_seen_at).getTime()<120000;
+    let status="";
+    if(online&&m.activeRoomId===lowActiveAudioRoomId)status="Şu an odada";
+    else if(online&&m.activeRoomId)status="Çevrim içi ama başka odada";
+    else if(online)status="Çevrim içi ama odada değil";
+    else status=memberLastActiveLabel(p.last_seen_at).replace(/^Son görülme /,"")+ (p.last_seen_at?" önce aktif idi":"");
+    const statusClass=online?"online":"offline";
+    const safeId=lowEscapeRoomText(m.id);
+    return '<button type="button" class="low-room-member-row" data-member-search="'+lowEscapeRoomText([name,p.username,p.gender,p.city,p.country].filter(Boolean).join(" "))+'" data-member-id="'+safeId+'"><span class="low-room-member-avatar">'+avatar+'</span><span class="low-room-member-main"><span class="low-room-member-name">'+lowEscapeRoomText(name)+'</span><span class="low-room-member-facts">'+gender+vip+(small?'<span class="low-room-member-subfact">'+lowEscapeRoomText(small)+'</span>':"")+'</span><span class="low-room-member-status '+statusClass+'">'+lowEscapeRoomText(status)+'</span></span></button>';
+  }).join("");
+  list.querySelectorAll(".low-room-member-row").forEach(row=>row.addEventListener("click",()=>{const id=row.dataset.memberId;if(id){lowCloseRoomMembersSheet();openMemberProfile(id);}}));
+}
+
 async function lowRenderRoomDetailsMembers(){
   if(!lowActiveAudioRoomId)return;
   const countNode=$("lowRoomDetailsMembers"),host=$("lowRoomDetailsMemberAvatars");
@@ -4120,6 +4193,7 @@ document.addEventListener("DOMContentLoaded",()=>{setTimeout(()=>{lowInitNotific
 
 
 <div class="low-room-crop-backdrop" id="lowRoomCropModal" hidden><div class="low-room-crop-panel" role="dialog" aria-modal="true" aria-label="Oda fotoğrafını kırp"><h3>Fotoğrafı kırp</h3><p>Kare alanı parmağınla sürükleyerek ayarla, yakınlaştırmak için kaydırıcıyı kullan.</p><div class="low-room-crop-stage" id="lowRoomCropStage"><img id="lowRoomCropImage" alt="Kırpılacak fotoğraf"></div><div class="low-room-crop-controls"><span>−</span><input id="lowRoomCropZoom" type="range" min="1" max="3" step=".01" value="1" aria-label="Yakınlaştır"><span>＋</span></div><div class="low-room-crop-actions"><button type="button" class="secondary" onclick="lowCancelRoomCrop()">Vazgeç</button><button type="button" onclick="lowApplyRoomCrop()">Kareyi kaydet</button></div></div></div>
+<div id="lowRoomMembersSheet" class="low-room-members-backdrop" hidden onclick="lowCloseRoomMembersSheet()"><section class="low-room-members-sheet" role="dialog" aria-modal="true" aria-label="Oda üyeleri" onclick="event.stopPropagation()"><div class="low-room-members-grabber"></div><header class="low-room-members-header"><button type="button" class="low-room-members-back" onclick="lowCloseRoomMembersSheet()" aria-label="Geri">‹</button><div class="low-room-members-heading"><b>Üye</b><span id="lowRoomMembersCount">(0 / 0 aktif)</span></div><button type="button" class="low-room-members-search-toggle" onclick="lowToggleRoomMembersSearch()" aria-label="Üye ara" title="Üye ara"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></button></header><div id="lowRoomMembersSearchWrap" class="low-room-members-search-wrap" hidden><input id="lowRoomMembersSearch" type="search" placeholder="Üye ara..." oninput="lowFilterRoomMembers()" autocomplete="off"></div><div id="lowRoomMembersList" class="low-room-members-list"><p class="low-room-members-empty">Üyeler yükleniyor…</p></div></section></div>
 </body></html>
 <!-- Route persistence deployment refresh -->
 
@@ -4604,3 +4678,36 @@ function lowSelectGoldPackage(button,amount,price){
 document.addEventListener("DOMContentLoaded",lowInitMessageGestures);
 setTimeout(lowInitMessageGestures,0);
 </script>
+
+<style id="low-room-members-sheet-style">
+body.low-room-members-open{overflow:hidden}
+.low-room-members-backdrop{position:fixed;inset:0;z-index:12050;background:rgba(5,3,10,.76);display:flex;align-items:flex-end;justify-content:center}
+.low-room-members-backdrop[hidden]{display:none!important}
+.low-room-members-sheet{width:min(100%,560px);height:min(91dvh,900px);padding:9px 17px calc(20px + env(safe-area-inset-bottom));box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;background:linear-gradient(160deg,#211832,#100d19);border:1px solid #49365f;border-bottom:0;border-radius:25px 25px 0 0;box-shadow:0 -18px 60px #000b;animation:lowMembersRise .24s ease-out}
+@keyframes lowMembersRise{from{transform:translateY(45px);opacity:.65}to{transform:translateY(0);opacity:1}}
+.low-room-members-grabber{width:42px;height:4px;border-radius:8px;background:#78658e;margin:1px auto 12px;flex:none}
+.low-room-members-header{height:44px;min-height:44px;display:grid;grid-template-columns:42px 1fr 42px;align-items:center}
+.low-room-members-back,.low-room-members-search-toggle{width:38px;height:38px;border:0;border-radius:50%;background:#342747;color:#fff;display:grid;place-items:center}
+.low-room-members-back{font-size:29px;line-height:1}
+.low-room-members-heading{display:flex;justify-content:center;align-items:baseline;gap:7px;white-space:nowrap}
+.low-room-members-heading b{font-size:18px;color:#fff}
+.low-room-members-heading span{font-size:12px;color:#bdb0ce}
+.low-room-members-search-toggle svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.low-room-members-search-wrap{padding:8px 0 10px;flex:none}
+.low-room-members-search-wrap[hidden]{display:none}
+.low-room-members-search-wrap input{width:100%;box-sizing:border-box;border:1px solid #59436f;border-radius:12px;background:#171120;color:#fff;padding:12px 14px;font-size:14px;outline:none}
+.low-room-members-list{overflow-y:auto;overscroll-behavior:contain;flex:1;padding:8px 0 15px}
+.low-room-member-row{width:100%;display:flex;align-items:center;gap:12px;padding:11px 3px;border:0;border-bottom:1px solid rgba(255,255,255,.07);background:transparent;color:#fff;text-align:left}
+.low-room-member-avatar{width:48px;height:48px;flex:0 0 48px;border-radius:50%;overflow:hidden;background:#49305f;display:grid;place-items:center}
+.low-room-member-avatar img,.low-room-member-fallback{width:100%;height:100%;object-fit:cover;display:grid;place-items:center}
+.low-room-member-main{display:flex;min-width:0;flex-direction:column;align-items:flex-start;gap:4px}
+.low-room-member-name{font-size:14px;font-weight:800;color:#fff;line-height:1.2}
+.low-room-member-facts{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:10px;color:#c4b7d4}
+.low-room-member-fact,.low-room-member-vip{padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.08)}
+.low-room-member-vip{color:#f5d58a}
+.low-room-member-subfact{color:#a99ab9}
+.low-room-member-status{font-size:11px;line-height:1.3}
+.low-room-member-status.online{color:#65e8a0}
+.low-room-member-status.offline{color:#b8a9ca}
+.low-room-members-empty{padding:18px 3px;color:#b8a9ca;font-size:13px}
+</style>
