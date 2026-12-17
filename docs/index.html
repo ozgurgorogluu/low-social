@@ -515,6 +515,7 @@ body.is-authenticated .bottom-nav[hidden],
 .coin-package-card .coin-package-gold{display:flex;align-items:center;justify-content:center;gap:3px;color:#f3d58d;font-size:13px;font-weight:900}
 .coin-package-card .coin-package-gold img{width:24px;height:20px;object-fit:contain}
 </style>
+<style id="low-visitors-unread-dot-style">.me-tool-visitors{position:relative}.me-visitors-unread-dot{position:absolute;top:7px;right:9px;width:10px;height:10px;border-radius:50%;background:#ff354f;box-shadow:0 0 0 2px #211832,0 0 10px #ff354f99}.me-visitors-unread-dot[hidden]{display:none!important}</style>
 </head>
 <body><main class="shell">
 
@@ -554,7 +555,7 @@ body.is-authenticated .bottom-nav[hidden],
   <div class="me-tools-grid" aria-label="Hızlı erişim">
     <button type="button" class="me-tool" onclick="navigate('goldLoadPage')"><span class="me-tool-icon" aria-hidden="true">⬆️</span><span class="me-tool-label">Yükleme</span></button>
     <button type="button" class="me-tool" onclick="lowMeFeature('VIP')"><span class="me-tool-icon" aria-hidden="true">👑</span><span class="me-tool-label">VIP</span></button>
-    <button type="button" class="me-tool" onclick="navigate('visitorsPage');lowLoadProfileVisitors()"><span class="me-tool-icon" aria-hidden="true">👀</span><span class="me-tool-label">Ziyaretçi</span></button>
+    <button type="button" class="me-tool me-tool-visitors" onclick="navigate('visitorsPage');lowLoadProfileVisitors()"><span class="me-tool-icon" aria-hidden="true">👀</span><span class="me-tool-label">Ziyaretçi</span><i id="meVisitorsUnreadDot" class="me-visitors-unread-dot" aria-label="Yeni ziyaretçi" hidden></i></button>
     <button type="button" class="me-tool" onclick="lowMeFeature('Roket')"><span class="me-tool-icon" aria-hidden="true">🚀</span><span class="me-tool-label">Roket</span></button>
     <button type="button" class="me-tool" onclick="lowMeFeature('Elmas')"><span class="me-tool-icon" aria-hidden="true">💎</span><span class="me-tool-label">Elmas</span></button>
     <button type="button" class="me-tool" onclick="lowMeFeature('Ajansım')"><span class="me-tool-icon" aria-hidden="true">🏢</span><span class="me-tool-label">Ajansım</span></button>
@@ -1344,6 +1345,7 @@ function navigate(route,options={}) {
     target.removeAttribute("aria-hidden");
   }
   if(route==="editPage"){ $("profile").classList.add("editing"); $("editPage").classList.add("open"); } else { $("profile").classList.remove("editing"); $("editPage").classList.remove("open"); }
+  if (route === "me") lowRefreshVisitorsUnread();
   if (route === "friends") {
     $("friendsPanel").classList.add("open");
     friendPanelOpen = true;
@@ -3644,6 +3646,18 @@ function lowInitMessageGestures(){
 }
 function lowMeFeature(name){const t=document.getElementById("toast");if(!t){window.alert(name+" bölümü hazırlanıyor.");return;}t.textContent=name+" bölümü hazırlanıyor.";t.classList.add("show");clearTimeout(window.lowMeFeatureToastTimer);window.lowMeFeatureToastTimer=setTimeout(()=>t.classList.remove("show"),2400);}
 
+async function lowRefreshVisitorsUnread(){
+ const dot=document.getElementById("meVisitorsUnreadDot");
+ if(!dot||!currentUser)return;
+ try{
+  const {data,error}=await client.from("profile_visits").select("visited_at").eq("visited_user_id",currentUser.id).order("visited_at",{ascending:false}).limit(1).maybeSingle();
+  if(error)throw error;
+  const key="low_visitors_seen_"+currentUser.id;
+  const seen=Number(localStorage.getItem(key)||0);
+  const latest=data?.visited_at?new Date(data.visited_at).getTime():0;
+  dot.hidden=!(latest>seen);
+ }catch(error){console.warn("Ziyaretçi bildirimi kontrol edilemedi:",error);}
+}
 async function lowLoadProfileVisitors(){
  const list=document.getElementById("profileVisitorsList");
  if(!list||!currentUser)return;
@@ -3651,6 +3665,7 @@ async function lowLoadProfileVisitors(){
  try{
   const {data,error}=await client.from("profile_visits").select("id,visited_at,visitor:profiles!profile_visits_visitor_id_fkey(id,username,display_name,avatar_url,gender,birthday,vip_level,last_seen_at)").eq("visited_user_id",currentUser.id).order("visited_at",{ascending:false}).limit(100);
   if(error)throw error;
+  const latestVisit=data?.[0]?.visited_at?new Date(data[0].visited_at).getTime():Date.now();try{localStorage.setItem("low_visitors_seen_"+currentUser.id,String(latestVisit));}catch(_){}const unreadDot=document.getElementById("meVisitorsUnreadDot");if(unreadDot)unreadDot.hidden=true;
   if(!data||!data.length){list.innerHTML='<div class="profile-visitors-empty"><span>👀</span><strong>Henüz ziyaretçi yok</strong><small>Profilini ziyaret eden kişiler burada görünecek.</small></div>';return;}
   list.replaceChildren();
   data.forEach(item=>{
