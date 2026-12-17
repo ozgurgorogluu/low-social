@@ -156,6 +156,9 @@ body.is-authenticated .bottom-nav{display:flex}
 /* Profile photo gallery */
 #profile .profile-card{padding:14px;margin-top:18px}
 .member-profile-back{display:flex;align-items:center;gap:12px;padding:4px 2px 13px;color:#d9c6f2;font-size:13px;font-weight:800}.member-profile-back[hidden]{display:none!important}.member-profile-back button{width:40px;height:40px;border-radius:13px;border:1px solid var(--line);background:#21182f;color:#fff;font-size:25px}
+.member-profile-presence{margin:8px 0 0;text-align:center;font-size:12px;font-weight:750;color:#b8a9ca;line-height:1.4}
+.member-profile-presence.online{color:#55e69a}
+.member-profile-presence .presence-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#55e69a;box-shadow:0 0 9px #55e69a;margin-right:7px;vertical-align:1px}
 #profile.viewing-member .profile-pencil,#profile.viewing-member #avatarFile,#profile.viewing-member #albumFile,#profile.viewing-member #cameraFile,#profile.viewing-member #photoSourceMenu,#profile.viewing-member #galleryPhotoActions,#profile.viewing-member #editPage,#profile.viewing-member #specialAlbumsSection{display:none!important}
 #profile.viewing-member .profile-photo-stage{height:min(43vh,390px)}
 #profile.viewing-member .gallery-add{display:none!important}#profile.viewing-member .profile-gallery-wrap{display:block!important;margin:12px 0 14px}#profile.viewing-member .gallery-thumb{cursor:zoom-in}.member-photo-viewer{position:fixed;inset:0;z-index:1000;background:rgba(3,2,8,.94);display:flex;align-items:center;justify-content:center;padding:22px}.member-photo-viewer[hidden]{display:none!important}.member-photo-viewer img{max-width:100%;max-height:82vh;object-fit:contain;border-radius:14px}.member-photo-viewer button{position:absolute;top:calc(18px + env(safe-area-inset-top));right:18px;width:42px;height:42px;border:1px solid #ffffff55;border-radius:50%;background:#21182f;color:#fff;font-size:25px}
@@ -298,6 +301,7 @@ body.is-authenticated .bottom-nav{display:flex}
 <div id="memberProfileBack" class="member-profile-back" hidden><button type="button" onclick="closeMemberProfile()">‹</button><span>Kişi profili</span></div>
 <div class="card profile-card">
   <div class="profile-photo-stage"><div class="avatar profile-main-photo" id="avatarLetter">L</div><button class="profile-pencil" type="button" onclick="openEditPage()" aria-label="Profili düzenle" title="Profili düzenle">✎</button></div>
+  <div class="member-profile-presence" id="memberProfilePresence" hidden></div>
   <div class="profile-gallery-wrap"><div class="profile-gallery" id="avatarGallery"><button class="gallery-add" type="button" onclick="openAlbumPhotoMenu()" aria-label="Fotoğraf ekle">+</button></div></div>
   <div class="profile-identity"><div style="min-width:0"><b id="profileName">LOW Üyesi</b><div class="handle" id="profileHint">Profilini görüntülemek ve düzenlemek için profil fotoğrafına dokun.</div></div><span class="pill">AKTİF</span></div>
   <input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp" hidden onchange="uploadGalleryPhoto(this)">
@@ -679,12 +683,12 @@ async function openMemberProfile(userId){
   $("profileHint").textContent="";$("profileBio").style.display="none";
   $("specialAlbumsList").textContent="";
   try{
-    const {data:person,error}=await client.from("profiles").select("id,username,display_name,bio,avatar_url,gender,birthday,country,city").eq("id",userId).maybeSingle();
+    const {data:person,error}=await client.from("profiles").select("id,username,display_name,bio,avatar_url,gender,birthday,country,city,last_seen_at").eq("id",userId).maybeSingle();
     if(error)throw error;if(!person)throw new Error("Bu kullanıcının profili bulunamadı.");
     if(viewingMemberProfileId!==userId)return;
     const name=person.display_name||person.username||"LOW Üyesi";
     $("profileName").textContent=name;$("profileHint").textContent=person.username?"@"+person.username:"LOW üyesi";
-    $("avatarGallery").replaceChildren();setAvatar(person.avatar_url,name);await loadMemberAvatarGallery(userId,person.avatar_url);
+    $("avatarGallery").replaceChildren();setAvatar(person.avatar_url,name);updateMemberProfilePresence(person.last_seen_at);await loadMemberAvatarGallery(userId,person.avatar_url);
     $("profileBio").textContent=person.bio||"";$("profileBio").style.display=person.bio?"block":"none";
     renderPublicProfile({id:person.id},name,person.bio||"",{gender:person.gender,birthday:person.birthday,country:person.country,city:person.city,nationality:person.country});
     $("publicHeight").textContent="Belirtilmedi";$("publicWeight").textContent="Belirtilmedi";
@@ -1085,12 +1089,13 @@ function normalizeSocialSearch(value) {
 function startPresenceTracking(userId) {
   const beat=async()=>{if(document.visibilityState!=="visible"||!currentUser||currentUser.id!==userId)return;try{const {error}=await client.from("profiles").update({last_seen_at:new Date().toISOString()}).eq("id",userId);if(error)console.warn("Aktiflik güncellenemedi:",error.message);}catch(e){console.warn(e);}};
   presenceHeartbeat=setInterval(beat,60000);
-  presenceDisplayTimer=setInterval(()=>{document.querySelectorAll(".person-row[data-person-id]").forEach(row=>{const active=row.querySelector(".person-status");if(!active)return;const last=row.dataset.lastSeenAt;const online=last&&Date.now()-new Date(last).getTime()<120000;active.className="person-status "+(online?"online":"offline");active.textContent=personLastActive(last);});},30000);
+  presenceDisplayTimer=setInterval(()=>{document.querySelectorAll(".person-row[data-person-id]").forEach(row=>{const active=row.querySelector(".person-status");if(!active)return;const last=row.dataset.lastSeenAt;const online=last&&Date.now()-new Date(last).getTime()<120000;active.className="person-status "+(online?"online":"offline");active.textContent=personLastActive(last);});if(viewingMemberProfileId&&activeMemberProfile)updateMemberProfilePresence(activeMemberProfile.last_seen_at);},30000);
   document.addEventListener("visibilitychange",beat);
   window.addEventListener("focus",beat);
   presenceChannel=client.channel("profile-presence-"+userId)
     .on("postgres_changes",{event:"UPDATE",schema:"public",table:"profiles"},payload=>{
       const p=payload.new;if(!p?.id)return;
+      if(viewingMemberProfileId===p.id&&activeMemberProfile){activeMemberProfile.last_seen_at=p.last_seen_at||null;updateMemberProfilePresence(p.last_seen_at);}
       document.querySelectorAll('.person-row[data-person-id="'+p.id+'"]').forEach(row=>{
         row.dataset.lastSeenAt=p.last_seen_at||"";
         const active=row.querySelector(".person-status");if(!active)return;
@@ -1105,6 +1110,27 @@ function calculatePersonAge(birthday) {
   const now=new Date();let age=now.getFullYear()-birth.getFullYear();
   if(now.getMonth()<birth.getMonth()||(now.getMonth()===birth.getMonth()&&now.getDate()<birth.getDate()))age--;
   return age>=0&&age<=120?age:null;
+}
+function memberLastActiveLabel(value){
+  if(!value)return "Son görülme bilgisi yok";
+  const date=new Date(value);if(Number.isNaN(date.getTime()))return "Son görülme bilgisi yok";
+  const elapsed=Math.max(0,Date.now()-date.getTime());
+  if(elapsed<120000)return "online";
+  const minutes=Math.floor(elapsed/60000);
+  if(minutes<60)return "Son görülme "+minutes+" dakika önce";
+  const hours=Math.floor(minutes/60);
+  if(hours<24)return "Son görülme "+hours+" saat önce";
+  const days=Math.floor(hours/24);
+  if(days<=30)return "Son görülme "+days+" gün önce";
+  const months=Math.floor(days/30);
+  return "Son görülme "+months+" ay önce";
+}
+function updateMemberProfilePresence(value){
+  const el=$("memberProfilePresence");if(!el)return;
+  el.hidden=false;
+  const label=memberLastActiveLabel(value);
+  if(label==="online"){el.className="member-profile-presence online";el.innerHTML='<span class="presence-dot"></span>Çevrim içi';}
+  else{el.className="member-profile-presence";el.textContent=label;}
 }
 function personLastActive(value) {
   if(!value)return "Son aktiflik bilinmiyor";
