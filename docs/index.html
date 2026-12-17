@@ -1853,7 +1853,14 @@ async function toggleChatRecording(){
       }
     };
     chatMediaRecorder.start();$("chatVoiceButton").classList.add("is-recording");$("chatVoiceButton").textContent="●";chatNotice("Ses kaydediliyor. Bitirmek için kırmızı noktaya dokun.");
-  }catch(error){chatMediaStream?.getTracks().forEach(track=>track.stop());chatMediaStream=null;chatNotice("Mikrofon açılamadı: "+(error.message||"İzin verilemedi."),true);}
+  }catch(error){
+    chatMediaStream?.getTracks().forEach(track=>track.stop());chatMediaStream=null;
+    const denied=error?.name==="NotAllowedError"||error?.name==="SecurityError"||/denied|not allowed|permission/i.test(error?.message||"");
+    const message=denied?"Mikrofon izni verilmedi. İzin vermek için telefon ayarlarını kontrol et.":"Mikrofon açılamadı. Lütfen tekrar dene.";
+    chatNotice(message,true);
+    const toast=$("chatToast");
+    setTimeout(()=>{if(toast?.textContent===message)toast.style.display="none";},3800);
+  }
 }
 async function sendChatMessage(event){
   event?.preventDefault();
