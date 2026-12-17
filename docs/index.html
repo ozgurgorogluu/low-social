@@ -3064,8 +3064,7 @@ body .member-profile-actions.member-actions-floating button{min-height:42px}
 
 
 <style id="chat-keyboard-stable-layout">
-/* iPhone klavyesinde yalnızca sohbet alanının yüksekliğini güncelle;
-   sayfa genelinde scroll kilidi veya dokunma yakalayıcısı kullanma. */
+/* Klavye açıldığında sohbet çerçevesini gerçek görünür alana oturt. */
 #messagesPage.chat-active{position:fixed!important;left:0!important;right:0!important;bottom:auto!important}
 #messagesPage.chat-active #chatView .chat-compose input{
   font-size:16px!important;
@@ -3075,22 +3074,36 @@ body .member-profile-actions.member-actions-floating button{min-height:42px}
   overscroll-behavior:contain!important;
   -webkit-overflow-scrolling:touch!important;
 }
+body.low-chat-keyboard-open #messagesPage.chat-active{
+  padding-bottom:0!important;
+}
+body.low-chat-keyboard-open #messagesPage.chat-active #chatView:not([hidden]){
+  padding-bottom:0!important;
+}
+body.low-chat-keyboard-open #messagesPage.chat-active #chatView .chat-compose{
+  margin-bottom:0!important;
+}
 </style>
 <script id="chat-keyboard-viewport-lock">
 (()=>{
   const root=document.documentElement;
+  const body=document.body;
   const page=document.getElementById("messagesPage");
   const input=document.getElementById("chatMessageInput");
   const viewport=window.visualViewport;
   const update=()=>{
     if(!page?.classList.contains("chat-active"))return;
     const height=viewport?.height||window.innerHeight;
+    const top=viewport?.offsetTop||0;
+    const keyboardOpen=!!viewport && (window.innerHeight-height)>120;
+    body.classList.toggle("low-chat-keyboard-open",keyboardOpen);
     root.style.setProperty("--low-chat-visual-height",Math.max(180,height)+"px");
-    root.style.setProperty("--low-chat-visual-top","0px");
+    root.style.setProperty("--low-chat-visual-top",Math.max(0,top)+"px");
   };
-  input?.addEventListener("focus",()=>{update();requestAnimationFrame(update);});
+  input?.addEventListener("focus",()=>{update();requestAnimationFrame(update);setTimeout(update,120);});
   input?.addEventListener("blur",()=>{setTimeout(update,80);});
   viewport?.addEventListener("resize",update);
+  viewport?.addEventListener("scroll",update);
   window.addEventListener("resize",update);
 })();
 </script>
