@@ -2371,6 +2371,13 @@ body.low-chat-keyboard-open{overflow:hidden!important;overscroll-behavior:none!i
   viewport?.addEventListener("scroll",update);
   window.addEventListener("resize",update);
   document.addEventListener("visibilitychange",update);
+  document.addEventListener("pointerdown",event=>{
+    if(!page?.classList.contains("chat-active"))return;
+    if(document.activeElement!==input)return;
+    const target=event.target;
+    if(target===input||target?.closest?.("#chatComposeForm"))return;
+    input.blur();
+  },true);
   const observer=new MutationObserver(update);
   if(page)observer.observe(page,{attributes:true,attributeFilter:["class"]});
 })();
