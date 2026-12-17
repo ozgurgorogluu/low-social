@@ -2015,7 +2015,7 @@ function lowToggleRoomMembers(){
 async function lowRenderRoomDetailsMembers(){
   if(!lowActiveAudioRoomId)return;
   const countNode=$("lowRoomDetailsMembers"),host=$("lowRoomDetailsMemberAvatars");
-  // Liste, odaya daha önce katılmış tüm farklı üyeleri gösterir.
+  // Üye sayısı, odaya daha önce katılmış farklı kişileri sayar.
   const {data:rows,error}=await client.from("room_participants")
     .select("user_id,profiles(display_name,username,avatar_url)")
     .eq("room_id",lowActiveAudioRoomId).order("joined_at");
@@ -2023,7 +2023,6 @@ async function lowRenderRoomDetailsMembers(){
   const uniqueMembers=[...new Map((rows||[]).map(m=>[m.user_id,m])).values()];
   if(countNode)countNode.textContent=String(uniqueMembers.length);
   if(!host)return;
-  if(!uniqueMembers.length){host.innerHTML='<span class="low-room-details-members-empty">Henüz üye yok.</span>';return;}
   const renderMember=m=>{
     const p=m.profiles||{},name=p.display_name||p.username||"LOW üyesi";
     const avatar=p.avatar_url?'<img src="'+lowEscapeRoomText(p.avatar_url)+'" alt="">':'<span class="fallback">👤</span>';
@@ -2032,9 +2031,10 @@ async function lowRenderRoomDetailsMembers(){
   const firstFour=uniqueMembers.slice(0,4);
   const label=lowRoomDetailsMembersExpanded?"Üye listesini daralt":"Tüm üyeleri göster";
   const arrow=lowRoomDetailsMembersExpanded?"‹":"›";
-  const toggle=uniqueMembers.length>4?'<button type="button" class="low-room-details-member-more" onclick="lowToggleRoomMembers()" aria-label="'+label+'" title="'+label+'">'+arrow+'</button>':"";
+  const toggle='<button type="button" class="low-room-details-member-more" onclick="lowToggleRoomMembers()" aria-label="'+label+'" title="'+label+'">'+arrow+'</button>';
   const remaining=lowRoomDetailsMembersExpanded?uniqueMembers.slice(4).map(renderMember).join(""):"";
-  host.innerHTML='<div class="low-room-details-member-row">'+firstFour.map(renderMember).join("")+toggle+'</div>'+(remaining?'<div class="low-room-details-member-row low-room-details-member-extra">'+remaining+'</div>':"");
+  const empty=uniqueMembers.length? "":'<span class="low-room-details-members-empty">Henüz üye yok.</span>';
+  host.innerHTML='<div class="low-room-details-member-row">'+firstFour.map(renderMember).join("")+toggle+empty+'</div>'+(remaining?'<div class="low-room-details-member-row low-room-details-member-extra">'+remaining+'</div>':"");
 }
 
 async function lowRenderListeners(){
