@@ -622,6 +622,21 @@ body.is-authenticated .bottom-nav[hidden],
 <div class="low-notif-setting-row"><span>Sohbet odası bildirimi</span><button type="button" class="low-setting-switch" data-low-setting="roomNotifications" aria-label="Sohbet odası bildirimi" aria-pressed="true" onclick="lowToggleSetting(this)"><i></i></button></div>
 <div class="low-notif-setting-row"><span>Sesli arama bildirimi</span><button type="button" class="low-setting-switch" data-low-setting="callNotifications" aria-label="Sesli arama bildirimi" aria-pressed="true" onclick="lowToggleSetting(this)"><i></i></button></div>
 </div></section>
+<section id="lowLanguagePage" class="screen standalone-page low-language-page" aria-label="Dil seçimi">
+<header class="low-language-head"><button type="button" onclick="navigate('settingsPage')" aria-label="Geri">‹</button><h1>Dil</h1><span></span></header>
+<p class="low-language-help">LOW uygulamasında kullanmak istediğin dili seç.</p>
+<div id="lowLanguageOptions" class="low-language-options">
+<button type="button" data-language="tr" aria-pressed="false" onclick="lowChooseLanguage(this)"><span>🇹🇷</span><b>Türkçe</b><i></i></button>
+<button type="button" data-language="en" aria-pressed="false" onclick="lowChooseLanguage(this)"><span>🇬🇧</span><b>English</b><i></i></button>
+<button type="button" data-language="de" aria-pressed="false" onclick="lowChooseLanguage(this)"><span>🇩🇪</span><b>Deutsch</b><i></i></button>
+<button type="button" data-language="fr" aria-pressed="false" onclick="lowChooseLanguage(this)"><span>🇫🇷</span><b>Français</b><i></i></button>
+<button type="button" data-language="es" aria-pressed="false" onclick="lowChooseLanguage(this)"><span>🇪🇸</span><b>Español</b><i></i></button>
+<button type="button" data-language="ar" aria-pressed="false" onclick="lowChooseLanguage(this)"><span>🇸🇦</span><b>العربية</b><i></i></button>
+<button type="button" data-language="ru" aria-pressed="false" onclick="lowChooseLanguage(this)"><span>🇷🇺</span><b>Русский</b><i></i></button>
+</div>
+<button type="button" class="primary low-language-confirm" onclick="lowConfirmLanguage()">Onayla</button>
+<p class="low-language-current" id="lowLanguageCurrent"></p>
+</section>
 <section id="settingsPage" class="screen standalone-page low-settings-page" aria-label="Ayarlar">
 <header class="low-settings-head"><h1>Ayarlar</h1></header>
 <nav class="low-settings-list" aria-label="Ayarlar menüsü">
@@ -1390,11 +1405,16 @@ function lowTogglePrivateFilter(){const row=document.querySelector(".low-private
 function lowChoosePrivateFilter(button){window.lowPrivateFilterDraft=button.dataset.filterValue;lowRenderPrivateFilter();}
 function lowRenderPrivateFilter(){document.querySelectorAll(".low-private-filter-option").forEach(button=>button.setAttribute("aria-checked",String(button.dataset.filterValue===(window.lowPrivateFilterDraft||"all"))));}
 function lowSavePrivateMessageFilter(){try{localStorage.setItem("low_setting_privateMessageFilter",window.lowPrivateFilterDraft||"all");}catch(e){}const panel=$("lowPrivateFilterOptions"),row=document.querySelector(".low-private-filter-row");if(panel)panel.classList.remove("open");if(row)row.setAttribute("aria-expanded","false");alert("Özel mesaj bildirim tercihin kaydedildi.");}
-function lowSettingsItem(name){ if(name==="Hesap ve güvenlik"){navigate("editPage");return;} if(name==="Bildirim"){navigate("lowNotificationSettingsPage");lowLoadNotificationSettings();return;} alert(name+" ayarları yakında kullanıma açılacak."); }
+let lowLanguageDraft="tr";
+const lowLanguageNames={tr:"Türkçe",en:"English",de:"Deutsch",fr:"Français",es:"Español",ar:"العربية",ru:"Русский"};
+function lowLoadLanguage(){let saved="tr";try{saved=localStorage.getItem("low_language")||"tr";}catch(e){}lowLanguageDraft=saved;document.querySelectorAll("#lowLanguageOptions button").forEach(b=>{const active=b.dataset.language===saved;b.classList.toggle("selected",active);b.setAttribute("aria-pressed",String(active));});const current=document.getElementById("lowLanguageCurrent");if(current)current.textContent="Mevcut tercih: "+(lowLanguageNames[saved]||"Türkçe");}
+function lowChooseLanguage(button){lowLanguageDraft=button.dataset.language||"tr";document.querySelectorAll("#lowLanguageOptions button").forEach(b=>{const active=b===button;b.classList.toggle("selected",active);b.setAttribute("aria-pressed",String(active));});}
+function lowConfirmLanguage(){try{localStorage.setItem("low_language",lowLanguageDraft);}catch(e){alert("Dil tercihi kaydedilemedi.");return;}const current=document.getElementById("lowLanguageCurrent");if(current)current.textContent="Seçilen dil: "+(lowLanguageNames[lowLanguageDraft]||"Türkçe");alert((lowLanguageNames[lowLanguageDraft]||"Türkçe")+" dil tercihin kaydedildi.");navigate("settingsPage");}
+function lowSettingsItem(name){ if(name==="Hesap ve güvenlik"){navigate("editPage");return;} if(name==="Bildirim"){navigate("lowNotificationSettingsPage");lowLoadNotificationSettings();return;} if(name==="Dil"){navigate("lowLanguagePage");lowLoadLanguage();return;} alert(name+" ayarları yakında kullanıma açılacak."); }
 function lowClearCache(){ try{ const keys=Object.keys(localStorage); keys.filter(k=>k.startsWith("low_cache_")).forEach(k=>localStorage.removeItem(k)); }catch(e){} alert("LOW önbelleği temizlendi."); }
 function navigate(route,options={}) {
   if(route!=="profile"||!options.memberId)restoreMemberActionBar();
-  const valid = ["discover","rooms","messages","me","friends","profile","home","editPage","settingsPage","following","followers","favorites","goldLoadPage","goldHistoryPage","visitorsPage","lowNotificationSettingsPage"];
+  const valid = ["discover","rooms","messages","me","friends","profile","home","editPage","settingsPage","following","followers","favorites","goldLoadPage","goldHistoryPage","visitorsPage","lowNotificationSettingsPage","lowLanguagePage"];
   if (!valid.includes(route)) route = "discover";
   const nextState={lowRoute:route,lowMemberId:options.memberId||null,lowReturnRoute:options.returnRoute||null};
   if(options.fromHistory){history.replaceState(nextState,"",location.href);}
@@ -1407,7 +1427,7 @@ function navigate(route,options={}) {
   }
   try { localStorage.setItem("low_last_route", route); } catch (_) {}
   const targetId = ["following","followers","favorites"].includes(route) ? "socialListPage" : route === "friends" ? "friendsPage" : route === "messages" ? "messagesPage" : route === "rooms" ? "roomsPage" : route === "discover" ? "home" : route === "me" ? "mePage" : route === "editPage" ? "profile" : route;
-  const screens = ["auth","home","roomsPage","mePage","friendsPage","messagesPage","profile","socialListPage","goldLoadPage","goldHistoryPage","visitorsPage","settingsPage","lowNotificationSettingsPage"];
+  const screens = ["auth","home","roomsPage","mePage","friendsPage","messagesPage","profile","socialListPage","goldLoadPage","goldHistoryPage","visitorsPage","settingsPage","lowNotificationSettingsPage","lowLanguagePage"];
   screens.forEach(id => {
     const screen = $(id);
     if (screen) {
@@ -3622,6 +3642,8 @@ body.low-chat-keyboard-open #messagesPage.chat-active #chatView .chat-compose{
 #chatView .low-reply-preview strong{display:block;color:#c99bff;font-size:11px}
 #chatView .low-reply-preview span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
 #chatView .low-reply-preview button{border:0;background:transparent;color:#fff;font-size:20px}
+
+.low-language-page{padding:8px 2px 28px}.low-language-head{display:grid;grid-template-columns:42px 1fr 42px;align-items:center;min-height:48px;border-bottom:1px solid rgba(255,255,255,.08);padding-bottom:12px}.low-language-head button{width:40px;height:40px;border:1px solid var(--line);border-radius:12px;background:#21182f;color:#ead9ff;font-size:27px;line-height:1}.low-language-head h1{margin:0;text-align:center;font-size:19px}.low-language-help{color:var(--muted);font-size:12px;line-height:1.6;margin:18px 2px}.low-language-options{display:flex;flex-direction:column}.low-language-options button{display:flex;align-items:center;gap:13px;width:100%;min-height:59px;padding:10px 12px;border:0;border-bottom:1px solid rgba(255,255,255,.075);background:transparent;color:#fff;text-align:left}.low-language-options button>span{font-size:22px;width:30px}.low-language-options button b{font-size:14px;font-weight:700}.low-language-options button i{width:19px;height:19px;border:1.5px solid #766887;border-radius:50%;margin-left:auto;position:relative}.low-language-options button.selected i{border-color:#bd8cff;background:#a56cff}.low-language-options button.selected i:after{content:"";position:absolute;inset:4px;border-radius:50%;background:#fff}.low-language-confirm{margin-top:24px}.low-language-current{text-align:center;color:var(--muted);font-size:11px;margin-top:12px}
 </style>
 <script id="low-message-actions">
 let chatMessageCache=new Map(),chatReactionCache=new Map(),chatReplyToMessage=null;
