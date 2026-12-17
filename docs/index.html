@@ -169,6 +169,11 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}button:focus-visib
  .me-account-actions{margin-top:5px;padding-top:6px}
  .logout-button{padding:8px}
 }
+/* Ben ekraninda cikis butonunu kisayollardan uzak tut, tum icerigi tek ekrana sigdir */
+.me-page.active{display:flex;flex-direction:column;min-height:calc(100dvh - 190px);box-sizing:border-box}
+.me-account-actions{margin-top:auto;padding-top:14px;flex-shrink:0}
+.me-tools-frame{margin-bottom:0;flex-shrink:0}
+@media(max-height:760px){.me-page.active{min-height:calc(100dvh - 190px)}.me-account-actions{padding-top:10px}}
 .me-account-title{font-size:10px;letter-spacing:1.4px;color:var(--muted);font-weight:850;margin:0 0 11px 3px;text-transform:uppercase}
 .logout-button{width:100%;display:flex;align-items:center;justify-content:center;padding:15px;border-radius:14px;border:1px solid rgba(255,105,125,.28);background:linear-gradient(110deg,rgba(117,35,59,.24),rgba(75,25,46,.28));color:#ff8b9e;font-size:13px;font-weight:850;letter-spacing:.2px}
 .logout-button:active{transform:scale(.99);background:rgba(145,42,65,.32)}
