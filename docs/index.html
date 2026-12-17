@@ -289,7 +289,38 @@ body.is-authenticated .bottom-nav[hidden],
   #chatView.emoji-open .chat-compose{bottom:calc(230px + env(safe-area-inset-bottom,0px))!important}
 }
 </style>
-</head>
+<style id="chat-gift-wallet-style">
+#chatView .chat-gift-button{font-size:21px;background:linear-gradient(145deg,#3b2857,#251936);border:1px solid #8b63b9!important}
+.gift-sheet-backdrop{position:fixed;inset:0;z-index:10080;background:rgba(4,3,9,.72);display:flex;align-items:flex-end;justify-content:center;padding:0 0 env(safe-area-inset-bottom)}
+.gift-sheet-backdrop[hidden]{display:none!important}
+.gift-sheet{width:min(100%,470px);max-height:min(78dvh,680px);overflow:auto;background:linear-gradient(155deg,#211832,#100d19);border:1px solid #49365f;border-bottom:0;border-radius:24px 24px 0 0;padding:10px 18px 22px;box-shadow:0 -18px 60px #0009}
+.gift-sheet-grabber{width:42px;height:4px;border-radius:8px;background:#78658e;margin:2px auto 14px}
+.gift-sheet-head{display:flex;justify-content:space-between;align-items:flex-start}
+.gift-sheet-head h3{font-size:19px;margin:0 0 4px}.gift-sheet-head p{font-size:12px;color:#aaa2bd;margin:0 0 14px}
+.gift-sheet-head>button{width:34px;height:34px;border:0;border-radius:50%;background:#342747;color:white;font-size:24px}
+.gift-wallet-strip{display:flex;align-items:center;gap:8px;background:#0d0a15;border:1px solid #40314f;border-radius:14px;padding:11px 12px;font-size:12px}
+.gift-wallet-strip strong{margin-left:auto;color:#f1d68a;font-size:14px;white-space:nowrap}
+.gift-wallet-strip button{border:0;border-radius:9px;padding:8px 10px;background:#593b80;color:white;font-weight:750;font-size:11px}
+.gift-sheet-tabs{display:flex;gap:8px;margin:14px 0}
+.gift-sheet-tabs button{flex:1;border:1px solid #3b2e4c;background:#171221;color:#bdb2cc;border-radius:11px;padding:10px;font-weight:750}
+.gift-sheet-tabs button.active{background:#493064;border-color:#a36be0;color:#fff}
+.gift-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.gift-choice{min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 3px;border-radius:13px;border:1px solid #382c48;background:#15101f;color:#fff}
+.gift-choice.selected{border:2px solid #c17cff;background:#332044}
+.gift-choice-emoji{font-size:29px;line-height:1.3}.gift-choice strong{font-size:10px;text-align:center}.gift-choice small{font-size:10px;color:#e9cf8b}
+.gift-send-button{width:100%;margin-top:13px;padding:13px;border:0;border-radius:13px;background:linear-gradient(100deg,#9149ed,#c04de4);color:white;font-weight:850}
+.gift-send-button:disabled{opacity:.45}
+.gift-sheet-status{min-height:18px;margin-top:9px;text-align:center;font-size:12px}
+.coin-packages-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.coin-package-card{display:flex;flex-direction:column;gap:7px;padding:15px;border-radius:14px;border:1px solid #3b2d4d;background:#15101f}
+.coin-package-card.popular{border-color:#a66de2;background:#2a1b3b}
+.coin-package-card strong{font-size:12px;color:#c8b8dc}.coin-package-card b{font-size:19px;color:#f3d58d}.coin-package-card small{font-size:10px;color:#aaa2bd}
+.coin-payment-note{text-align:center;color:#aaa2bd;font-size:11px;line-height:1.5;margin:12px 5px 0}
+.gift-message-bubble{min-width:145px;text-align:center;padding:12px 16px!important;background:linear-gradient(145deg,#382348,#21162f)!important;border:1px solid #8d5cb7}
+.gift-message-visual{font-size:46px;line-height:1.3;filter:drop-shadow(0 4px 9px #0008)}
+.gift-message-bubble strong{display:block;font-size:14px;margin-top:4px}.gift-message-bubble small{display:block;font-size:10px;opacity:.75;margin-top:5px}
+@media(max-width:380px){.gift-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style></head>
 <body><main class="shell">
 
 <section id="auth" class="screen active">
@@ -478,8 +509,20 @@ body.is-authenticated .bottom-nav[hidden],
     <button type="button" class="chat-tool-button" id="chatEmojiButton" onclick="toggleChatEmoji()" aria-label="Emoji" title="Emoji">😊</button>
     <button type="button" class="chat-tool-button" id="chatImageButton" onclick="openChatImageMenu()" aria-label="Fotoğraf gönder" title="Fotoğraf"><svg class="chat-gallery-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="9.5" r="1.7" fill="currentColor"/><path d="m5.5 17 4.2-4.1a1.5 1.5 0 0 1 2.1 0l1.5 1.5 1.6-1.6a1.5 1.5 0 0 1 2.1 0l2 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <input id="chatMessageInput" type="text" placeholder="Bir şeyler yaz..." autocomplete="off" enterkeyhint="send" aria-label="Mesaj yaz" onfocus="closeChatEmojiPicker()" oninput="updateChatComposer()">
+    <button type="button" class="chat-tool-button chat-gift-button" id="chatGiftButton" onclick="openChatGiftPanel()" aria-label="Hediye gönder" title="Jetonlu hediye">🎁</button>
     <button type="submit" id="chatSendButton" aria-label="Gönder" title="Gönder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.8 21 12 4 19.2l2-6.1 8-1.1-8-1.1L4 4.8Z" fill="currentColor"/></svg></button>
   </form>
+  <div class="gift-sheet-backdrop" id="chatGiftBackdrop" hidden onclick="if(event.target===this)closeChatGiftPanel()">
+    <section class="gift-sheet" role="dialog" aria-modal="true" aria-labelledby="giftSheetTitle">
+      <div class="gift-sheet-grabber"></div>
+      <div class="gift-sheet-head"><div><h3 id="giftSheetTitle">Hediye gönder</h3><p>Sevdiğin kişiye jetonlu hediye gönder.</p></div><button type="button" onclick="closeChatGiftPanel()" aria-label="Kapat">×</button></div>
+      <div class="gift-wallet-strip"><span>🪙 Jeton bakiyen</span><strong id="giftWalletBalance">…</strong><button type="button" onclick="showCoinPackages()">Jeton yükle</button></div>
+      <div class="gift-sheet-tabs"><button type="button" class="active" id="giftTabButton" onclick="showGiftCatalog()">🎁 Hediyeler</button><button type="button" id="coinTabButton" onclick="showCoinPackages()">🪙 Jeton yükle</button></div>
+      <div id="giftCatalogPanel"><div class="gift-grid" id="chatGiftGrid"><div class="gift-loading">Hediyeler yükleniyor…</div></div><button type="button" class="gift-send-button" id="sendSelectedGiftButton" disabled onclick="sendSelectedChatGift()">Hediye seç</button></div>
+      <div id="coinPackagesPanel" hidden><div class="coin-packages-grid" id="coinPackagesGrid"></div><p class="coin-payment-note">Jeton satın alma işlemi, güvenli ödeme sağlayıcısı bağlandıktan sonra açılacak.</p></div>
+      <div class="gift-sheet-status" id="giftSheetStatus" role="status"></div>
+    </section>
+  </div>
   <div class="chat-voice-preview" id="chatVoicePreview" hidden><audio id="chatVoicePreviewPlayer" controls preload="metadata"></audio><button type="button" id="chatVoicePreviewSend" onclick="sendChatVoice()">Gönder</button><button type="button" class="chat-voice-cancel" onclick="cancelChatVoice()">İptal</button></div>
   <input id="chatGalleryInput" type="file" accept="image/*" hidden onchange="sendChatImage(this)">
   <input id="chatCameraInput" type="file" accept="image/*" capture="environment" hidden onchange="sendChatImage(this)">
@@ -1890,7 +1933,14 @@ async function renderMessage(message){
   }
   const bubble=document.createElement("div");
   bubble.className="bubble"+(mine?" mine":"");
-  if(message.message_type==="image"||message.message_type==="audio"){
+  if(message.message_type==="gift"){
+    const gift=message.gift_data||{};
+    bubble.classList.add("gift-message-bubble");
+    const giftVisual=document.createElement("div");giftVisual.className="gift-message-visual";giftVisual.textContent=gift.emoji||"🎁";
+    const giftName=document.createElement("strong");giftName.textContent=gift.name||"Hediye";
+    const giftInfo=document.createElement("small");giftInfo.textContent=(mine?"Gönderdiğin hediye":"Sana gönderilen hediye")+" · "+(Number(gift.coin_price)||0)+" jeton";
+    bubble.append(giftVisual,giftName,giftInfo);
+  }else if(message.message_type==="image"||message.message_type==="audio"){
     let mediaUrl="";
     if(/^https?:\/\//i.test(message.body))mediaUrl=message.body;
     else{
@@ -1909,6 +1959,89 @@ async function renderMessage(message){
   }
   if(mine){line.append(bubble,avatar);}else{line.append(avatar,bubble);}
   chatMessages.appendChild(line);
+}
+let chatGiftCatalogCache=[],chatSelectedGiftId=null,chatCoinPackagesCache=[];
+function setGiftStatus(message,isError=false){
+  const el=$("giftSheetStatus");if(!el)return;
+  el.textContent=message||"";el.style.color=isError?"#ff9aa8":"#c8a8ff";
+}
+async function refreshCoinWallet(){
+  const {data,error}=await client.rpc("get_my_coin_balance");
+  if(error)throw error;
+  const balance=Number(data)||0;
+  $("giftWalletBalance").textContent=balance.toLocaleString("tr-TR")+" 🪙";
+  return balance;
+}
+async function openChatGiftPanel(){
+  if(!currentUser||!activeConversationId){chatNotice("Önce bir sohbet açmalısın.",true);return;}
+  $("chatGiftBackdrop").hidden=false;document.body.classList.add("gift-sheet-open");
+  chatSelectedGiftId=null;$("sendSelectedGiftButton").disabled=true;$("sendSelectedGiftButton").textContent="Hediye seç";
+  setGiftStatus("");
+  try{
+    const [wallet,gifts,packages]=await Promise.all([
+      refreshCoinWallet(),
+      client.from("gift_catalog").select("id,name,emoji,coin_price").eq("is_active",true).order("sort_order"),
+      client.from("coin_packages").select("id,name,coins").eq("is_active",true).order("sort_order")
+    ]);
+    if(gifts.error)throw gifts.error;if(packages.error)throw packages.error;
+    chatGiftCatalogCache=gifts.data||[];chatCoinPackagesCache=packages.data||[];
+    renderChatGiftCatalog();renderCoinPackages();
+    showGiftCatalog();
+  }catch(error){setGiftStatus("Hediye listesi yüklenemedi: "+(error.message||"Hata"),true);}
+}
+function closeChatGiftPanel(){
+  $("chatGiftBackdrop").hidden=true;document.body.classList.remove("gift-sheet-open");
+}
+function renderChatGiftCatalog(){
+  const grid=$("chatGiftGrid");grid.replaceChildren();
+  if(!chatGiftCatalogCache.length){grid.textContent="Şu anda hediye bulunmuyor.";return;}
+  chatGiftCatalogCache.forEach(gift=>{
+    const button=document.createElement("button");button.type="button";button.className="gift-choice"+(chatSelectedGiftId===gift.id?" selected":"");
+    button.onclick=()=>selectChatGift(gift.id);
+    const emoji=document.createElement("span");emoji.className="gift-choice-emoji";emoji.textContent=gift.emoji;
+    const name=document.createElement("strong");name.textContent=gift.name;
+    const price=document.createElement("small");price.textContent=Number(gift.coin_price).toLocaleString("tr-TR")+" 🪙";
+    button.append(emoji,name,price);grid.appendChild(button);
+  });
+}
+function selectChatGift(id){
+  chatSelectedGiftId=id;const gift=chatGiftCatalogCache.find(x=>x.id===id);
+  renderChatGiftCatalog();
+  const button=$("sendSelectedGiftButton");button.disabled=!gift;button.textContent=gift?gift.name+" gönder · "+Number(gift.coin_price).toLocaleString("tr-TR")+" 🪙":"Hediye seç";
+}
+async function sendSelectedChatGift(){
+  const gift=chatGiftCatalogCache.find(x=>x.id===chatSelectedGiftId);if(!gift||!activeConversationId)return;
+  const button=$("sendSelectedGiftButton");button.disabled=true;setGiftStatus("Hediye gönderiliyor…");
+  try{
+    const {data,error}=await client.rpc("send_chat_gift",{p_conversation_id:activeConversationId,p_gift_id:gift.id});
+    if(error)throw error;
+    const {data:message,error:messageError}=await client.from("messages").select("id,sender_id,body,message_type,gift_data,created_at").eq("id",data.message_id).single();
+    if(messageError)throw messageError;
+    const empty=$("chatMessages").querySelector(".empty-state");if(empty)empty.remove();
+    await renderMessage(message);$("chatMessages").scrollTop=$("chatMessages").scrollHeight;
+    $("giftWalletBalance").textContent=Number(data.balance).toLocaleString("tr-TR")+" 🪙";
+    setGiftStatus("Hediye gönderildi! 🎉");chatSelectedGiftId=null;
+    button.textContent="Hediye gönderildi";button.disabled=true;
+    setTimeout(closeChatGiftPanel,850);
+  }catch(error){setGiftStatus(error.message||"Hediye gönderilemedi.",true);button.disabled=false;}
+}
+function showGiftCatalog(){
+  $("giftCatalogPanel").hidden=false;$("coinPackagesPanel").hidden=true;
+  $("giftTabButton").classList.add("active");$("coinTabButton").classList.remove("active");
+}
+function showCoinPackages(){
+  $("giftCatalogPanel").hidden=true;$("coinPackagesPanel").hidden=false;
+  $("giftTabButton").classList.remove("active");$("coinTabButton").classList.add("active");
+}
+function renderCoinPackages(){
+  const grid=$("coinPackagesGrid");grid.replaceChildren();
+  chatCoinPackagesCache.forEach((pack,index)=>{
+    const card=document.createElement("div");card.className="coin-package-card"+(index===1?" popular":"");
+    const name=document.createElement("strong");name.textContent=pack.name;
+    const coins=document.createElement("b");coins.textContent=Number(pack.coins).toLocaleString("tr-TR")+" 🪙";
+    const note=document.createElement("small");note.textContent="Fiyat belirlenecek";
+    card.append(name,coins,note);grid.appendChild(card);
+  });
 }
 let chatMediaRecorder=null,chatMediaStream=null,chatAudioChunks=[],chatRecordingBusy=false,chatMicPermissionDenied=false;
 let chatMicRetryApproved=false;
@@ -2091,7 +2224,7 @@ async function sendChatMessage(event){
 }
 async function loadChatMessages(){
   if(!activeConversationId)return;
-  const {data,error}=await client.from("messages").select("id,sender_id,body,message_type,created_at")
+  const {data,error}=await client.from("messages").select("id,sender_id,body,message_type,gift_data,created_at")
     .eq("conversation_id",activeConversationId).order("created_at",{ascending:true}).limit(100);
   if(error)throw error;
   $("chatMessages").replaceChildren();
