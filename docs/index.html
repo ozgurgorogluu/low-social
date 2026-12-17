@@ -1712,12 +1712,10 @@ async function lowClaimAudioSeat(){
   try{
     const {data:seat,error}=await client.rpc("claim_room_seat",{p_room_id:lowActiveAudioRoomId});
     if(error)throw error;
-    await lowAudioRoomInstance.localParticipant.setMicrophoneEnabled(true);
-    $("lowAudioMicButton").disabled=false;
-    $("lowAudioMicButton").textContent="🎙 Mikrofonu kapat";
-    $("lowAudioRoomHint").textContent="Konuşmacı koltuğuna oturdun. Mikrofonun açık.";
-    await lowRenderSeats();
-    lowRenderAudioMembers();
+    const roomId=lowActiveAudioRoomId;
+    try{await lowAudioRoomInstance.disconnect();}catch(e){}
+    lowAudioRoomInstance=null;
+    await lowOpenAudioRoom(roomId);
   }catch(error){showMessage(error.message||"Koltuk alınamadı.",true);}
 }
 async function lowToggleAudioMic(){
