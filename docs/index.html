@@ -809,7 +809,7 @@ function closeMemberPhotoViewer(){
 function mountMemberActionBar(){
   const bar=$("memberProfileActions");
   if(!bar)return;
-  if(!bar.dataset.returnParent){
+  if(!bar._returnMarker){
     const marker=document.createComment("member-profile-actions-placeholder");
     bar.parentNode.insertBefore(marker,bar);
     bar._returnMarker=marker;
