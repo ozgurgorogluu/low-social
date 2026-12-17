@@ -2189,6 +2189,46 @@ body{min-height:100dvh!important}
 }
 </style>
 
+
+<style id="chat-keyboard-more-message-space">
+/* Klavye açıkken başlığı sadeleştirip mesaj geçmişine daha fazla dikey alan bırak. */
+body.low-chat-keyboard-open #messagesPage.chat-active #chatView .chat-top{
+  min-height:46px!important;
+  margin:0 0 4px!important;
+  padding:2px 44px!important;
+  gap:6px!important;
+}
+body.low-chat-keyboard-open #messagesPage.chat-active #chatView .chat-person-profile-link{
+  display:none!important;
+}
+body.low-chat-keyboard-open #messagesPage.chat-active #chatView .chat-person-heading{
+  gap:7px!important;
+}
+body.low-chat-keyboard-open #messagesPage.chat-active #chatView .chat-person-avatar{
+  width:34px!important;height:34px!important;flex:0 0 34px!important;
+}
+body.low-chat-keyboard-open #messagesPage.chat-active #chatView .chat-messages{
+  flex:1 1 0!important;
+  min-height:0!important;
+  height:0!important;
+  overflow-y:auto!important;
+  padding:8px 10px!important;
+}
+body.low-chat-keyboard-open #messagesPage.chat-active #chatView .chat-compose{
+  margin-top:5px!important;
+  padding:5px!important;
+}
+body.low-chat-keyboard-open #messagesPage.chat-active #chatView .chat-compose input{
+  height:40px!important;
+}
+body.low-chat-keyboard-open #messagesPage.chat-active #chatView .chat-compose button{
+  width:39px!important;height:39px!important;flex-basis:39px!important;
+}
+body.low-chat-keyboard-open #messagesPage.chat-active #chatView .toast:empty{
+  display:none!important;
+}
+</style>
+
 </body></html>
 <!-- Route persistence deployment refresh -->
 
