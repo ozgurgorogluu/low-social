@@ -1678,53 +1678,62 @@ document.getElementById("lowRoomCropZoom")?.addEventListener("input",e=>{lowRoom
 document.getElementById("lowRoomCropStage")?.addEventListener("pointerdown",e=>{lowRoomCropDragging=true;lowRoomCropPointerX=e.clientX;lowRoomCropPointerY=e.clientY;e.currentTarget.setPointerCapture(e.pointerId);});
 document.getElementById("lowRoomCropStage")?.addEventListener("pointermove",e=>{if(!lowRoomCropDragging)return;lowRoomCropX+=e.clientX-lowRoomCropPointerX;lowRoomCropY+=e.clientY-lowRoomCropPointerY;lowRoomCropPointerX=e.clientX;lowRoomCropPointerY=e.clientY;const size=e.currentTarget.clientWidth,halfW=lowRoomCropBaseW*lowRoomCropZoom/2,halfH=lowRoomCropBaseH*lowRoomCropZoom/2;lowRoomCropX=Math.max(size/2-halfW,Math.min(halfW-size/2,lowRoomCropX));lowRoomCropY=Math.max(size/2-halfH,Math.min(halfH-size/2,lowRoomCropY));lowRenderRoomCrop();});
 ["pointerup","pointercancel","lostpointercapture"].forEach(name=>document.getElementById("lowRoomCropStage")?.addEventListener(name,()=>{lowRoomCropDragging=false;}));
-function submitLowRoomCreate(event){
-  event.preventDefault();
-  const form=$("lowRoomCreateForm");
-  if(!form||!form.reportValidity())return;
-  if(!lowRoomCroppedFile){showMessage("Oda oluşturmak için mutlaka kare formatında bir fotoğraf eklemelisin.",true);return;}
+async function submitLowRoomCreate(event){
+  if(event){event.preventDefault();event.stopPropagation();}
+  const form=document.getElementById("lowRoomCreateForm");
+  const button=form&&form.querySelector('button[type="submit"]');
+  if(!form||!button){showMessage("Oda formu yüklenemedi. Sayfayı yenileyip tekrar dene.",true);return;}
+  if(!lowRoomCroppedFile){
+    showMessage("Oda oluşturmadan önce fotoğraf ekleyip kare kırpmayı Kaydet ile tamamlamalısın.",true);
+    document.getElementById("lowRoomImage")?.focus();
+    return;
+  }
+  if(!form.checkValidity()){
+    form.reportValidity();
+    showMessage("Lütfen oda ismi, kategori ve oda tanıtımı alanlarını doldur.",true);
+    return;
+  }
+  if(button.disabled)return;
   if(!window.currentUser){showMessage("Oda oluşturmak için önce giriş yapmalısın.",true);navigate("home");return;}
   const data=Object.fromEntries(new FormData(form).entries());
-  const button=form.querySelector('button[type="submit"]');
-  button.disabled=true;button.textContent="Oda oluşturuluyor…";
-  (async()=>{
-    try{
-      const {data:authData,error:authError}=await client.auth.getUser();
-      if(authError)throw authError;
-      if(!authData.user)throw new Error("Oturum doğrulanamadı. Yeniden giriş yap.");
-      let roomImageUrl=null;
-      const imageFile=lowRoomCroppedFile||document.getElementById("lowRoomImage")?.files?.[0];
-      if(imageFile){
-        if(!["image/jpeg","image/png","image/webp"].includes(imageFile.type))throw new Error("JPG, PNG veya WEBP fotoğraf seç.");
-        if(imageFile.size>5*1024*1024)throw new Error("Kırpılmış oda fotoğrafı en fazla 5 MB olabilir.");
-        const ext="jpg";
-        const imagePath=authData.user.id+"/"+crypto.randomUUID()+"."+ext;
-        const {error:uploadError}=await client.storage.from("room-covers").upload(imagePath,imageFile,{contentType:imageFile.type,upsert:false});
-        if(uploadError)throw uploadError;
-        roomImageUrl=client.storage.from("room-covers").getPublicUrl(imagePath).data.publicUrl;
-      }
-      const {data:room,error}=await client.from("rooms").insert({
-        host_id:authData.user.id,title:data.name,topic:data.topic||data.name,description:data.description,
-        category:data.category,language:data.language||"Türkçe",rules:data.rules||"",image_url:roomImageUrl,
-        room_type:"audio",is_public:data.visibility==="public",status:"live",
-        max_participants:Number(data.capacity||25)
-      }).select("id").single();
-      if(error)throw error;
-      const {error:participantError}=await client.from("room_participants").insert({room_id:room.id,user_id:authData.user.id,role:"host"});
-      if(participantError){
-        await client.from("rooms").delete().eq("id",room.id);
-        throw participantError;
-      }
-      form.reset();
-      showMessage("Odan oluşturuldu.");
-      await lowOpenAudioRoom(room.id);
-    }catch(error){
-      console.error("Oda oluşturulamadı:",error);
-      showMessage("Oda oluşturulamadı: "+(error.message||"Bilinmeyen hata"),true);
-    }finally{
-      button.disabled=false;button.textContent="Oda bilgilerini kaydet";
+  button.disabled=true;
+  button.textContent="Oda oluşturuluyor…";
+  try{
+    const {data:authData,error:authError}=await client.auth.getUser();
+    if(authError)throw authError;
+    if(!authData.user)throw new Error("Oturum doğrulanamadı. Yeniden giriş yap.");
+    const imageFile=lowRoomCroppedFile;
+    if(!imageFile||!imageFile.type.startsWith("image/"))throw new Error("Kare oda fotoğrafı hazır değil. Fotoğrafı yeniden seçip kırp.");
+    if(imageFile.size>5*1024*1024)throw new Error("Kırpılmış oda fotoğrafı en fazla 5 MB olabilir.");
+    const imagePath=authData.user.id+"/"+crypto.randomUUID()+".jpg";
+    const {error:uploadError}=await client.storage.from("room-covers").upload(imagePath,imageFile,{contentType:"image/jpeg",upsert:false});
+    if(uploadError)throw uploadError;
+    const roomImageUrl=client.storage.from("room-covers").getPublicUrl(imagePath).data.publicUrl;
+    const {data:room,error}=await client.from("rooms").insert({
+      host_id:authData.user.id,title:data.name,topic:data.topic||data.name,description:data.description,
+      category:data.category,language:data.language||"Türkçe",rules:data.rules||"",image_url:roomImageUrl,
+      room_type:"audio",is_public:data.visibility==="public",status:"live",
+      max_participants:Number(data.capacity||25)
+    }).select("id").single();
+    if(error)throw error;
+    const {error:participantError}=await client.from("room_participants").insert({room_id:room.id,user_id:authData.user.id,role:"host"});
+    if(participantError){
+      await client.from("rooms").delete().eq("id",room.id);
+      throw participantError;
     }
-  })();
+    form.reset();
+    lowRoomCroppedFile=null;
+    document.getElementById("lowRoomImagePreview").hidden=true;
+    document.getElementById("lowRoomCameraIcon").hidden=false;
+    showMessage("Odan oluşturuldu.");
+    await lowOpenAudioRoom(room.id);
+  }catch(error){
+    console.error("Oda oluşturulamadı:",error);
+    showMessage("Oda oluşturulamadı: "+(error.message||"Bilinmeyen hata"),true);
+  }finally{
+    button.disabled=false;
+    button.textContent="Odayı oluştur";
+  }
 }
 async function lowLoadRooms(){
   if(!window.lowRoomsRealtimeChannel){
