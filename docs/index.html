@@ -313,7 +313,7 @@ body.is-authenticated .bottom-nav{display:flex}
   <div class="chat-messages" id="chatMessages" aria-live="polite"><div class="empty-state">Sohbet açılıyor…</div></div>
   <div class="toast" id="chatToast" role="status" aria-live="polite"></div>
 </div></div></div>
-  <div id="messagesSearchPage" class="messages-search-page" hidden><div class="messages-search-head"><button type="button" onclick="closeMessageSearchPage()" aria-label="Geri">‹</button><h2>Arama</h2></div><div id="messageSearchInputSlot"></div><div id="messageSearchRowsSlot"></div></div>
+  <div id="messagesSearchPage" class="messages-search-page" hidden><div class="messages-search-head"><button type="button" onclick="closeMessageSearchPage()" aria-label="Geri">‹</button><h2>Arama</h2></div><div class="search-input-wrap"><input id="messagePeopleSearch" type="search" placeholder="Mesaj atan kişilerde ara" oninput="filterMessagePeople()" autocomplete="off"></div><div id="messagePeopleRows" class="social-list-rows"><div class="empty-state">Mesaj atan kişiler yükleniyor…</div></div></div>
 </section>
 <section id="profile" class="screen">
 <div id="memberProfileBack" class="member-profile-back" hidden><button type="button" onclick="closeMemberProfile()">‹</button><span>Kişi profili</span></div>
@@ -1613,7 +1613,8 @@ function formatMessageAge(value){
   return years+" yıl";
 }
 function renderMessagePeople(){
-  const term=normalizeSocialSearch($("messagePeopleSearch").value);
+  const searchInput=$("messagePeopleSearch");
+  const term=normalizeSocialSearch(searchInput?searchInput.value:"");
   const people=messagePeopleCache.filter(person=>normalizeSocialSearch((person.display_name||"")+" "+(person.username||"")).includes(term));
   const rows=people.map(person=>{
     const row=makePersonRow(person,"",null,false,true);
@@ -1635,7 +1636,7 @@ function renderMessagePeople(){
     const isOnline=person.last_seen_at&&Date.now()-new Date(person.last_seen_at).getTime()<120000;
     if(isOnline){const dot=document.createElement("span");dot.className="online-indicator";dot.setAttribute("aria-label","Çevrim içi");avatar.appendChild(dot);}
     if(person.unreadCount>0){const badge=document.createElement("span");badge.className="unread-count";badge.textContent=person.unreadCount>99?"99+":String(person.unreadCount);badge.setAttribute("aria-label",person.unreadCount+" okunmamış mesaj");avatar.appendChild(badge);}
-    const openPersonChat=()=>openChat(person,{allowNonFriend:true}).catch(error=>chatNotice("Sohbet açılamadı: "+(error.message||"Hata"),true));
+    const openPersonChat=()=>{closeMessageSearchPage();openChat(person,{allowNonFriend:true}).catch(error=>chatNotice("Sohbet açılamadı: "+(error.message||"Hata"),true));};
     row.addEventListener("click",openPersonChat);
     row.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openPersonChat();}});
     row.setAttribute("aria-label",(person.display_name||person.username||"Kişi")+" ile sohbeti aç");
@@ -1645,17 +1646,12 @@ function renderMessagePeople(){
 }
 function filterMessagePeople(){renderMessagePeople();}
 function openMessageSearchPage(){
-  const page=$("messagesSearchPage"), input=$("messagePeopleSearch"), rows=$("messagePeopleRows");
-  $("messageSearchInputSlot").appendChild(input.parentElement);
-  $("messageSearchRowsSlot").appendChild(rows);
+  const page=$("messagesSearchPage"), input=$("messagePeopleSearch");
   page.hidden=false;
-  setTimeout(()=>input.focus(),40);
+  setTimeout(()=>input&&input.focus(),40);
 }
 function closeMessageSearchPage(){
-  const page=$("messagesSearchPage"), input=$("messagePeopleSearch"), rows=$("messagePeopleRows");
-  $("messagesInbox").insertBefore(rows,$("messagesInbox").firstChild);
-  $("messagesInbox").insertBefore(input.parentElement,rows);
-  page.hidden=true;
+  $("messagesSearchPage").hidden=true;
 }
 
 let activeConversationId = null;
