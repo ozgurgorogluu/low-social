@@ -149,8 +149,9 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}button:focus-visib
 .screen{display:none!important}
 .screen.active{display:block!important}
 /* Giriş yapılmadan alt gezinme görünmesin. */
-.bottom-nav{display:none}
-body.is-authenticated .bottom-nav{display:flex}
+.bottom-nav{display:none!important}
+body.is-authenticated .bottom-nav{display:grid}
+.bottom-nav[hidden]{display:none!important}
 
 /* Profile photo gallery */
 #profile .profile-card{padding:14px;margin-top:18px}
