@@ -310,8 +310,7 @@ body.is-authenticated .bottom-nav{display:flex}
   <div id="messagePeopleRows" class="social-list-rows"><div class="empty-state">Mesaj atan kişiler yükleniyor…</div></div>
 </div>
 <div id="chatView" hidden>
-  <div class="chat-top"><button type="button" class="chat-inbox-return" onclick="closeChat()" aria-label="Geri">‹</button><div class="chat-person-heading"><div class="chat-person-avatar" id="chatHeaderAvatar"><img id="chatHeaderAvatarImage" alt="" hidden><span id="chatHeaderAvatarLetter">L</span></div><div class="chat-person-info"><div class="chat-title" id="chatTitle"></div></div></div><div class="chat-person-profile-link" id="chatPersonProfileLink" role="link" tabindex="0" aria-label="Kişinin profilini görüntüle"><div class="chat-person-details"><div class="chat-title" id="chatTitleDetails"></div><div class="chat-person-facts" id="chatHeaderFacts"></div><div class="chat-person-presence" id="chatHeaderPresence"></div><div class="chat-person-location" id="chatHeaderLocation"></div></div></div></div>
-  <section class="chat-profile-photos" id="chatProfilePhotosSection" hidden><div class="chat-profile-photos-grid" id="chatProfilePhotosGrid"></div></section>
+  <div class="chat-top"><button type="button" class="chat-inbox-return" onclick="closeChat()" aria-label="Geri">‹</button><div class="chat-person-heading"><div class="chat-person-avatar" id="chatHeaderAvatar"><img id="chatHeaderAvatarImage" alt="" hidden><span id="chatHeaderAvatarLetter">L</span></div><div class="chat-person-info"><div class="chat-title" id="chatTitle"></div></div></div><div class="chat-person-profile-link" id="chatPersonProfileLink" role="link" tabindex="0" aria-label="Kişinin profilini görüntüle"><div class="chat-person-details"><div class="chat-title" id="chatTitleDetails"></div><div class="chat-person-facts" id="chatHeaderFacts"></div><div class="chat-person-presence" id="chatHeaderPresence"></div><div class="chat-person-location" id="chatHeaderLocation"></div></div><section class="chat-profile-photos" id="chatProfilePhotosSection" hidden><div class="chat-profile-photos-grid" id="chatProfilePhotosGrid"></div></section></div></div>
   <div class="chat-messages" id="chatMessages" aria-live="polite"><div class="empty-state">Sohbet açılıyor…</div></div>
   <div class="toast" id="chatToast" role="status" aria-live="polite"></div>
 </div></div></div>
@@ -1727,12 +1726,10 @@ async function loadChatProfilePhotos(userId,mainAvatarUrl){
   }catch(error){console.warn("Sohbet profil fotoğrafları yüklenemedi:",error.message);}
   if(!photos.length){section.hidden=true;return;}
   photos.forEach((photo,index)=>{
-    const tile=document.createElement("button");tile.type="button";
+    const tile=document.createElement("div");
     tile.className="chat-profile-photo-tile"+(photo.selected?" selected":"");
-    tile.setAttribute("aria-label",photo.selected?"Seçili profil fotoğrafını büyüt":"Profil fotoğrafını büyüt");
     const img=document.createElement("img");img.src=photo.url;img.alt="Profil fotoğrafı";img.loading="lazy";
     tile.appendChild(img);
-    tile.onclick=()=>openMemberPhotoViewer(photo.url);
     grid.appendChild(tile);
   });
 }
