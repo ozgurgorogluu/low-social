@@ -1756,9 +1756,11 @@ async function openChat(friend,options={}){
   $("chatTitleDetails").textContent=friend.display_name||friend.username||"LOW Üyesi";
   const factsEl=$("chatHeaderFacts"),presenceEl=$("chatHeaderPresence"),locationEl=$("chatHeaderLocation");
   factsEl.textContent="";presenceEl.textContent="";locationEl.textContent="";
+  let chatProfile=null;
   try{
-    const {data:chatProfile,error:chatProfileError}=await client.from("profiles").select("gender,birthday,country,city,last_seen_at,avatar_url").eq("id",friend.id).maybeSingle();
+    const {data:loadedChatProfile,error:chatProfileError}=await client.from("profiles").select("gender,birthday,country,city,last_seen_at,avatar_url").eq("id",friend.id).maybeSingle();
     if(chatProfileError)throw chatProfileError;
+    chatProfile=loadedChatProfile;
     const gender=String(chatProfile?.gender||"").trim().toLocaleLowerCase("tr-TR");
     const female=["kadın","kadin","female","f","bayan"].includes(gender),male=["erkek","male","m","bay"].includes(gender);
     const facts=[];
