@@ -1862,3 +1862,29 @@ client.auth.getSession().then(({ data, error }) => {
 #profile.viewing-member #profileName{display:inline-flex!important;visibility:visible!important;align-items:center;gap:6px}
 #profile.viewing-member .member-country-flag{display:inline-block!important;visibility:visible!important;font-size:24px;line-height:1;opacity:1!important}
 </style>
+
+
+<style id="member-profile-sticky-actions">
+/* Üye profilinde Ara / Takip / Mesaj / Hello çubuğu sabit kalır; profil içeriği kendi içinde kayar. */
+#profile.viewing-member{padding-bottom:calc(170px + env(safe-area-inset-bottom))!important}
+#profile.viewing-member .member-profile-actions{
+  display:flex!important;
+  position:fixed!important;
+  left:50%!important;
+  bottom:calc(58px + env(safe-area-inset-bottom))!important;
+  transform:translateX(-50%)!important;
+  width:min(100%,520px)!important;
+  margin:0!important;
+  padding:10px 14px 12px!important;
+  gap:7px!important;
+  z-index:30!important;
+  background:rgba(13,10,20,.96)!important;
+  border-top:1px solid rgba(190,160,255,.2)!important;
+  box-shadow:0 -10px 28px rgba(0,0,0,.28)!important;
+  backdrop-filter:blur(20px)!important;
+}
+@media(min-width:700px){
+  #profile.viewing-member{padding-bottom:150px!important}
+  #profile.viewing-member .member-profile-actions{bottom:82px!important;border:1px solid rgba(190,160,255,.2)!important;border-radius:16px!important}
+}
+</style>
