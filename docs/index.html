@@ -2119,6 +2119,42 @@ client.auth.getSession().then(({ data, error }) => {
 </style>
 <!-- LOW chat composer deploy refresh -->
 
+
+<style id="chat-fullscreen-inner-frame-removal">
+/* Sohbet açıkken içteki kart/çerçeveyi kaldır ve sohbeti ekranın tamamına yay. */
+#messagesPage.chat-active{
+  position:fixed!important;inset:0!important;z-index:10050!important;
+  display:flex!important;flex-direction:column!important;
+  width:100%!important;height:100vh;height:100dvh!important;
+  min-height:0!important;margin:0!important;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)!important;
+  overflow:hidden!important;background:var(--bg,#08070d)!important;
+}
+#messagesPage.chat-active #messagesPageCard{
+  display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+  width:100%!important;min-height:0!important;height:100%!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;
+}
+#messagesPage.chat-active #messagesPanel{
+  display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+  min-height:0!important;height:100%!important;margin:0!important;padding:0!important;
+  border:0!important;border-radius:0!important;background:transparent!important;
+}
+#messagesPage.chat-active #chatView:not([hidden]){
+  display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+  min-height:0!important;height:100%!important;width:100%!important;
+  margin:0!important;padding:0 12px 8px!important;
+}
+#messagesPage.chat-active #chatView .chat-top{flex:0 0 auto}
+#messagesPage.chat-active #chatView .chat-messages{
+  flex:1 1 auto!important;height:auto!important;min-height:0!important;
+  width:100%!important;margin:0!important;border:0!important;border-radius:0!important;
+}
+#messagesPage.chat-active #chatView .chat-compose{flex:0 0 auto;margin-top:10px}
+#messagesPage.chat-active #chatView .toast{flex:0 0 auto}
+</style>
+
 </body></html>
 <!-- Route persistence deployment refresh -->
 
