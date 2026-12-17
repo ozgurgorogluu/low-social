@@ -428,6 +428,11 @@ body.is-authenticated .bottom-nav[hidden],
 #goldLoadPage .gold-load-head button{width:36px;height:36px;font-size:26px}
 #goldLoadPage .gold-load-head h1{font-size:18px}
 #goldLoadPage .gold-balance-panel{flex:0 0 auto;padding:9px 12px 10px!important;border-radius:18px}
+#goldLoadPage .gold-promo-banner{position:relative;flex:0 0 auto;min-height:54px;box-sizing:border-box;margin:8px 0 1px;padding:8px 42px 8px 13px;border:1px solid rgba(255,198,82,.42);border-radius:13px;overflow:hidden;background:linear-gradient(105deg,#39220b 0%,#754313 48%,#241509 100%);color:#fff4d8;display:flex;flex-direction:column;justify-content:center;gap:2px;box-shadow:0 5px 18px rgba(212,143,35,.13)}
+#goldLoadPage .gold-promo-tag{font-size:8px;font-weight:900;letter-spacing:1.15px;color:#ffd77e}
+#goldLoadPage .gold-promo-banner strong{font-size:12px;line-height:1.2}
+#goldLoadPage .gold-promo-banner small{font-size:9px;color:#f4d9a9}
+#goldLoadPage .gold-promo-spark{position:absolute;right:13px;top:50%;transform:translateY(-50%);font-size:29px;color:#ffd16b;text-shadow:0 0 14px rgba(255,209,107,.55)}
 #goldLoadPage .gold-bar-hero{width:76px;height:48px;margin:0 auto 5px!important}
 #goldLoadPage .gold-balance-label{font-size:10px}
 #goldLoadPage .gold-balance-value{margin-top:2px;gap:5px}
@@ -446,6 +451,9 @@ body.is-authenticated .bottom-nav[hidden],
 @media(max-height:720px){
  #goldLoadPage .gold-load-head{padding-bottom:6px!important;min-height:38px}
  #goldLoadPage .gold-balance-panel{padding:6px 10px 7px!important}
+ #goldLoadPage .gold-promo-banner{min-height:48px;margin-top:6px;padding-top:6px;padding-bottom:6px}
+ #goldLoadPage .gold-promo-banner strong{font-size:11px}
+ #goldLoadPage .gold-promo-banner small{font-size:8px}
  #goldLoadPage .gold-bar-hero{width:64px;height:40px}
  #goldLoadPage .gold-package-heading{margin:8px 2px 5px!important}
  #goldLoadPage .gold-package-grid{gap:5px}
@@ -513,6 +521,12 @@ body.is-authenticated .bottom-nav[hidden],
     <img class="gold-bar-hero" src="gold-bullion.webp" alt="Altın külçesi">
     <div class="gold-balance-label">Mevcut Altın Bakiyen</div>
     <div class="gold-balance-value"><img class="gold-mini-bar" src="gold-bullion.webp" alt="Altın külçesi"><b id="lowGoldBalance">0</b><small>ALTIN</small></div>
+  </div>
+  <div class="gold-promo-banner" role="note" aria-label="Kampanya duyurusu">
+    <span class="gold-promo-tag">SINIRLI SÜRELİ FIRSAT</span>
+    <strong>Altın yüklemelerinde özel fırsatlar!</strong>
+    <small>Kampanyaları kaçırma, LOW’da kal.</small>
+    <span class="gold-promo-spark" aria-hidden="true">✦</span>
   </div>
   <div class="gold-package-heading"><h2>Altın Paketleri</h2><p>Sana uygun paketi seç.</p></div>
   <div class="gold-package-grid">
