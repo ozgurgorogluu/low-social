@@ -458,6 +458,13 @@ body.is-authenticated .bottom-nav[hidden],
 .low-room-chat-compose input{min-width:0;flex:1;border:1px solid #49365e;border-radius:24px;background:#0f0c16;color:#fff;padding:12px 14px;font:inherit;font-size:13px;outline:none}
 .low-room-chat-compose button{width:44px;height:44px;border:0;border-radius:50%;background:#824bb3;color:#fff;font-size:20px;font-weight:800}
 .low-audio-room-page{padding-bottom:24px}
+.low-audio-room-top{display:flex;align-items:center;justify-content:center;margin:2px 0 18px;padding:4px 0 12px}
+.low-audio-room-identity{display:flex;align-items:center;justify-content:center;gap:10px;min-width:0;max-width:100%}
+.low-audio-room-identity>img,.low-audio-room-identity>span:first-child{width:42px;height:42px;flex:none;border-radius:13px;object-fit:cover;background:#291b38;border:1px solid rgba(190,160,255,.22)}
+.low-audio-room-identity>span:first-child{display:grid;place-items:center;font-size:21px}
+.low-audio-room-title-wrap{display:flex;flex-direction:column;gap:4px;min-width:0}
+.low-audio-room-title-wrap b{font-size:15px;font-weight:850;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.low-audio-room-title-wrap small{font-size:10px;color:var(--muted);letter-spacing:.35px;font-variant-numeric:tabular-nums}
 
 .low-room-coming-head{margin-bottom:12px}
 .low-room-types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
@@ -975,7 +982,7 @@ body.is-authenticated .bottom-nav[hidden],
   </form>
 </section>
 <section id="lowAudioRoomPage" class="screen standalone-page low-audio-room-page">
-  <header class="low-room-search-head"><button type="button" onclick="lowLeaveAudioRoom()" aria-label="Geri">‹</button></header>
+  <header class="low-audio-room-top"><div class="low-audio-room-identity"><img id="lowAudioRoomImage" alt="" src="" hidden><span id="lowAudioRoomImageFallback">🎙</span><div class="low-audio-room-title-wrap"><b id="lowAudioRoomTitle">Oda</b><small id="lowAudioRoomId">ID: yükleniyor…</small></div></div></header>
   
   <div class="low-audio-seat-section"><div class="low-audio-seats" id="lowAudioSeats"><button type="button" class="low-audio-seat" disabled aria-label="Konuşmacı koltuğu 1"><span class="low-audio-seat-circle">+</span><span class="low-audio-seat-name">1</span></button><button type="button" class="low-audio-seat" disabled aria-label="Konuşmacı koltuğu 2"><span class="low-audio-seat-circle">+</span><span class="low-audio-seat-name">2</span></button><button type="button" class="low-audio-seat" disabled aria-label="Konuşmacı koltuğu 3"><span class="low-audio-seat-circle">+</span><span class="low-audio-seat-name">3</span></button><button type="button" class="low-audio-seat" disabled aria-label="Konuşmacı koltuğu 4"><span class="low-audio-seat-circle">+</span><span class="low-audio-seat-name">4</span></button><button type="button" class="low-audio-seat" disabled aria-label="Konuşmacı koltuğu 5"><span class="low-audio-seat-circle">+</span><span class="low-audio-seat-name">5</span></button><button type="button" class="low-audio-seat" disabled aria-label="Konuşmacı koltuğu 6"><span class="low-audio-seat-circle">+</span><span class="low-audio-seat-name">6</span></button><button type="button" class="low-audio-seat" disabled aria-label="Konuşmacı koltuğu 7"><span class="low-audio-seat-circle">+</span><span class="low-audio-seat-name">7</span></button><button type="button" class="low-audio-seat" disabled aria-label="Konuşmacı koltuğu 8"><span class="low-audio-seat-circle">+</span><span class="low-audio-seat-name">8</span></button><button type="button" class="low-audio-seat" disabled aria-label="Konuşmacı koltuğu 9"><span class="low-audio-seat-circle">+</span><span class="low-audio-seat-name">9</span></button><button type="button" class="low-audio-seat" disabled aria-label="Konuşmacı koltuğu 10"><span class="low-audio-seat-circle">+</span><span class="low-audio-seat-name">10</span></button><button type="button" class="low-audio-seat" disabled aria-label="Konuşmacı koltuğu 11"><span class="low-audio-seat-circle">+</span><span class="low-audio-seat-name">11</span></button><button type="button" class="low-audio-seat" disabled aria-label="Konuşmacı koltuğu 12"><span class="low-audio-seat-circle">+</span><span class="low-audio-seat-name">12</span></button><button type="button" class="low-audio-seat" disabled aria-label="Konuşmacı koltuğu 13"><span class="low-audio-seat-circle">+</span><span class="low-audio-seat-name">13</span></button><button type="button" class="low-audio-seat" disabled aria-label="Konuşmacı koltuğu 14"><span class="low-audio-seat-circle">+</span><span class="low-audio-seat-name">14</span></button><button type="button" class="low-audio-seat" disabled aria-label="Konuşmacı koltuğu 15"><span class="low-audio-seat-circle">+</span><span class="low-audio-seat-name">15</span></button><button type="button" class="low-audio-seat" disabled aria-label="Konuşmacı koltuğu 16"><span class="low-audio-seat-circle">+</span><span class="low-audio-seat-name">16</span></button><button type="button" class="low-audio-seat" disabled aria-label="Konuşmacı koltuğu 17"><span class="low-audio-seat-circle">+</span><span class="low-audio-seat-name">17</span></button><button type="button" class="low-audio-seat" disabled aria-label="Konuşmacı koltuğu 18"><span class="low-audio-seat-circle">+</span><span class="low-audio-seat-name">18</span></button><button type="button" class="low-audio-seat" disabled aria-label="Konuşmacı koltuğu 19"><span class="low-audio-seat-circle">+</span><span class="low-audio-seat-name">19</span></button><button type="button" class="low-audio-seat" disabled aria-label="Konuşmacı koltuğu 20"><span class="low-audio-seat-circle">+</span><span class="low-audio-seat-name">20</span></button><button type="button" class="low-audio-seat" disabled aria-label="Konuşmacı koltuğu 21"><span class="low-audio-seat-circle">+</span><span class="low-audio-seat-name">21</span></button><button type="button" class="low-audio-seat" disabled aria-label="Konuşmacı koltuğu 22"><span class="low-audio-seat-circle">+</span><span class="low-audio-seat-name">22</span></button><button type="button" class="low-audio-seat" disabled aria-label="Konuşmacı koltuğu 23"><span class="low-audio-seat-circle">+</span><span class="low-audio-seat-name">23</span></button><button type="button" class="low-audio-seat" disabled aria-label="Konuşmacı koltuğu 24"><span class="low-audio-seat-circle">+</span><span class="low-audio-seat-name">24</span></button><button type="button" class="low-audio-seat" disabled aria-label="Konuşmacı koltuğu 25"><span class="low-audio-seat-circle">+</span><span class="low-audio-seat-name">25</span></button></div><p class="low-audio-seat-hint">Konuşmak için boş bir + koltuğuna dokun.</p></div>
   <section class="low-audio-listeners"><div class="low-audio-seat-heading"><b>Dinleyiciler</b><span id="lowAudioListenerCount">0 kişi</span></div><div id="lowAudioListeners" class="low-audio-listener-list"><p>Dinleyiciler yükleniyor…</p></div></section>
@@ -1857,6 +1864,14 @@ let lowRoomChatChannel=null;
 async function lowOpenAudioRoom(roomId){
   lowActiveAudioRoomId=roomId;
   navigate("lowAudioRoomPage");
+  const roomHead=await client.from("rooms").select("title,image_url").eq("id",roomId).maybeSingle();
+  const roomTitle=roomHead.data?.title||"Sesli oda";
+  const roomImage=roomHead.data?.image_url||"";
+  const titleNode=$("lowAudioRoomTitle"),idNode=$("lowAudioRoomId"),imageNode=$("lowAudioRoomImage"),fallbackNode=$("lowAudioRoomImageFallback");
+  if(titleNode)titleNode.textContent=roomTitle;
+  if(idNode){try{idNode.textContent="ID: "+BigInt("0x"+String(roomId).replace(/-/g,"")).toString();}catch(e){idNode.textContent="ID: "+String(roomId);}}
+  if(imageNode){imageNode.src=roomImage;imageNode.hidden=!roomImage;}
+  if(fallbackNode)fallbackNode.hidden=!!roomImage;
   lowRenderSeats();
   $("lowAudioRoomStatus")?.remove();
   $("lowAudioRoomHint")?.remove();
@@ -1935,7 +1950,7 @@ async function lowRenderSeats(){
   if(error)console.warn("Koltuklar yüklenemedi:",error.message);
   const bySeat={};(members||[]).forEach(m=>{if(m.seat_index)bySeat[m.seat_index]=m;});
   const occupied=Object.keys(bySeat).length;
-  $("lowAudioSeatCount").textContent=occupied+"/"+lowAudioRoomCapacity+" dolu";
+  const seatCountNode=$("lowAudioSeatCount");if(seatCountNode)seatCountNode.textContent=occupied+"/"+lowAudioRoomCapacity+" dolu";
   lowRenderListeners();
   const me=await client.auth.getUser();const myId=me.data?.user?.id;
   grid.innerHTML=Array.from({length:lowAudioRoomCapacity},(_,i)=>{
