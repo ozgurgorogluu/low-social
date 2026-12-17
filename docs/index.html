@@ -348,6 +348,7 @@ body.is-authenticated .bottom-nav[hidden],
   <div class="feed-empty"><div class="feed-orb">✦</div><h3>Hikâyen burada başlasın</h3><p>LOW topluluğunun paylaşımları bu akışta görünecek. Şimdilik arkadaşlarını bulup bağlantı kurabilirsin.</p><button type="button" onclick="navigate('friends')">İnsanları keşfet <b>→</b></button></div>
 </section>
 <section id="mePage" class="screen me-page">
+<button type="button" id="lowNotificationBell" class="low-notification-bell" onclick="lowToggleNotificationCenter()" aria-label="Bildirimler" title="Bildirimler"><span class="low-notification-bubble-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-4 2v-5.5A7.5 7.5 0 1 1 20 11.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span><i id="lowNotificationBadge" hidden>0</i></button>
   <div class="me-identity"><button class="me-avatar" id="meAvatar" type="button" onclick="openProfileView()" aria-label="Profili görüntüle">L</button><div class="me-name" id="meName">LOW Üyesi</div><div class="me-handle" id="meHandle">Profilini görüntülemek ve düzenlemek için profil fotoğrafına dokun.</div></div>
   <div class="me-stats" aria-label="Sosyal istatistikler">
     <button type="button" class="me-stat" onclick="navigate('following')" aria-label="Takip ettiklerim"><i class="me-stat-icon" aria-hidden="true">➕</i><b id="meFollowingCount">0</b><span>Takip edilen</span></button>
@@ -533,7 +534,7 @@ body.is-authenticated .bottom-nav[hidden],
   <div id="messagesSearchPage" class="messages-search-page" hidden><div class="messages-search-head"><button type="button" onclick="closeMessageSearchPage()" aria-label="Geri">‹</button><h2>Arama</h2></div><div class="search-input-wrap"><input id="messagePeopleSearch" type="search" placeholder="Mesaj atan kişilerde ara" oninput="filterMessagePeople()" autocomplete="off"></div><div id="messagePeopleRows" class="social-list-rows"><div class="empty-state">Mesaj atan kişiler yükleniyor…</div></div></div>
 </section>
 <section id="profile" class="screen">
-<button type="button" id="lowNotificationBell" class="low-notification-bell" onclick="lowToggleNotificationCenter()" aria-label="Bildirimler" title="Bildirimler"><span class="low-notification-bubble-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-4 2v-5.5A7.5 7.5 0 1 1 20 11.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span><i id="lowNotificationBadge" hidden>0</i></button>
+
 <div id="memberProfileBack" class="member-profile-back" hidden><button type="button" onclick="closeMemberProfile()">‹</button><span>Kişi profili</span></div>
 <div class="card profile-card">
   <div class="profile-photo-stage"><div class="avatar profile-main-photo" id="avatarLetter">L</div><div class="member-other-photos" id="memberOtherPhotos" aria-label="Diğer profil fotoğrafları"></div><button class="profile-pencil" type="button" onclick="openEditPage()" aria-label="Profili düzenle" title="Profili düzenle">✎</button></div>
@@ -2924,7 +2925,7 @@ body.low-chat-keyboard-open #messagesPage.chat-active #chatView .toast:empty{
 </style>
 
 <style id="low-notification-center-style">
-#profile{position:relative}
+#mePage{position:relative}
 .low-notification-bell{position:absolute;right:16px;top:12px;z-index:15;width:44px;height:44px;border:1px solid rgba(195,164,255,.25);border-radius:15px;background:linear-gradient(145deg,#292039,#171220);color:#ead8ff;font-size:25px;display:grid;place-items:center;box-shadow:0 8px 24px #0005}
 .low-notification-bubble-icon svg{width:25px;height:25px;display:block}.low-notification-bell i{position:absolute;right:-5px;top:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:12px;background:#f12d45;color:#fff;border:2px solid #100c19;font-size:10px;line-height:15px;font-style:normal;font-weight:900}
 .low-notification-bell i[hidden]{display:none}
