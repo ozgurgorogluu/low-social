@@ -726,7 +726,7 @@ async function showProfile(user) {
   if(presenceSaveError)console.warn("Aktiflik bilgisi güncellenemedi:",presenceSaveError.message);
   startPresenceTracking(user.id);
   startIncomingCallPolling();
-  await loadSpecialAlbums();
+  // Ağır profil galerilerini girişte yükleme; ilgili ekran açılınca getir.
   $("homeAvatar").innerHTML = "";
   if (avatarUrl) { const homeImg = document.createElement("img"); homeImg.src = avatarUrl; homeImg.alt = ""; $("homeAvatar").appendChild(homeImg); }
   else $("homeAvatar").textContent = (displayName || "L").trim().charAt(0).toUpperCase() || "L";
@@ -734,8 +734,7 @@ async function showProfile(user) {
   $("meName").textContent = displayName;
   $("meHandle").textContent = "Profilini görüntülemek ve düzenlemek için profil fotoğrafına dokun.";
   ["meFollowingCount","meFriendsCount","meFollowersCount","meFavoritesCount"].forEach(id=>{if($(id))$(id).textContent="0";});
-  loadFriendData();
-  loadSocialCounts();
+  // Arkadaşlar ve sayaçlar, kendi ekranları açıldığında yüklenir.
   $("meAvatar").innerHTML = "";
   if (avatarUrl) { const meImg = document.createElement("img"); meImg.src = avatarUrl; meImg.alt = "Profil fotoğrafı"; $("meAvatar").appendChild(meImg); }
   else $("meAvatar").textContent = (displayName || "L").trim().charAt(0).toUpperCase() || "L";
@@ -757,9 +756,9 @@ async function showProfile(user) {
   $("profileBio").style.display = bio ? "block" : "none";
   setAvatar(avatarUrl, displayName);
   renderPublicProfile(user,displayName,bio,extra);
-  await loadAvatarGallery();
 
-  // Yönlendirmeyi kendi profil verileri tamamen hazırlandıktan sonra uygula.
+  // Yönlendirmeyi temel profil verileri hazırlandıktan sonra uygula; galeriler
+  // giriş akışını bekletmez ve yalnızca ilgili ekran açılınca yüklenir.
   // Böylece yenilemede gecikmeli showProfile işlemleri açık üye profilini ezmez.
   let savedRoute = "home";
   try { savedRoute = history.state?.lowRoute || localStorage.getItem("low_last_route") || "home"; } catch (_) {}
@@ -1115,7 +1114,11 @@ function navigate(route,options={}) {
     }
   }
   if (["following","followers","favorites"].includes(route)) loadSocialList(route);
-  if (route === "me") loadSocialCounts();
+  if (route === "me") {
+    loadSocialCounts();
+    loadAvatarGallery();
+    loadSpecialAlbums();
+  }
   const bottomNav=$("bottomNav");
   if(bottomNav) bottomNav.hidden = !["discover","home","rooms","me"].includes(route);
   document.querySelectorAll(".bottom-nav button").forEach(button =>
