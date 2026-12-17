@@ -2156,8 +2156,9 @@ async function uploadChatMedia(file,type){
   chatNotice(type==="image"?"Fotoğraf gönderiliyor…":"Ses kaydı gönderiliyor…");
   const {error:uploadError}=await client.storage.from("chat-media").upload(path,file,{contentType:file.type|| (type==="image"?"image/jpeg":"audio/webm"),upsert:false});
   if(uploadError)throw uploadError;
-  const {data,error}=await client.from("messages").insert({conversation_id:activeConversationId,sender_id:currentUser.id,body:path,message_type:type}).select("id,sender_id,body,message_type,created_at,reply_to_message_id").single();
+  const {data,error}=await client.from("messages").insert({conversation_id:activeConversationId,sender_id:currentUser.id,body:path,message_type:type,reply_to_message_id:chatReplyToMessage?.id||null}).select("id,sender_id,body,message_type,created_at,reply_to_message_id").single();
   if(error)throw error;
+  chatMessageCache.set(data.id,data);clearChatReply();
   const empty=$("chatMessages").querySelector(".empty-state");if(empty)empty.remove();
   await renderMessage(data);$("chatMessages").scrollTop=$("chatMessages").scrollHeight;
   $("chatToast").style.display="none";
