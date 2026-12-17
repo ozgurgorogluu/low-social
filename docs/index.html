@@ -1700,6 +1700,17 @@ function chatNotice(message,isError=false){
 }
 let chatAvatarById={};
 function renderMessage(message){
+  const date=new Date(message.created_at);
+  const minuteKey=[date.getFullYear(),date.getMonth(),date.getDate(),date.getHours(),date.getMinutes()].join("-");
+  const chatMessages=$("chatMessages");
+  const lastSeparator=chatMessages.querySelector(".chat-time-separator:last-of-type");
+  if(!lastSeparator||lastSeparator.dataset.minute!==minuteKey){
+    const separator=document.createElement("div");
+    separator.className="chat-time-separator";
+    separator.dataset.minute=minuteKey;
+    separator.textContent=date.toLocaleString("tr-TR",{day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"});
+    chatMessages.appendChild(separator);
+  }
   const mine=message.sender_id===currentUser.id;
   const line=document.createElement("div");
   line.className="chat-message-row"+(mine?" mine":"");
@@ -1714,11 +1725,9 @@ function renderMessage(message){
   const bubble=document.createElement("div");
   bubble.className="bubble"+(mine?" mine":"");
   const body=document.createElement("div");body.textContent=message.body;
-  const time=document.createElement("small");
-  time.textContent=new Date(message.created_at).toLocaleString("tr-TR",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"short"});
-  bubble.append(body,time);
+  bubble.append(body);
   if(mine){line.append(bubble,avatar);}else{line.append(avatar,bubble);}
-  $("chatMessages").appendChild(line);
+  chatMessages.appendChild(line);
 }
 async function sendChatMessage(event){
   event?.preventDefault();
@@ -2255,6 +2264,8 @@ body.low-chat-keyboard-open #messagesPage.chat-active #chatView .toast:empty{
 .chat-message-avatar{width:30px;height:30px;flex:0 0 30px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(145deg,#7041a6,#bd78db);color:#fff;font-size:12px;font-weight:800;border:1px solid rgba(220,190,255,.35)}
 .chat-message-avatar img{width:100%;height:100%;display:block;object-fit:cover;border-radius:50%}
 .chat-message-row.mine .chat-message-avatar{order:2}
+.chat-time-separator{display:block;width:max-content;max-width:90%;margin:17px auto 10px;padding:6px 12px;border-radius:999px;background:rgba(174,127,220,.13);border:1px solid rgba(201,156,255,.2);color:#cdb5e8;font-size:11px;font-weight:700;text-align:center;line-height:1.35}
+.chat-time-separator:first-child{margin-top:10px}
 </style>
 </body></html>
 <!-- Route persistence deployment refresh -->
