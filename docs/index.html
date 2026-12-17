@@ -122,6 +122,14 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}button:focus-visib
 .social-search-wrap .search-hint{margin-top:7px}
 .messages-page-head .messages-search-open{position:absolute;left:auto;right:0;top:15px;width:42px;height:42px;display:grid;place-items:center;border:1px solid rgba(201,156,255,.22);border-radius:14px;background:rgba(201,156,255,.09);color:#d9b8ff;box-shadow:none;padding:0}.messages-page-head .messages-search-open svg{width:22px;height:22px;display:block;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}.messages-search-page{position:fixed;inset:0;z-index:10000;background:var(--bg,#100b18);padding:22px 16px 100px;overflow-y:auto}.messages-search-page[hidden]{display:none}.messages-search-head{display:flex;align-items:center;justify-content:center;position:relative;padding:15px 0 23px}.messages-search-head h2{font-size:24px;margin:0}.messages-search-head button{position:absolute;left:0;width:42px;height:42px;border:1px solid var(--line);border-radius:14px;background:#21182f;color:#ead9ff;font-size:26px}.messages-search-page .search-input-wrap{margin-bottom:14px}.standalone-page{padding:22px 0 100px;min-height:75vh}.standalone-head{display:flex;align-items:center;gap:14px;padding:15px 2px 23px}#messagesPage.chat-active>.messages-page-head{display:none!important}
 .people-page-head{position:relative;justify-content:center;text-align:center}.people-page-head>button{position:absolute;left:0;top:15px}.people-page-head h1{width:100%;text-align:center;margin:7px 0 4px}.message-inbox-tabs{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 16px 14px;border-bottom:1px solid rgba(201,156,255,.16)}.message-inbox-tab-group{display:flex;align-items:center;gap:clamp(10px,3vw,24px)}.message-inbox-tab{white-space:nowrap;font-size:14px}.message-inbox-tab{position:relative;border:0;background:transparent;color:var(--muted);font:inherit;font-size:15px;font-weight:600;padding:10px 2px 12px;cursor:pointer}.message-inbox-tab.active{color:#e5caff}.message-inbox-tab.active:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px;background:#c99cff}.standalone-head>button{width:42px;height:42px;border-radius:14px;border:1px solid var(--line);background:#21182f;color:#ead9ff;font-size:26px}.standalone-head h1{font-size:27px;letter-spacing:-.8px;margin:7px 0 4px}.standalone-head p{font-size:12px;color:var(--muted);margin:0}#friendsPageCard,#messagesPageCard{min-height:240px}#friendsPageCard .social-panel,#messagesPageCard .chat-panel{display:block;margin:0;padding:0;border:0}#friendsPageCard .social-panel input{margin-top:12px}#messagesPageCard .chat-messages{height:48vh}
+
+/* Ben sayfasi hizli erisim kutucuklari */
+.me-tools-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0 6px}
+.me-tool{min-width:0;min-height:88px;padding:12px 5px 10px;border:1px solid rgba(196,150,255,.15);border-radius:17px;background:linear-gradient(150deg,#211832,#120e1d);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 22px #0002}
+.me-tool:active{transform:scale(.97);background:#302044}
+.me-tool-icon{width:37px;height:37px;border-radius:13px;display:grid;place-items:center;font-size:21px;background:linear-gradient(145deg,#563078,#2a1b3c);box-shadow:inset 0 1px 0 #ffffff20}
+.me-tool-label{font-size:10px;line-height:1.2;font-weight:800;text-align:center;overflow-wrap:anywhere}
+@media(max-width:360px){.me-tools-grid{gap:7px}.me-tool{min-height:82px;padding-left:2px;padding-right:2px}.me-tool-label{font-size:9px}}
 /* Ben sekmesi */
 .me-page{padding:30px 0 110px;min-height:75vh}
 .me-account-actions{margin-top:28px;padding:18px 2px 8px;border-top:1px solid var(--line)}
@@ -355,6 +363,16 @@ body.is-authenticated .bottom-nav[hidden],
     <button type="button" class="me-stat" onclick="navigate('friends')" aria-label="Arkadaşlarım"><i class="me-stat-icon" aria-hidden="true">🤝</i><b id="meFriendsCount">0</b><span>Arkadaşlar</span></button>
     <button type="button" class="me-stat" onclick="navigate('followers')" aria-label="Takipçilerim"><i class="me-stat-icon" aria-hidden="true">👥</i><b id="meFollowersCount">0</b><span>Takipçiler</span></button>
     <button type="button" class="me-stat" onclick="navigate('favorites')" aria-label="Favorilerim"><i class="me-stat-icon" aria-hidden="true">♥</i><b id="meFavoritesCount">0</b><span>Favoriler</span></button>
+  </div>
+  <div class="me-tools-grid" aria-label="Hızlı erişim">
+    <button type="button" class="me-tool" onclick="lowMeFeature('Yükleme')"><span class="me-tool-icon" aria-hidden="true">⬆️</span><span class="me-tool-label">Yükleme</span></button>
+    <button type="button" class="me-tool" onclick="lowMeFeature('VIP')"><span class="me-tool-icon" aria-hidden="true">👑</span><span class="me-tool-label">VIP</span></button>
+    <button type="button" class="me-tool" onclick="lowMeFeature('Ziyaretçi')"><span class="me-tool-icon" aria-hidden="true">👀</span><span class="me-tool-label">Ziyaretçi</span></button>
+    <button type="button" class="me-tool" onclick="lowMeFeature('Roket')"><span class="me-tool-icon" aria-hidden="true">🚀</span><span class="me-tool-label">Roket</span></button>
+    <button type="button" class="me-tool" onclick="lowMeFeature('Elmas')"><span class="me-tool-icon" aria-hidden="true">💎</span><span class="me-tool-label">Elmas</span></button>
+    <button type="button" class="me-tool" onclick="lowMeFeature('Ajansım')"><span class="me-tool-icon" aria-hidden="true">🏢</span><span class="me-tool-label">Ajansım</span></button>
+    <button type="button" class="me-tool" onclick="navigate('editPage')"><span class="me-tool-icon" aria-hidden="true">⚙️</span><span class="me-tool-label">Ayarlar</span></button>
+    <button type="button" class="me-tool" onclick="lowMeFeature('Canlı destek')"><span class="me-tool-icon" aria-hidden="true">🎧</span><span class="me-tool-label">Canlı destek</span></button>
   </div>
   <div class="me-account-actions">
     <div class="me-account-title">Hesap ayarları</div>
@@ -3395,6 +3413,7 @@ function lowInitMessageGestures(){
  list.addEventListener("click",event=>{if(lowLongPressTriggered){event.preventDefault();event.stopPropagation();lowLongPressTriggered=false;}});
  document.addEventListener("pointerdown",event=>{if(!event.target.closest("#lowMessageActionMenu")&&!event.target.closest(".chat-message-row"))lowHideMessageMenu();});
 }
+function lowMeFeature(name){const t=document.getElementById("toast");if(!t){window.alert(name+" bölümü hazırlanıyor.");return;}t.textContent=name+" bölümü hazırlanıyor.";t.classList.add("show");clearTimeout(window.lowMeFeatureToastTimer);window.lowMeFeatureToastTimer=setTimeout(()=>t.classList.remove("show"),2400);}
 document.addEventListener("DOMContentLoaded",lowInitMessageGestures);
 setTimeout(lowInitMessageGestures,0);
 </script>
