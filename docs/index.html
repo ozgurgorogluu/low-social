@@ -418,15 +418,13 @@ body.is-authenticated .bottom-nav[hidden],
 
 .gold-load-head .gold-history-button{left:auto;right:0;width:40px;height:40px;display:grid;place-items:center;font-size:0;color:#f4d58d;border-color:rgba(244,190,83,.28)}
 .gold-history-button svg{width:21px;height:21px;display:block}
-.gold-history-backdrop{position:fixed;inset:0;z-index:10090;background:rgba(4,3,9,.76);display:flex;align-items:flex-end;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
-.gold-history-backdrop[hidden]{display:none!important}
-.gold-history-sheet{width:min(100%,470px);max-height:min(76dvh,650px);overflow:auto;padding:18px 17px 24px;border:1px solid rgba(244,190,83,.24);border-bottom:0;border-radius:23px 23px 0 0;background:linear-gradient(155deg,#241b18,#15111b 72%);box-shadow:0 -18px 60px #0009}
-.gold-history-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
-.gold-history-head h2{margin:0 0 4px;font-size:18px;font-weight:900;color:#ffe0a0}
-.gold-history-head p{margin:0;color:#b8ad9d;font-size:11px}
-.gold-history-head>button{width:34px;height:34px;border:0;border-radius:50%;background:#382b25;color:#fff;font-size:24px}
-.gold-history-list{display:flex;flex-direction:column;gap:8px}
-.gold-history-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid rgba(224,174,77,.18);border-radius:13px;background:linear-gradient(155deg,#211b24,#14111b)}
+.gold-history-page{padding:8px 14px 110px!important;min-height:100dvh}
+.gold-history-page-head{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.gold-history-page-head>button{width:40px;height:40px;flex:0 0 40px;border:1px solid rgba(244,190,83,.22);border-radius:13px;background:#21182f;color:#ead9ff;font-size:28px;line-height:1}
+.gold-history-page-head h1{margin:0;color:#ffe0a0;font-size:19px;font-weight:900}
+.gold-history-page-head p{margin:4px 0 0;color:#b8ad9d;font-size:11px}
+.gold-history-list{display:flex;flex-direction:column;gap:9px}
+.gold-history-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px;border:1px solid rgba(224,174,77,.18);border-radius:13px;background:linear-gradient(155deg,#211b24,#14111b)}
 .gold-history-item strong{display:block;color:#ffda82;font-size:14px}
 .gold-history-item small{display:block;margin-top:4px;color:#aaa2bd;font-size:10px}
 .gold-history-empty{padding:26px 12px;text-align:center;color:#b8ad9d;font-size:12px}
@@ -569,12 +567,10 @@ body.is-authenticated .bottom-nav[hidden],
   </div>
   <p class="gold-demo-note">Paket miktarları ve fiyatlar şimdilik örnektir. Yönetici panelinden düzenlenecek; ödeme işlemi henüz aktif değildir.</p>
   <div id="goldPackageNotice" class="gold-package-notice" role="status" aria-live="polite"></div>
-  <div id="goldHistoryBackdrop" class="gold-history-backdrop" hidden onclick="if(event.target===this)lowCloseGoldHistory()">
-    <section class="gold-history-sheet" role="dialog" aria-modal="true" aria-labelledby="goldHistoryTitle">
-      <div class="gold-history-head"><div><h2 id="goldHistoryTitle">Altın Yükleme Geçmişi</h2><p>Yaptığın altın yüklemeleri burada listelenir.</p></div><button type="button" onclick="lowCloseGoldHistory()" aria-label="Kapat">×</button></div>
-      <div id="goldHistoryList" class="gold-history-list"><div class="gold-history-empty">Geçmiş yüklemeler getiriliyor…</div></div>
-    </section>
-  </div>
+</section>
+<section id="goldHistoryPage" class="screen standalone-page gold-history-page">
+  <div class="standalone-head gold-history-page-head"><button type="button" onclick="navigate('goldLoadPage')" aria-label="Geri">‹</button><div><h1>Altın Yükleme Geçmişi</h1><p>Yaptığın altın yüklemeleri</p></div></div>
+  <div id="goldHistoryList" class="gold-history-list"><div class="gold-history-empty">Yükleme geçmişin getiriliyor…</div></div>
 </section>
 <!-- Following, followers and favorites collections -->
 <section id="socialListPage" class="screen standalone-page">
@@ -3617,9 +3613,9 @@ function lowInitMessageGestures(){
 function lowMeFeature(name){const t=document.getElementById("toast");if(!t){window.alert(name+" bölümü hazırlanıyor.");return;}t.textContent=name+" bölümü hazırlanıyor.";t.classList.add("show");clearTimeout(window.lowMeFeatureToastTimer);window.lowMeFeatureToastTimer=setTimeout(()=>t.classList.remove("show"),2400);}
 
 async function lowOpenGoldHistory(){
- const backdrop=document.getElementById("goldHistoryBackdrop"),list=document.getElementById("goldHistoryList");
- if(!backdrop||!list)return;
- backdrop.hidden=false;document.body.classList.add("gift-sheet-open");
+ const list=document.getElementById("goldHistoryList");
+ if(!list)return;
+ navigate("goldHistoryPage");
  list.innerHTML='<div class="gold-history-empty">Yükleme geçmişin getiriliyor…</div>';
  try{
   const {data,error}=await client.from("coin_ledger").select("amount,description,created_at").eq("user_id",currentUser.id).eq("entry_type","topup").gt("amount",0).order("created_at",{ascending:false}).limit(100);
@@ -3636,10 +3632,6 @@ async function lowOpenGoldHistory(){
    info.append(title,date);row.append(info,amount);list.append(row);
   });
  }catch(error){console.error("Altın geçmişi yüklenemedi:",error);list.innerHTML='<div class="gold-history-empty">Yükleme geçmişi şu anda alınamadı. Lütfen tekrar dene.</div>';}
-}
-function lowCloseGoldHistory(){
- const backdrop=document.getElementById("goldHistoryBackdrop");if(backdrop)backdrop.hidden=true;
- document.body.classList.remove("gift-sheet-open");
 }
 
 async function lowRefreshGoldBalance(){
