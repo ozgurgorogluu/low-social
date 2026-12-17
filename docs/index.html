@@ -617,9 +617,8 @@ async function loadSpecialAlbums(){
  for(const album of albums){
   const card=document.createElement("article");card.className="special-album-card";
   const {data:items,error:photoError}=await client.from("special_album_photos").select("id,preview_path,created_at").eq("album_id",album.id).order("created_at",{ascending:false});
-  const head=document.createElement("button");head.type="button";head.className="special-album-open";head.textContent="▸  "+album.title+"  ·  "+(items||[]).length+" fotoğraf";
-  const detail=document.createElement("div");detail.className="special-album-detail";detail.hidden=true;
-  head.setAttribute("aria-expanded","false");head.onclick=()=>{detail.hidden=!detail.hidden;head.setAttribute("aria-expanded",String(!detail.hidden));head.textContent=(detail.hidden?"▸  ":"▾  ")+album.title+"  ·  "+(items||[]).length+" fotoğraf";};
+  const head=document.createElement("div");head.className="special-album-open";head.textContent=album.title+"  ·  "+(items||[]).length+" fotoğraf";
+  const detail=document.createElement("div");detail.className="special-album-detail";detail.hidden=false;
   card.append(head,detail);
   if(photoError){const msg=document.createElement("small");msg.textContent="Fotoğraflar yüklenemedi";detail.appendChild(msg);}
   else for(const item of (items||[])){
@@ -1937,21 +1936,4 @@ body .member-profile-actions.member-actions-floating button{min-height:42px}
 @media(min-width:700px){
  body .member-profile-actions.member-actions-floating{bottom:82px!important;border:1px solid rgba(190,160,255,.22)!important;border-radius:16px!important;padding:10px 14px!important}
 }
-</style>
-
-<style id="compact-own-albums">
-#profile:not(.viewing-member) .special-albums{margin:12px 0 2px;padding-top:10px}
-#profile:not(.viewing-member) .special-albums-head{margin-bottom:8px;gap:8px}
-#profile:not(.viewing-member) .special-albums-head h3{font-size:15px}
-#profile:not(.viewing-member) .special-albums-head p{font-size:10px}
-#profile:not(.viewing-member) .special-albums-head button{padding:8px 10px;font-size:10px}
-#profile:not(.viewing-member) .special-album-open{padding:10px 11px;font-size:12px;text-align:left;border-radius:11px}
-#profile:not(.viewing-member) .special-album-detail{gap:7px;padding:8px;}
-#profile:not(.viewing-member) .special-album-photo-row{flex:0 0 78px;gap:4px}
-#profile:not(.viewing-member) .special-album-photo-row img{width:78px;height:78px;border-radius:8px}
-#profile:not(.viewing-member) .special-album-photo-row .special-photo-delete{min-height:27px;padding:5px 2px;font-size:9px}
-#profile:not(.viewing-member) .special-album-add-tile{flex:0 0 78px;width:78px;height:78px;font-size:30px;border-radius:8px}
-#profile:not(.viewing-member) .special-album-card>small{font-size:9px;margin:5px 10px 7px}
-#profile:not(.viewing-member) .special-album-actions{grid-template-columns:1fr 1fr;gap:6px;padding:0 8px 8px}
-#profile:not(.viewing-member) .special-album-actions button{min-height:32px;padding:7px;font-size:10px}
 </style>
