@@ -2308,3 +2308,31 @@ body .member-profile-actions.member-actions-floating button{min-height:42px}
 #chatView .chat-profile-photo-tile.selected{border:2px solid #d9a64b}
 @media(max-width:360px){#chatView .chat-profile-photo-tile{flex-basis:108px;width:108px;min-width:108px}}
 </style>
+
+
+<style id="app-global-frameless-layout">
+/* Sohbet ekranındaki kenarlıksız, tam genişlikte içerik düzenini ana sayfa bölümlerine de uygula.
+   İçerik içindeki küçük kartlar ve profil bileşenleri korunur. */
+.shell{width:100%!important;max-width:520px!important}
+.screen>.card,
+.standalone-page>.card{
+  width:100%!important;max-width:none!important;
+  margin-left:0!important;margin-right:0!important;
+  border:0!important;border-radius:0!important;
+  box-shadow:none!important;
+}
+.standalone-page{width:100%!important}
+#friendsPageCard,#messagesPageCard{
+  background:transparent!important;
+  padding:0!important;
+}
+#socialListPage>.card{
+  background:transparent!important;
+  padding:0!important;
+}
+@media(max-width:520px){
+  .shell{padding-left:0!important;padding-right:0!important}
+  .screen{padding-left:14px;padding-right:14px}
+  .screen>.card,.standalone-page>.card{padding-left:0!important;padding-right:0!important}
+}
+</style>
