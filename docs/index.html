@@ -1938,8 +1938,7 @@ async function renderMessage(message){
     bubble.classList.add("gift-message-bubble");
     const giftVisual=document.createElement("div");giftVisual.className="gift-message-visual";giftVisual.textContent=gift.emoji||"🎁";
     const giftName=document.createElement("strong");giftName.textContent=gift.name||"Hediye";
-    const giftInfo=document.createElement("small");giftInfo.textContent=(mine?"Gönderdiğin hediye":"Sana gönderilen hediye")+" · "+(Number(gift.coin_price)||0)+" jeton";
-    bubble.append(giftVisual,giftName,giftInfo);
+    bubble.append(giftVisual,giftName);
   }else if(message.message_type==="image"||message.message_type==="audio"){
     let mediaUrl="";
     if(/^https?:\/\//i.test(message.body))mediaUrl=message.body;
