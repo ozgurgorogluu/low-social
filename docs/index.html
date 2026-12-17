@@ -2077,7 +2077,7 @@ function lowRenderRoomMembersRows(members){
     if(online&&m.activeRoomId===lowActiveAudioRoomId)status="Şu an odada";
     else if(online&&m.activeRoomId)status="Çevrim içi ama başka odada";
     else if(online)status="Çevrim içi ama odada değil";
-    else status=memberLastActiveLabel(p.last_seen_at).replace(/^Son görülme /,"")+ (p.last_seen_at?" önce aktif idi":"");
+    else status=memberLastActiveLabel(p.last_seen_at).replace(/^Son görülme /,"")+ (p.last_seen_at?" aktif idi":"");
     const statusClass=online?"online":"offline";
     const safeId=lowEscapeRoomText(m.id);
     return '<button type="button" class="low-room-member-row" data-member-search="'+lowEscapeRoomText([name,p.username,p.gender,p.city,p.country].filter(Boolean).join(" "))+'" data-member-id="'+safeId+'"><span class="low-room-member-avatar">'+avatar+'</span><span class="low-room-member-main"><span class="low-room-member-name">'+lowEscapeRoomText(name)+'</span><span class="low-room-member-facts">'+gender+vip+(small?'<span class="low-room-member-subfact">'+lowEscapeRoomText(small)+'</span>':"")+'</span><span class="low-room-member-status '+statusClass+'">'+lowEscapeRoomText(status)+'</span></span></button>';
