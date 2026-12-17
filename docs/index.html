@@ -1744,7 +1744,7 @@ async function lowRenderSeats(){
     const avatar=profile.avatar_url?'<img src="'+lowEscapeRoomText(profile.avatar_url)+'" alt="">':(m?"👤":"+");
     const speaking=!!m&&m.role!=="listener"&&Array.from(lowAudioRoomInstance?.remoteParticipants?.values?.()||[]).some(p=>p.identity===m.user_id&&p.isMicrophoneEnabled);
     const mine=!!m&&m.user_id===myId;
-    return '<button type="button" class="low-audio-seat '+(m?'occupied':'')+(speaking?' speaking':'')+'" '+(m||!lowAudioRoomInstance?'disabled':'onclick="lowClaimAudioSeat()"')+' aria-label="'+(m?lowEscapeRoomText(name):'Boş konuşmacı koltuğu '+n)+'"><span class="low-audio-seat-circle">'+avatar+'</span><span class="low-audio-seat-name">'+(m?lowEscapeRoomText(mine?"Sen":name):String(n))+'</span></button>';
+    return '<button type="button" class="low-audio-seat '+(m?'occupied':'')+(speaking?' speaking':'')+'" '+(m||!lowAudioRoomInstance?'disabled':'onclick="lowClaimAudioSeat('+n+')"')+' aria-label="'+(m?lowEscapeRoomText(name):'Boş konuşmacı koltuğu '+n)+'"><span class="low-audio-seat-circle">'+avatar+'</span><span class="low-audio-seat-name">'+(m?lowEscapeRoomText(mine?"Sen":name):String(n))+'</span></button>';
   }).join("");
 }
 
@@ -1814,10 +1814,11 @@ function lowRenderAudioMembers(){
   $("lowAudioMembers").innerHTML=rows.filter(Boolean).map(p=>'<div class="low-audio-member"><span class="avatar">👤</span><b>'+lowEscapeRoomText(p.identity)+'</b><span class="state">'+(p.mic?"● Konuşuyor":"Dinliyor")+'</span></div>').join("");
   lowRenderSeats();
 }
-async function lowClaimAudioSeat(){
+async function lowClaimAudioSeat(seatIndex){
   if(!lowActiveAudioRoomId||!lowAudioRoomInstance)return;
+  if(!Number.isInteger(Number(seatIndex))||Number(seatIndex)<1||Number(seatIndex)>25)return;
   try{
-    const {data:seat,error}=await client.rpc("claim_room_seat",{p_room_id:lowActiveAudioRoomId});
+    const {data:seat,error}=await client.rpc("claim_room_seat",{p_room_id:lowActiveAudioRoomId,p_seat_index:Number(seatIndex)});
     if(error)throw error;
     const roomId=lowActiveAudioRoomId;
     try{await lowAudioRoomInstance.disconnect();}catch(e){}
