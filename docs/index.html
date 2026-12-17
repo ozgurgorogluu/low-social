@@ -343,6 +343,17 @@ body.is-authenticated .bottom-nav{display:flex}
   </div>
 </div>
 </section>
+<div class="call-modal" id="callChoiceModal" hidden>
+  <div class="call-card">
+    <h2>Nasıl aramak istersin?</h2>
+    <p>Arama türünü seç.</p>
+    <div class="call-controls">
+      <button type="button" onclick="chooseCallType('audio')">📞 Sesli Ara</button>
+      <button type="button" onclick="chooseCallType('video')">📹 Görüntülü Ara</button>
+    </div>
+    <div class="call-controls"><button type="button" class="call-danger" onclick="closeCallChoices()">Vazgeç</button></div>
+  </div>
+</div>
 <div class="call-modal" id="callModal" hidden>
   <div class="call-card">
     <div class="call-avatar" id="callAvatar">LOW</div>
@@ -1537,9 +1548,15 @@ async function sendMemberHello(){
   try{
     await openChat(activeMemberProfile,{allowNonFriend:true});
     if(memberProfileConversationId===null){
-      const {data,error}=await client.from("messages").insert({conversation_id:activeConversationId,sender_id:currentUser.id,body:"Hello 👋",message_type:"text"}).select("id,sender_id,body,message_type,created_at").single();
-      if(error)throw error;
-      const empty=$("chatMessages").querySelector(".empty-state");if(empty)empty.remove();renderMessage(data);
+      const {data,error}=await client.from("messages").insertfunction showCallChoices(){
+  if(!activeMemberProfile)return;
+  $("callChoiceModal").hidden=false;
+}
+function closeCallChoices(){$("callChoiceModal").hidden=true;}
+function chooseCallType(type){
+  closeCallChoices();
+  startOutgoingCall(type);
+}-state");if(empty)empty.remove();renderMessage(data);
       memberProfileConversationId=activeConversationId;
     }
     navigate("messages");
