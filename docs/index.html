@@ -2458,6 +2458,11 @@ async function openChat(friend,options={}){
         await markIncomingChatMessagesRead(conversationId,friend.id);
       }
     })
+    .on("postgres_changes",{event:"DELETE",schema:"public",table:"messages",filter:"conversation_id=eq."+conversationId},payload=>{
+      const deletedId=payload.old?.id;if(!deletedId)return;
+      chatMessageCache.delete(deletedId);
+      document.querySelector('.chat-message-row[data-message-id="'+deletedId+'"]')?.remove();
+    })
     .on("postgres_changes",{event:"*",schema:"public",table:"message_reactions",filter:"conversation_id=eq."+conversationId},payload=>{
       const messageId=payload.new?.message_id||payload.old?.message_id;
       if(messageId&&activeConversationId===conversationId)lowRefreshMessageReactions(messageId).catch(error=>console.warn("Emoji tepkisi yenilenemedi:",error.message));
