@@ -267,6 +267,27 @@ body.is-authenticated .bottom-nav[hidden],
 #chatView .chat-mic-settings-card p{margin:0 0 14px;font-size:14px;line-height:1.55;color:#e8e0f2}
 #chatView .chat-mic-settings-card button{width:100%;border:0;border-radius:10px;padding:12px;background:#8148d1;color:#fff;font-weight:700}
 #chatView .chat-mic-settings-card button+button{margin-top:8px;background:rgba(255,255,255,.12)}
+
+/* Emoji paneli: iPhone klavyesi yerine alt alanda açılır */
+#chatView .chat-emoji-picker{
+  position:fixed!important;left:50%!important;bottom:env(safe-area-inset-bottom,0px)!important;
+  transform:translateX(-50%);width:min(calc(100vw - 36px),484px)!important;
+  height:280px!important;max-height:42dvh!important;box-sizing:border-box;
+  margin:0!important;z-index:10020;border-radius:16px 16px 0 0!important;
+  overflow-y:auto!important;padding:10px!important;background:#171321!important;
+  box-shadow:0 -10px 35px rgba(0,0,0,.35);
+}
+#chatView.emoji-open .chat-compose{
+  position:fixed!important;left:50%!important;bottom:calc(280px + env(safe-area-inset-bottom,0px))!important;
+  transform:translateX(-50%);width:min(calc(100vw - 36px),484px)!important;
+  box-sizing:border-box;margin:0!important;padding:7px 0!important;
+  z-index:10021;background:#08070d!important;
+}
+#chatView .chat-emoji-picker[hidden]{display:none!important}
+@media(max-height:650px){
+  #chatView .chat-emoji-picker{height:230px!important;max-height:38dvh!important}
+  #chatView.emoji-open .chat-compose{bottom:calc(230px + env(safe-area-inset-bottom,0px))!important}
+}
 </style>
 </head>
 <body><main class="shell">
@@ -456,7 +477,7 @@ body.is-authenticated .bottom-nav[hidden],
     <button type="button" class="chat-tool-button" id="chatVoiceButton" onclick="toggleChatRecording()" aria-label="Ses kaydı gönder" title="Ses kaydı">🎙️</button>
     <button type="button" class="chat-tool-button" id="chatEmojiButton" onclick="toggleChatEmoji()" aria-label="Emoji" title="Emoji">😊</button>
     <button type="button" class="chat-tool-button" id="chatImageButton" onclick="openChatImageMenu()" aria-label="Fotoğraf gönder" title="Fotoğraf"><svg class="chat-gallery-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="9.5" r="1.7" fill="currentColor"/><path d="m5.5 17 4.2-4.1a1.5 1.5 0 0 1 2.1 0l1.5 1.5 1.6-1.6a1.5 1.5 0 0 1 2.1 0l2 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <input id="chatMessageInput" type="text" placeholder="Bir şeyler yaz..." autocomplete="off" enterkeyhint="send" aria-label="Mesaj yaz" oninput="updateChatComposer()">
+    <input id="chatMessageInput" type="text" placeholder="Bir şeyler yaz..." autocomplete="off" enterkeyhint="send" aria-label="Mesaj yaz" onfocus="closeChatEmojiPicker()" oninput="updateChatComposer()">
     <button type="submit" id="chatSendButton" aria-label="Gönder" title="Gönder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.8 21 12 4 19.2l2-6.1 8-1.1-8-1.1L4 4.8Z" fill="currentColor"/></svg></button>
   </form>
   <div class="chat-voice-preview" id="chatVoicePreview" hidden><audio id="chatVoicePreviewPlayer" controls preload="metadata"></audio><button type="button" id="chatVoicePreviewSend" onclick="sendChatVoice()">Gönder</button><button type="button" class="chat-voice-cancel" onclick="cancelChatVoice()">İptal</button></div>
@@ -1901,7 +1922,16 @@ function updateChatComposer(){
   $("chatSendButton").disabled=!hasText;
 }
 function toggleChatEmoji(){
-  const picker=$("chatEmojiPicker");picker.hidden=!picker.hidden;
+  const picker=$("chatEmojiPicker"),view=$("chatView"),input=$("chatMessageInput");
+  if(!picker||!view)return;
+  const opening=picker.hidden;
+  if(opening){input?.blur();picker.hidden=false;view.classList.add("emoji-open");}
+  else{picker.hidden=true;view.classList.remove("emoji-open");}
+}
+function closeChatEmojiPicker(){
+  const picker=$("chatEmojiPicker"),view=$("chatView");
+  if(picker)picker.hidden=true;
+  view?.classList.remove("emoji-open");
 }
 function selectChatEmojiCategory(index){
   const picker=$("chatEmojiPicker");if(!picker)return;
@@ -1917,7 +1947,7 @@ function insertChatEmoji(emoji){
   const input=$("chatMessageInput");if(!input)return;
   const start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;
   input.value=input.value.slice(0,start)+emoji+input.value.slice(end);
-  const cursor=start+emoji.length;input.focus();input.setSelectionRange(cursor,cursor);
+  const cursor=start+emoji.length;input.setSelectionRange(cursor,cursor);
   updateChatComposer();
 }
 function openChatImageMenu(){$("chatImageMenu").hidden=false;}
