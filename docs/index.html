@@ -2270,7 +2270,7 @@ async function sendChatMessage(event){
       body,
       message_type:"text",
       reply_to_message_id:chatReplyToMessage?.id||null
-    }).select("id,sender_id,body,message_type,created_at").single();
+    }).select("id,sender_id,body,message_type,created_at,reply_to_message_id").single();
     if(error)throw error;
     const empty=$("chatMessages").querySelector(".empty-state");if(empty)empty.remove();
     chatMessageCache.set(data.id,data);
@@ -3205,10 +3205,10 @@ function lowShowMoreEmojis(menu){
 async function lowSetReaction(emoji){
  const message=lowMessageActionTarget;if(!message||!currentUser)return;
  try{
-  const {data:existing,error:findError}=await client.from("message_reactions").select("id").eq("message_id",message.id).eq("user_id",currentUser.id).maybeSingle();
+  const {data:existing,error:findError}=await client.from("message_reactions").select("id,emoji").eq("message_id",message.id).eq("user_id",currentUser.id).maybeSingle();
   if(findError)throw findError;
-  if(existing){const {error}=await client.from("message_reactions").delete().eq("id",existing.id);if(error)throw error;}
-  else{const {error}=await client.from("message_reactions").insert({message_id:message.id,conversation_id:activeConversationId,user_id:currentUser.id,emoji});if(error)throw error;}
+  if(existing){const {error:removeError}=await client.from("message_reactions").delete().eq("id",existing.id);if(removeError)throw removeError;}
+  if(!existing || existing.emoji!==emoji){const {error:addError}=await client.from("message_reactions").insert({message_id:message.id,conversation_id:activeConversationId,user_id:currentUser.id,emoji});if(addError)throw addError;}
   await lowRefreshMessageReactions(message.id);lowHideMessageMenu();
  }catch(error){chatNotice("Emoji bırakılamadı: "+(error.message||"Hata"),true);}
 }
@@ -3224,7 +3224,7 @@ function lowRenderReactionStrip(line,messageId){
  const wrap=document.createElement("div");wrap.className="low-message-reactions";
  const groups=new Map();rows.forEach(r=>groups.set(r.emoji,(groups.get(r.emoji)||[]).concat(r)));
  groups.forEach((items,emoji)=>{const b=document.createElement("button");b.type="button";b.className="low-message-reaction"+(items.some(x=>x.user_id===currentUser?.id)?" mine":"");b.textContent=emoji+" "+items.length;b.onclick=async()=>{lowMessageActionTarget=chatMessageCache.get(messageId);await lowSetReaction(emoji);};wrap.appendChild(b);});
- line.appendChild(wrap);
+ const bubble=line.querySelector(".bubble");(bubble||line).appendChild(wrap);
 }
 function lowEnsureReplyPreview(){
  let el=document.getElementById("lowReplyPreview");if(el)return el;
@@ -3268,6 +3268,7 @@ function lowInitMessageGestures(){
   const x=event.clientX,y=event.clientY;
   lowLongPressTimer=setTimeout(()=>{lowLongPressTriggered=true;lowShowMessageMenu(line,x,y);},520);
  });
+ list.addEventListener("pointermove",event=>{if(Math.abs(event.movementX||0)>8||Math.abs(event.movementY||0)>8)clearTimeout(lowLongPressTimer);},{passive:true});
  ["pointerup","pointercancel","pointerleave"].forEach(type=>list.addEventListener(type,()=>clearTimeout(lowLongPressTimer)));
  list.addEventListener("contextmenu",event=>{const line=event.target.closest(".chat-message-row");if(!line)return;event.preventDefault();lowShowMessageMenu(line,event.clientX,event.clientY);});
  list.addEventListener("click",event=>{if(lowLongPressTriggered){event.preventDefault();event.stopPropagation();lowLongPressTriggered=false;}});
