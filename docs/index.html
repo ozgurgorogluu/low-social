@@ -515,7 +515,7 @@ body.is-authenticated .bottom-nav[hidden],
 .coin-package-card .coin-package-gold{display:flex;align-items:center;justify-content:center;gap:3px;color:#f3d58d;font-size:13px;font-weight:900}
 .coin-package-card .coin-package-gold img{width:24px;height:20px;object-fit:contain}
 </style>
-<style id="low-visitors-unread-dot-style">.me-tool-visitors{position:relative}.me-visitors-unread-dot{position:absolute;top:7px;right:9px;width:10px;height:10px;border-radius:50%;background:#ff354f;box-shadow:0 0 0 2px #211832,0 0 10px #ff354f99}.me-visitors-unread-dot[hidden]{display:none!important}</style>
+<style id="low-visitors-unread-dot-style">.me-tool-visitors{position:relative;overflow:visible}.me-visitors-unread-dot{position:absolute;top:5px;right:7px;z-index:5;width:12px;height:12px;border-radius:50%;background:#ff354f;box-shadow:0 0 0 2px #211832,0 0 10px #ff354f99}.me-visitors-unread-dot[hidden]{display:none!important}</style>
 </head>
 <body><main class="shell">
 
@@ -1345,7 +1345,11 @@ function navigate(route,options={}) {
     target.removeAttribute("aria-hidden");
   }
   if(route==="editPage"){ $("profile").classList.add("editing"); $("editPage").classList.add("open"); } else { $("profile").classList.remove("editing"); $("editPage").classList.remove("open"); }
-  if (route === "me") lowRefreshVisitorsUnread();
+  if (window.lowVisitorsUnreadTimer) { clearInterval(window.lowVisitorsUnreadTimer); window.lowVisitorsUnreadTimer=null; }
+  if (route === "me") {
+    lowRefreshVisitorsUnread();
+    window.lowVisitorsUnreadTimer=setInterval(()=>{if(document.visibilityState==="visible"&&(history.state||{}).lowRoute==="me")lowRefreshVisitorsUnread();},10000);
+  }
   if (route === "friends") {
     $("friendsPanel").classList.add("open");
     friendPanelOpen = true;
@@ -3650,11 +3654,11 @@ async function lowRefreshVisitorsUnread(){
  const dot=document.getElementById("meVisitorsUnreadDot");
  if(!dot||!currentUser)return;
  try{
-  const {data,error}=await client.from("profile_visits").select("visited_at").eq("visited_user_id",currentUser.id).order("visited_at",{ascending:false}).limit(1).maybeSingle();
+  const {data,error}=await client.from("profile_visits").select("visited_at").eq("visited_user_id",currentUser.id).order("visited_at",{ascending:false}).limit(1);
   if(error)throw error;
   const key="low_visitors_seen_"+currentUser.id;
   const seen=Number(localStorage.getItem(key)||0);
-  const latest=data?.visited_at?new Date(data.visited_at).getTime():0;
+  const latest=data?.[0]?.visited_at?new Date(data[0].visited_at).getTime():0;
   dot.hidden=!(latest>seen);
  }catch(error){console.warn("Ziyaretçi bildirimi kontrol edilemedi:",error);}
 }
