@@ -1559,6 +1559,15 @@ function submitLowRoomCreate(event){
   })();
 }
 async function lowLoadRooms(){
+  if(!window.lowRoomsRealtimeChannel){
+    window.lowRoomsRealtimeChannel=client.channel("low-rooms-live-feed")
+      .on("postgres_changes",{event:"*",schema:"public",table:"rooms"},()=>{
+        if((history.state||{}).lowRoute==="rooms")lowLoadRooms();
+      })
+      .on("postgres_changes",{event:"*",schema:"public",table:"room_participants"},()=>{
+        if((history.state||{}).lowRoute==="rooms")lowLoadRooms();
+      }).subscribe();
+  }
   const host=$("lowLiveRooms");if(!host)return;
   host.innerHTML='<div class="low-room-empty"><h3>Canlı odalar yükleniyor…</h3></div>';
   const {data:rooms,error}=await client.from("rooms")
@@ -1590,13 +1599,6 @@ async function lowJoinRoom(roomId){
   await lowLoadRooms();
 }
 
-  event.preventDefault();
-  const form=$("lowRoomCreateForm");
-  if(!form||!form.reportValidity())return;
-  const data=Object.fromEntries(new FormData(form).entries());
-  try{localStorage.setItem("low_room_create_draft",JSON.stringify(data));}catch(e){}
-  alert("Oda bilgilerin hazırlandı. Canlı oda açılması için oda sunucusu ve veritabanı bağlantısı henüz kurulmadığından oda şu an yayına alınmadı.");
-}
 function navigate(route,options={}) {
   if(route!=="profile"||!options.memberId)restoreMemberActionBar();
   const valid = ["discover","rooms","messages","me","friends","profile","home","editPage","settingsPage","following","followers","favorites","goldLoadPage","goldHistoryPage","visitorsPage","lowNotificationSettingsPage","lowLanguagePage","lowChatSettingsPage","roomSearchPage","roomCreatePage"];
