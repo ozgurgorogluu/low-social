@@ -218,8 +218,10 @@ body.is-authenticated .bottom-nav{display:flex}
 /* Member profile action bar */
 .member-profile-actions{display:none;gap:7px;margin:18px 0 4px;align-items:stretch}
 #profile.viewing-member .member-profile-actions{display:flex}
-.member-profile-actions button{flex:1;min-width:0;border:1px solid #704a98;border-radius:13px;padding:12px 5px;background:#241832;color:#f1e5ff;font-size:11px;font-weight:850}
-.member-profile-actions .hello-action{background:linear-gradient(110deg,#8547cf,#b34ed0);border:0}
+.member-profile-actions button{flex:1;min-width:0;border:1px solid #704a98;border-radius:13px;padding:12px 5px;background:#241832;color:#f1e5ff;font-size:12px;font-weight:850}
+.member-profile-actions .call-action{flex:1.15}
+.member-profile-actions .icon-action{flex:0 0 46px;font-size:21px;line-height:1;padding:10px 4px}
+.member-profile-actions .hello-action{background:linear-gradient(110deg,#8547cf,#b34ed0);border:0;font-size:12px}
 .member-profile-actions button:disabled{opacity:.55}
 .call-modal{position:fixed;inset:0;z-index:1200;background:rgba(4,3,9,.94);display:flex;align-items:center;justify-content:center;padding:22px}
 .call-modal[hidden]{display:none!important}
@@ -336,10 +338,10 @@ body.is-authenticated .bottom-nav{display:flex}
     <div class="special-album-toast" id="specialAlbumToast" role="status" aria-live="polite"></div>
   </section>
   <div class="member-profile-actions" id="memberProfileActions">
-    <button type="button" onclick="showCallChoices()">📞 Ara</button>
-    <button type="button" id="memberFollowButton" onclick="toggleMemberFollow()">Takip Et</button>
-    <button type="button" id="memberMessageButton" onclick="openMemberExistingChat()">Mesaj</button>
-    <button type="button" class="hello-action" id="memberHelloButton" onclick="sendMemberHello()">👋 Hello</button>
+    <button type="button" class="call-action" onclick="showCallChoices()">Ara</button>
+    <button type="button" class="icon-action" id="memberFollowButton" aria-label="Takip Et" title="Takip Et" onclick="toggleMemberFollow()">＋</button>
+    <button type="button" class="icon-action" id="memberMessageButton" aria-label="Mesaj" title="Mesaj" onclick="openMemberExistingChat()">✉</button>
+    <button type="button" class="hello-action" id="memberHelloButton" onclick="sendMemberHello()">Hello</button>
   </div>
 </div>
 </section>
@@ -1517,9 +1519,12 @@ async function refreshMemberProfileActions(person){
     ]);
     if(followError)throw followError;
     memberProfileConversationId=conversationId;
-    follow.textContent=followRow?"Takiptesin":"Takip Et";
-    message.style.display=conversationId?"block":"none";
-    hello.style.display=conversationId?"none":"block";
+    follow.textContent=followRow?"✓":"＋";
+    follow.setAttribute("aria-label",followRow?"Takibi bırak":"Takip Et");
+    follow.title=followRow?"Takibi bırak":"Takip Et";
+    message.style.display="block";
+    message.textContent="✉";
+    hello.textContent=conversationId?"Sohbet":"Hello";
   }catch(error){profileMessage("Profil işlemleri yüklenemedi: "+error.message,true);}
   finally{follow.disabled=false;message.disabled=false;hello.disabled=false;}
 }
@@ -1533,12 +1538,15 @@ async function toggleMemberFollow(){
       ? await client.from("user_follows").delete().eq("follower_id",currentUser.id).eq("following_id",activeMemberProfile.id)
       : await client.from("user_follows").insert({follower_id:currentUser.id,following_id:activeMemberProfile.id});
     if(result.error)throw result.error;
-    b.textContent=row?"Takip Et":"Takiptesin";await loadSocialCounts();
+    b.textContent=row?"＋":"✓";
+    b.setAttribute("aria-label",row?"Takip Et":"Takibi bırak");
+    b.title=row?"Takip Et":"Takibi bırak";
+    await loadSocialCounts();
   }catch(error){profileMessage("Takip işlemi yapılamadı: "+error.message,true);}
   finally{b.disabled=false;}
 }
 async function openMemberExistingChat(){
-  if(!activeMemberProfile||!memberProfileConversationId)return;
+  if(!activeMemberProfile)return;
   try{await openChat(activeMemberProfile,{allowNonFriend:true});navigate("messages");}
   catch(error){profileMessage("Sohbet açılamadı: "+error.message,true);}
 }
