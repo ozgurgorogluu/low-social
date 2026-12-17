@@ -314,7 +314,7 @@ body.is-authenticated .bottom-nav{display:flex}
   <div class="profile-photo-stage"><div class="avatar profile-main-photo" id="avatarLetter">L</div><div class="member-other-photos" id="memberOtherPhotos" aria-label="Diğer profil fotoğrafları"></div><button class="profile-pencil" type="button" onclick="openEditPage()" aria-label="Profili düzenle" title="Profili düzenle">✎</button></div>
   <div class="member-profile-presence" id="memberProfilePresence" hidden></div>
   <div class="profile-gallery-wrap"><div class="profile-gallery" id="avatarGallery"><button class="gallery-add" type="button" onclick="openAlbumPhotoMenu()" aria-label="Fotoğraf ekle">+</button></div></div>
-  <div class="profile-identity"><div style="min-width:0"><b id="profileName">LOW Üyesi</b><div class="handle" id="profileHint">Profilini görüntülemek ve düzenlemek için profil fotoğrafına dokun.</div></div><span class="pill">AKTİF</span></div>
+  <div class="profile-identity"><div style="min-width:0"><b id="profileName"></b><div class="handle" id="profileHint">Profilini görüntülemek ve düzenlemek için profil fotoğrafına dokun.</div></div><span class="pill">AKTİF</span></div>
   <input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp" hidden onchange="uploadGalleryPhoto(this)">
   <input id="albumFile" type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="uploadGalleryPhoto(this)">
   <input id="cameraFile" type="file" accept="image/*" capture="user" hidden onchange="uploadGalleryPhoto(this)">
@@ -342,7 +342,7 @@ body.is-authenticated .bottom-nav{display:flex}
   </div>
 </section><div id="profileBio" style="display:none;color:var(--muted);font-size:13px;line-height:1.5;margin:4px 0 14px"></div>
   <section class="profile-public-info" aria-label="Üye bilgileri">
-    <div class="profile-name-line"><strong id="publicNickname">LOW Üyesi</strong><span class="gender-mark" id="publicGender" hidden></span><span class="vip-mark" id="publicVip">♛ VIP 0</span></div>
+    <div class="profile-name-line"><strong id="publicNickname"></strong><span class="gender-mark" id="publicGender" hidden></span><span class="vip-mark" id="publicVip">♛ VIP 0</span></div>
     <p class="profile-about" id="publicBio" hidden></p>
     <div class="profile-facts"><div class="profile-fact"><span>🆔</span><b class="profile-id" id="publicId">LOW-00000000</b></div><div class="profile-fact"><span>📏</span><b id="publicHeight">—</b></div><div class="profile-fact"><span>⚖️</span><b id="publicWeight">—</b></div><div class="profile-fact"><span>🌍</span><b id="publicNationality">—</b></div><div class="profile-fact"><span>🎂</span><b id="publicBirthday">—</b></div><div class="profile-fact"><span>♈</span><b id="publicZodiac">—</b></div></div>
   </section>
@@ -680,7 +680,7 @@ async function uploadSpecialAlbumPhotos(input){
 }
 function renderPublicProfile(user,name,bio,details){
   const d=details||{},gender=$("publicGender"),vip=Math.max(0,Math.min(5,Number(d.vip_level)||0));
-  $("publicNickname").textContent=name||"LOW Üyesi";
+  $("publicNickname").textContent=name||"";
   gender.hidden=!d.gender;gender.textContent=d.gender==="female"?"♀ Bayan":"♂ Bay";gender.classList.toggle("female",d.gender==="female");
   $("publicVip").textContent="♛ VIP "+vip;
   $("publicBio").textContent=bio||"";$("publicBio").hidden=!bio;
@@ -709,13 +709,13 @@ async function openMemberProfile(userId){
     const {data:person,error}=await client.from("profiles").select("id,username,display_name,bio,avatar_url,gender,birthday,country,city,last_seen_at").eq("id",userId).maybeSingle();
     if(error)throw error;if(!person)throw new Error("Bu kullanıcının profili bulunamadı.");
     if(viewingMemberProfileId!==userId)return;
-    const name=person.display_name||person.username||"LOW Üyesi";
+    const name=person.display_name||person.username||"";
     const nameEl=$("profileName");nameEl.textContent=name;
     const flag=document.createElement("span");flag.className="member-country-flag";flag.textContent=countryFlag(person.country);
     flag.setAttribute("aria-label",person.country?"Ülke: "+person.country:"Ülke belirtilmemiş");
     flag.title=person.country||"Ülke belirtilmemiş";
     nameEl.appendChild(flag);
-    $("profileHint").textContent=person.username?"@"+person.username:"LOW üyesi";
+    $("profileHint").textContent=person.username?"@"+person.username:"";
     const profileIdentity=$("profileName").closest(".profile-identity");
     const verification=document.createElement("div");
     const complete=!!(person.avatar_url&&person.display_name&&person.username&&person.bio&&person.gender&&person.birthday&&person.country&&person.city);
