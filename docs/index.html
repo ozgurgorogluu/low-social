@@ -1761,7 +1761,7 @@ async function lowRenderListeners(){
 function lowSubscribeRoomChat(roomId){
   if(lowRoomChatChannel){client.removeChannel(lowRoomChatChannel);lowRoomChatChannel=null;}
   lowRoomChatChannel=client.channel("low-room-chat-"+roomId)
-    .on("postgres_changes",{event:"INSERT",schema:"public",table:"room_messages",filter:"room_id=eq."+roomId},payload=>lowAppendRoomMessage(payload.new))
+    .on("postgres_changes",{event:"INSERT",schema:"public",table:"room_messages",filter:"room_id=eq."+roomId},async payload=>{const {data}=await client.from("room_messages").select("id,room_id,sender_id,body,created_at,profiles(display_name,username,avatar_url)").eq("id",payload.new.id).maybeSingle();if(data)lowAppendRoomMessage(data);})
     .subscribe();
 }
 async function lowLoadRoomMessages(){
