@@ -1189,7 +1189,7 @@ async function openMemberProfile(userId,options={}){
   $("profileHint").textContent="";$("profileBio").style.display="none";
   $("specialAlbumsList").textContent="";
   try{
-    const {data:person,error}=await client.from("profiles").select("id,username,display_name,bio,avatar_url,gender,birthday,country,city,last_seen_at").eq("id",userId).maybeSingle();
+    const {data:person,error}=await client.from("profiles").select("id,username,display_name,bio,avatar_url,gender,birthday,country,city,last_seen_at,vip_level").eq("id",userId).maybeSingle();
     if(error)throw error;if(!person)throw new Error("Bu kullanıcının profili bulunamadı.");
     if(viewingMemberProfileId!==userId)return;
     client.from("profile_visits").insert({visitor_id:currentUser.id,visited_user_id:userId}).then(({error:visitError})=>{if(visitError)console.warn("Profil ziyareti kaydedilemedi:",visitError);});
@@ -1212,7 +1212,7 @@ async function openMemberProfile(userId,options={}){
     const presence=$("memberProfilePresence");profileIdentity.after(presence);
     $("avatarGallery").replaceChildren();setAvatar(person.avatar_url,name);updateMemberProfilePresence(person.last_seen_at);await loadMemberAvatarGallery(userId,person.avatar_url);
     $("profileBio").textContent=person.bio||"";$("profileBio").style.display=person.bio?"block":"none";
-    renderPublicProfile({id:person.id},name,person.bio||"",{gender:person.gender,birthday:person.birthday,country:person.country,city:person.city,nationality:person.country});
+    renderPublicProfile({id:person.id},name,person.bio||"",{gender:person.gender,birthday:person.birthday,country:person.country,city:person.city,nationality:person.country,vip_level:person.vip_level});
     $("publicHeight").textContent="Belirtilmedi";$("publicWeight").textContent="Belirtilmedi";
     $("publicNationality").textContent=[person.country,person.city].filter(Boolean).join(" · ")||"Konum belirtilmedi";
     $("specialAlbumsSection").style.display="block";
@@ -2615,7 +2615,7 @@ async function openChat(friend,options={}){
   updateChatInlinePresence(friend.last_seen_at);
   let chatProfile=null;
   try{
-    const {data:loadedChatProfile,error:chatProfileError}=await client.from("profiles").select("gender,birthday,country,city,last_seen_at,avatar_url").eq("id",friend.id).maybeSingle();
+    const {data:loadedChatProfile,error:chatProfileError}=await client.from("profiles").select("gender,birthday,country,city,last_seen_at,avatar_url,vip_level").eq("id",friend.id).maybeSingle();
     if(chatProfileError)throw chatProfileError;
     chatProfile=loadedChatProfile;
     updateChatInlinePresence(chatProfile?.last_seen_at||friend.last_seen_at);
@@ -3649,7 +3649,7 @@ async function lowLoadProfileVisitors(){
  if(!list||!currentUser)return;
  list.innerHTML='<div class="profile-visitors-empty">Ziyaretçiler yükleniyor…</div>';
  try{
-  const {data,error}=await client.from("profile_visits").select("id,visited_at,visitor:profiles!profile_visits_visitor_id_fkey(id,username,display_name,avatar_url,gender,birthday)").eq("visited_user_id",currentUser.id).order("visited_at",{ascending:false}).limit(100);
+  const {data,error}=await client.from("profile_visits").select("id,visited_at,visitor:profiles!profile_visits_visitor_id_fkey(id,username,display_name,avatar_url,gender,birthday,vip_level)").eq("visited_user_id",currentUser.id).order("visited_at",{ascending:false}).limit(100);
   if(error)throw error;
   if(!data||!data.length){list.innerHTML='<div class="profile-visitors-empty"><span>👀</span><strong>Henüz ziyaretçi yok</strong><small>Profilini ziyaret eden kişiler burada görünecek.</small></div>';return;}
   list.replaceChildren();
@@ -3671,6 +3671,7 @@ async function lowLoadProfileVisitors(){
    let ageValue=null;
    if(person.birthday){const birth=new Date(person.birthday+"T12:00:00");if(!Number.isNaN(birth.getTime())){const now=new Date();let age=now.getFullYear()-birth.getFullYear();if(now.getMonth()<birth.getMonth()||(now.getMonth()===birth.getMonth()&&now.getDate()<birth.getDate()))age--;if(age>=0)ageValue=age;}}
    if(female||male){const genderBadge=document.createElement("span");genderBadge.className="profile-visitor-gender "+(female?"female":"male");genderBadge.textContent=(female?"♀":"♂")+(ageValue!==null?" "+ageValue:"");nameLine.append(genderBadge);}
+   const vipLevel=Math.max(0,Math.min(5,Number(person.vip_level)||0));if(vipLevel>0){const vipBadge=document.createElement("span");vipBadge.className="profile-visitor-vip";vipBadge.textContent="♛ VIP "+vipLevel;nameLine.append(vipBadge);}
    
    const handle=document.createElement("small");handle.textContent=person.username?"@"+person.username:"";
    info.append(nameLine);if(handle.textContent)info.append(handle);row.append(avatar,info);list.append(row);
