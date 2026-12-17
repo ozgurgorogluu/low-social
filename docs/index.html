@@ -1682,6 +1682,7 @@ function submitLowRoomCreate(event){
   event.preventDefault();
   const form=$("lowRoomCreateForm");
   if(!form||!form.reportValidity())return;
+  if(!lowRoomCroppedFile){showMessage("Oda oluşturmak için mutlaka kare formatında bir fotoğraf eklemelisin.",true);return;}
   if(!window.currentUser){showMessage("Oda oluşturmak için önce giriş yapmalısın.",true);navigate("home");return;}
   const data=Object.fromEntries(new FormData(form).entries());
   const button=form.querySelector('button[type="submit"]');
