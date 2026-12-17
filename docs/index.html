@@ -401,6 +401,12 @@ body.is-authenticated .bottom-nav[hidden],
 .profile-visitor-avatar img{width:100%;height:100%;object-fit:cover;display:block}
 .profile-visitor-when{position:absolute;top:0;left:0;right:0;padding:8px 7px 18px;background:linear-gradient(180deg,rgba(8,6,15,.88),rgba(8,6,15,.58),transparent);color:#fff;font-size:10px;font-weight:750;line-height:1.25;text-align:left;text-shadow:0 1px 3px #000;z-index:1}
 .profile-visitor-info{min-width:0;display:flex;flex-direction:column;gap:4px;padding:10px 4px 3px}
+.profile-visitor-name-line{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
+.profile-visitor-name-line strong{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.profile-visitor-gender{display:inline-flex;align-items:center;justify-content:center;gap:3px;flex:0 0 auto;padding:3px 6px;border-radius:8px;font-size:10px;font-weight:850;line-height:1}
+.profile-visitor-gender.female{background:rgba(255,145,202,.16);color:#ff91ca}
+.profile-visitor-gender.male{background:rgba(134,202,255,.16);color:#86caff}
+.profile-visitor-vip{display:inline-flex;align-items:center;gap:3px;flex:0 0 auto;padding:3px 6px;border-radius:8px;background:linear-gradient(110deg,#493016,#765020);border:1px solid #d9a64b66;color:#ffd98a;font-size:9px;font-weight:850;line-height:1}
 .profile-visitor-info strong{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .profile-visitor-info small,.profile-visitor-time{font-size:10px;color:#a99eb8}
 .profile-visitor-time{white-space:normal;padding:0 4px 7px}
@@ -3643,7 +3649,7 @@ async function lowLoadProfileVisitors(){
  if(!list||!currentUser)return;
  list.innerHTML='<div class="profile-visitors-empty">Ziyaretçiler yükleniyor…</div>';
  try{
-  const {data,error}=await client.from("profile_visits").select("id,visited_at,visitor:profiles!profile_visits_visitor_id_fkey(id,username,display_name,avatar_url)").eq("visited_user_id",currentUser.id).order("visited_at",{ascending:false}).limit(100);
+  const {data,error}=await client.from("profile_visits").select("id,visited_at,visitor:profiles!profile_visits_visitor_id_fkey(id,username,display_name,avatar_url,gender,birthday,vip_level)").eq("visited_user_id",currentUser.id).order("visited_at",{ascending:false}).limit(100);
   if(error)throw error;
   if(!data||!data.length){list.innerHTML='<div class="profile-visitors-empty"><span>👀</span><strong>Henüz ziyaretçi yok</strong><small>Profilini ziyaret eden kişiler burada görünecek.</small></div>';return;}
   list.replaceChildren();
@@ -3657,9 +3663,18 @@ async function lowLoadProfileVisitors(){
    let ago;if(mins<1)ago="az önce";else if(mins<60)ago=mins+" dakika önce";else if(hours<24)ago=hours+" saat önce";else if(days<30)ago=days+" gün önce";else if(months<12)ago=months+" ay önce";else ago=years+" yıl önce";
    const when=document.createElement("span");when.className="profile-visitor-when";when.textContent="Sizi "+ago+" ziyaret etti";avatar.append(when);
    const info=document.createElement("span");info.className="profile-visitor-info";
-   const name=document.createElement("strong");name.textContent=person.display_name||person.username||"LOW Üyesi";
-   const handle=document.createElement("small");handle.textContent=person.username?"@"+person.username:"LOW üyesi";
-   info.append(name,handle);row.append(avatar,info);list.append(row);
+   const nameLine=document.createElement("span");nameLine.className="profile-visitor-name-line";
+   const name=document.createElement("strong");name.textContent=person.display_name||person.username||"";
+   nameLine.append(name);
+   const gender=String(person.gender||"").trim().toLocaleLowerCase("tr-TR");
+   const female=["kadın","kadin","female","f","bayan"].includes(gender),male=["erkek","male","m","bay"].includes(gender);
+   let ageValue=null;
+   if(person.birthday){const birth=new Date(person.birthday+"T12:00:00");if(!Number.isNaN(birth.getTime())){const now=new Date();let age=now.getFullYear()-birth.getFullYear();if(now.getMonth()<birth.getMonth()||(now.getMonth()===birth.getMonth()&&now.getDate()<birth.getDate()))age--;if(age>=0)ageValue=age;}}
+   if(female||male){const genderBadge=document.createElement("span");genderBadge.className="profile-visitor-gender "+(female?"female":"male");genderBadge.textContent=(female?"♀":"♂")+(ageValue!==null?" "+ageValue:"");nameLine.append(genderBadge);}
+   const vipLevel=Math.max(0,Math.min(5,Number(person.vip_level)||0));
+   if(vipLevel>0){const vip=document.createElement("span");vip.className="profile-visitor-vip";vip.textContent="♛ VIP "+vipLevel;nameLine.append(vip);}
+   const handle=document.createElement("small");handle.textContent=person.username?"@"+person.username:"";
+   info.append(nameLine);if(handle.textContent)info.append(handle);row.append(avatar,info);list.append(row);
   });
  }catch(error){console.error("Profil ziyaretçileri yüklenemedi:",error);list.innerHTML='<div class="profile-visitors-empty">Ziyaretçiler şu anda yüklenemedi. Tekrar deneyebilirsin.</div>';}
 }
