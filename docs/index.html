@@ -1722,11 +1722,11 @@ async function lowLoadRooms(){
     const safeTitle=lowEscapeRoomText(room.title);
     const category=String(room.category||room.topic||"Sohbet");
     const categoryThemes={
-      "Sohbet":{emoji:"💬",theme:"chat"},
-      "Müzik":{emoji:"🎵",theme:"music"},
-      "Tanışma":{emoji:"💗",theme:"meet"},
-      "Oyun":{emoji:"🎮",theme:"game"},
-      "Diğer":{emoji:"✨",theme:"other"}
+      "Sohbet":{emoji:"▤",theme:"chat"},
+      "Müzik":{emoji:"♫",theme:"music"},
+      "Tanışma":{emoji:"♡",theme:"meet"},
+      "Oyun":{emoji:"✦",theme:"game"},
+      "Diğer":{emoji:"✧",theme:"other"}
     };
     const categoryStyle=categoryThemes[category]||{emoji:"🎙",theme:"other"};
     const safeCategory=lowEscapeRoomText(category);
@@ -4185,6 +4185,21 @@ body.low-chat-keyboard-open #messagesPage.chat-active #chatView .chat-compose{
 .low-language-page{padding:8px 2px 28px}.low-language-head{display:grid;grid-template-columns:42px 1fr 42px;align-items:center;min-height:48px;border-bottom:1px solid rgba(255,255,255,.08);padding-bottom:12px}.low-language-head button{width:40px;height:40px;border:1px solid var(--line);border-radius:12px;background:#21182f;color:#ead9ff;font-size:27px;line-height:1}.low-language-head h1{margin:0;text-align:center;font-size:19px}.low-language-help{color:var(--muted);font-size:12px;line-height:1.6;margin:18px 2px}.low-language-options{display:flex;flex-direction:column}.low-language-options button{display:flex;align-items:center;gap:13px;width:100%;min-height:59px;padding:10px 12px;border:0;border-bottom:1px solid rgba(255,255,255,.075);background:transparent;color:#fff;text-align:left}.low-language-options button>span{font-size:22px;width:30px}.low-language-options button b{font-size:14px;font-weight:700}.low-language-options button i{width:19px;height:19px;border:1.5px solid #766887;border-radius:50%;margin-left:auto;position:relative}.low-language-options button.selected i{border-color:#bd8cff;background:#a56cff}.low-language-options button.selected i:after{content:"";position:absolute;inset:4px;border-radius:50%;background:#fff}.low-language-confirm{margin-top:24px}.low-language-current{text-align:center;color:var(--muted);font-size:11px;margin-top:12px}
 
 .low-chat-settings-page{padding:8px 2px 28px}.low-chat-settings-head{display:grid;grid-template-columns:42px 1fr 42px;align-items:center;min-height:48px;border-bottom:1px solid rgba(255,255,255,.08);padding-bottom:12px}.low-chat-settings-head button{width:40px;height:40px;border:1px solid var(--line);border-radius:12px;background:#21182f;color:#ead9ff;font-size:27px;line-height:1}.low-chat-settings-head h1{margin:0;text-align:center;font-size:18px}.low-chat-gender-setting{display:flex;align-items:center;gap:14px;padding:20px 3px;border-bottom:1px solid rgba(255,255,255,.075)}.low-chat-gender-setting-copy{flex:1;min-width:0}.low-chat-gender-setting-copy b{display:block;font-size:14px;line-height:1.45}.low-chat-gender-setting-copy p{font-size:11px;line-height:1.65;color:var(--muted);margin:8px 0 0}.low-setting-switch{width:48px;height:28px;flex:0 0 48px;border:0;border-radius:20px;background:#51485e;padding:3px;display:flex;align-items:center;justify-content:flex-start}.low-setting-switch i{width:22px;height:22px;border-radius:50%;background:#fff;display:block;transition:transform .18s}.low-setting-switch[aria-checked="true"]{background:#8f50d2;justify-content:flex-end}
+
+/* Oda kartlarında kategori ikonu ve adı, kartın kategori rengiyle aynı olsun */
+#lowLiveRooms .low-live-room-category{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  color:var(--room-accent)!important;
+  background:var(--room-accent-bg)!important;
+  border:1px solid var(--room-accent-border)!important;
+  font-weight:900;letter-spacing:.1px;
+}
+#lowLiveRooms .low-room-chat{--room-accent:#397b50;--room-accent-bg:rgba(57,123,80,.13);--room-accent-border:rgba(57,123,80,.28)}
+#lowLiveRooms .low-room-music{--room-accent:#76509b;--room-accent-bg:rgba(118,80,155,.13);--room-accent-border:rgba(118,80,155,.28)}
+#lowLiveRooms .low-room-meet{--room-accent:#ad4e70;--room-accent-bg:rgba(173,78,112,.13);--room-accent-border:rgba(173,78,112,.28)}
+#lowLiveRooms .low-room-game{--room-accent:#426f9e;--room-accent-bg:rgba(66,111,158,.13);--room-accent-border:rgba(66,111,158,.28)}
+#lowLiveRooms .low-room-other{--room-accent:#92702c;--room-accent-bg:rgba(146,112,44,.13);--room-accent-border:rgba(146,112,44,.28)}
+#lowLiveRooms .low-live-room-category{font-size:11px}
 </style>
 <script id="low-message-actions">
 let chatMessageCache=new Map(),chatReactionCache=new Map(),chatReplyToMessage=null;
