@@ -739,10 +739,43 @@ async function openMemberProfile(userId){
     renderPublicProfile({id:person.id},name,person.bio||"",{gender:person.gender,birthday:person.birthday,country:person.country,city:person.city,nationality:person.country});
     $("publicHeight").textContent="Belirtilmedi";$("publicWeight").textContent="Belirtilmedi";
     $("publicNationality").textContent=[person.country,person.city].filter(Boolean).join(" · ")||"Konum belirtilmedi";
-    $("specialAlbumsSection").style.display="none";
+    $("specialAlbumsSection").style.display="block";
+    await loadMemberSpecialAlbums(userId);
     activeMemberProfile=person;
     await refreshMemberProfileActions(person);
   }catch(error){$("profileName").textContent="Profil açılamadı";$("profileHint").textContent=error.message||"Bir hata oluştu.";$("publicNickname").textContent="";}
+}
+async function loadMemberSpecialAlbums(ownerId){
+ const section=$("specialAlbumsSection"),list=$("specialAlbumsList");
+ if(!section||!list)return;
+ section.style.display="block";
+ list.className="special-albums-grid";
+ list.replaceChildren();
+ const {data:albums,error}=await client.from("special_albums").select("id,owner_id,title,created_at").eq("owner_id",ownerId).order("created_at",{ascending:false});
+ if(error){list.className="special-albums-grid empty-state";list.textContent="Özel albümler şu anda görüntülenemiyor.";return;}
+ if(!albums?.length){list.className="special-albums-grid empty-state";list.textContent="Bu kullanıcı henüz albüm eklememiş. Albümü boş.";return;}
+ for(const album of albums){
+  const card=document.createElement("article");card.className="special-album-card";
+  const head=document.createElement("div");head.className="special-album-open";head.textContent=album.title||"Özel Albüm";
+  const detail=document.createElement("div");detail.className="special-album-detail";detail.hidden=false;
+  const {data:items,error:photoError}=await client.from("special_album_photos").select("id,preview_path,created_at").eq("album_id",album.id).order("created_at",{ascending:false});
+  if(photoError){const msg=document.createElement("small");msg.textContent="Albüm fotoğrafları yüklenemedi.";detail.appendChild(msg);}
+  else if(!items?.length){const msg=document.createElement("div");msg.className="empty-state";msg.textContent="Bu albüm henüz boş.";detail.appendChild(msg);}
+  else for(const item of items){
+   const img=document.createElement("img");img.alt="Özel albüm fotoğrafı";
+   img.src=client.storage.from("special-album-previews").getPublicUrl(item.preview_path).data.publicUrl;
+   img.className="blurred";
+   const {data:original}=await client.from("special_album_originals").select("original_path").eq("photo_id",item.id).maybeSingle();
+   if(original?.original_path){
+    const signed=await client.storage.from("special-album-originals").createSignedUrl(original.original_path,3600);
+    if(!signed.error&&signed.data?.signedUrl){img.src=signed.data.signedUrl;img.classList.remove("blurred");}
+   }
+   img.onclick=()=>{if(img.src)window.open(img.src,"_blank","noopener");};
+   detail.appendChild(img);
+  }
+  const count=document.createElement("small");count.textContent=(items||[]).length+" fotoğraf";
+  card.append(head,detail,count);list.appendChild(card);
+ }
 }
 async function loadMemberAvatarGallery(userId,mainAvatarUrl){
   const gallery=$("memberOtherPhotos");if(!gallery)return;gallery.replaceChildren();
@@ -1817,6 +1850,13 @@ client.auth.getSession().then(({ data, error }) => {
 
 
 <style id="member-country-flag-visibility-fix">
+#profile.viewing-member #specialAlbumsSection{display:block!important}
+#profile.viewing-member #createSpecialAlbumBtn,#profile.viewing-member #specialAlbumPhotoInput,#profile.viewing-member #specialAlbumToast,#profile.viewing-member .special-album-actions,#profile.viewing-member .special-photo-delete,#profile.viewing-member .special-album-add-tile{display:none!important}
+#profile.viewing-member .special-album-detail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;overflow:visible}
+#profile.viewing-member .special-album-detail img{width:100%;height:140px;object-fit:cover;border-radius:8px;cursor:zoom-in}
+#profile.viewing-member .special-album-detail img.blurred{filter:blur(8px);transform:scale(.98)}
+#profile.viewing-member .special-album-card>small{display:block;color:var(--muted);font-size:10px;margin:8px 10px}
+
 #profile.viewing-member .profile-identity{display:flex!important;visibility:visible!important;opacity:1!important}
 #profile.viewing-member .profile-identity>div{display:flex!important;visibility:visible!important;align-items:center;flex-wrap:wrap;gap:7px}
 #profile.viewing-member #profileName{display:inline-flex!important;visibility:visible!important;align-items:center;gap:6px}
