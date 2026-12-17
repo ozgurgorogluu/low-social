@@ -2224,10 +2224,10 @@ body .member-profile-actions.member-actions-floating button{min-height:42px}
 <style id="chat-profile-photos-style">
 #chatView .chat-profile-photos{margin:0 0 12px;padding:0 2px}
 #chatView .chat-profile-photos-title{margin:0 0 8px;color:#d9cce8;font-size:12px;font-weight:800}
-#chatView .chat-profile-photos-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
-#chatView .chat-profile-photo-tile{position:relative;display:block;width:100%;aspect-ratio:1/1;min-width:0;padding:0;overflow:hidden;border:1px solid rgba(255,255,255,.12);border-radius:9px;background:#21182c;cursor:pointer}
+#chatView .chat-profile-photos-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#chatView .chat-profile-photo-tile{position:relative;display:block;width:100%;aspect-ratio:1/1;min-width:0;padding:0;overflow:hidden;border:1px solid rgba(255,255,255,.12);border-radius:9px;background:#21182c}
 #chatView .chat-profile-photo-tile img{display:block;width:100%;height:100%;object-fit:cover}
 #chatView .chat-profile-photo-tile.selected{border:2px solid #d9a64b}
 #chatView 
-@media(max-width:360px){#chatView .chat-profile-photos-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:360px){#chatView .chat-profile-photos-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
 </style>
