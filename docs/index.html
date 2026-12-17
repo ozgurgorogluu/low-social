@@ -1594,7 +1594,7 @@ async function openMemberProfile(userId,options={}){
   if(!["discover","rooms","messages","me","friends","profile","home","editPage","following","followers","favorites","visitorsPage"].includes(profileReturnRoute)||profileReturnRoute==="profile")profileReturnRoute="friends";
   const back=$("memberProfileBack");back.hidden=false;
   $("profile").classList.add("viewing-member");$("profile").classList.remove("editing");$("editPage").classList.remove("open");
-  navigate("profile",{memberId:userId,returnRoute:profileReturnRoute,fromHistory:!!options.fromHistory});
+  if(options.roomSheet){document.body.classList.add("low-room-member-profile-open");$("profile").classList.add("low-room-member-profile-sheet");}else{navigate("profile",{memberId:userId,returnRoute:profileReturnRoute,fromHistory:!!options.fromHistory});}
   mountMemberActionBar();
   viewingMemberProfileId=userId;
   $("profileName").textContent="Profil yükleniyor…";$("publicNickname").textContent="Profil yükleniyor…";
@@ -1714,6 +1714,7 @@ function restoreMemberActionBar(){
   bar._returnMarker=null;
 }
 function closeMemberProfile(){
+  if(document.body.classList.contains("low-room-member-profile-open")){restoreMemberActionBar();viewingMemberProfileId=null;activeMemberProfile=null;$("profile").classList.remove("viewing-member","low-room-member-profile-sheet");$("memberProfileBack").hidden=true;$("specialAlbumsSection").style.display="";document.body.classList.remove("low-room-member-profile-open");return;}
   if(history.state?.lowMemberId){history.back();return;}
   restoreMemberActionBar();
   viewingMemberProfileId=null;activeMemberProfile=null;$("profile").classList.remove("viewing-member");$("memberProfileBack").hidden=true;$("specialAlbumsSection").style.display="";
@@ -2082,7 +2083,7 @@ function lowRenderRoomMembersRows(members){
     const safeId=lowEscapeRoomText(m.id);
     return '<button type="button" class="low-room-member-row" data-member-search="'+lowEscapeRoomText([name,p.username,p.gender,p.city,p.country].filter(Boolean).join(" "))+'" data-member-id="'+safeId+'"><span class="low-room-member-avatar">'+avatar+'</span><span class="low-room-member-main"><span class="low-room-member-name">'+lowEscapeRoomText(name)+'</span><span class="low-room-member-facts">'+gender+vip+(small?'<span class="low-room-member-subfact">'+lowEscapeRoomText(small)+'</span>':"")+'</span><span class="low-room-member-status '+statusClass+'">'+lowEscapeRoomText(status)+'</span></span></button>';
   }).join("");
-  list.querySelectorAll(".low-room-member-row").forEach(row=>row.addEventListener("click",()=>{const id=row.dataset.memberId;if(id){lowCloseRoomMembersSheet();openMemberProfile(id);}}));
+  list.querySelectorAll(".low-room-member-row").forEach(row=>row.addEventListener("click",()=>{const id=row.dataset.memberId;if(id){openMemberProfile(id,{roomSheet:true});}}));
 }
 
 async function lowRenderRoomDetailsMembers(){
@@ -4710,4 +4711,12 @@ body.low-room-members-open{overflow:hidden}
 .low-room-member-status.online{color:#65e8a0}
 .low-room-member-status.offline{color:#b8a9ca}
 .low-room-members-empty{padding:18px 3px;color:#b8a9ca;font-size:13px}
+</style>
+<style id="low-room-member-profile-half-sheet">
+body.low-room-member-profile-open{overflow:hidden}
+#profile.low-room-member-profile-sheet{display:block!important;visibility:visible!important;position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;width:min(100%,560px)!important;height:50dvh!important;max-height:50dvh!important;margin:0 auto!important;z-index:12070!important;overflow-y:auto!important;overscroll-behavior:contain!important;padding:12px 14px calc(18px + env(safe-area-inset-bottom))!important;background:linear-gradient(160deg,#211832,#100d19)!important;border:1px solid #59436f!important;border-bottom:0!important;border-radius:24px 24px 0 0!important;box-shadow:0 -18px 60px #000c!important;animation:lowMemberProfileRise .24s ease-out}
+#profile.low-room-member-profile-sheet .member-profile-back{position:sticky!important;top:0!important;z-index:20!important;background:#211832!important;padding:4px 0 10px!important}
+#profile.low-room-member-profile-sheet .profile-photo-stage{height:150px!important;min-height:150px!important}
+#profile.low-room-member-profile-sheet .profile-card{margin:0!important}
+@keyframes lowMemberProfileRise{from{transform:translateY(35px);opacity:.6}to{transform:translateY(0);opacity:1}}
 </style>
