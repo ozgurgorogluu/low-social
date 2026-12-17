@@ -338,6 +338,47 @@ body.is-authenticated .bottom-nav[hidden],
   #chatView .chat-emoji-picker{height:230px!important;max-height:38dvh!important}
   #chatView.emoji-open .chat-compose{bottom:calc(230px + env(safe-area-inset-bottom,0px))!important}
 }
+
+/* LOW Odalar keşif ekranı */
+.low-rooms-page{padding-top:25px!important}
+.low-rooms-top{display:flex;align-items:center;justify-content:space-between;padding:8px 2px 22px}
+.low-rooms-top h1{font-size:30px;letter-spacing:-1px;margin:9px 0 5px}
+.low-rooms-top p{font-size:12px;line-height:1.5;color:var(--muted);margin:0;max-width:265px}
+.low-rooms-top-icon{width:54px;height:54px;border-radius:19px;display:grid;place-items:center;font-size:27px;color:#f1d9ff;background:linear-gradient(145deg,#a75be7,#512c87);box-shadow:0 8px 30px #9b5cff38}
+.low-room-search{display:flex;align-items:center;gap:12px;padding:13px 15px;border-radius:16px;background:#171222;border:1px solid rgba(190,160,255,.14);color:#d8c6ed}
+.low-room-search>span:first-child{font-size:25px;color:#c99cff}
+.low-room-search b,.low-room-search small{display:block}
+.low-room-search b{font-size:12px}.low-room-search small{font-size:10px;color:var(--muted);margin-top:3px}
+.low-room-search-arrow{margin-left:auto;font-size:23px;color:#8e7da5}
+.low-room-categories{display:flex;gap:8px;overflow-x:auto;white-space:nowrap;padding:17px 0 23px;scrollbar-width:none}
+.low-room-categories::-webkit-scrollbar{display:none}
+.low-room-categories span{font-size:11px;font-weight:750;color:#b9aec8;background:#171321;border:1px solid rgba(190,160,255,.12);padding:10px 13px;border-radius:30px}
+.low-room-categories span.selected{color:#f1e3ff;background:#3b2455;border-color:#8c5ac0}
+.low-room-section-head{display:flex;align-items:center;justify-content:space-between;margin:0 1px 13px}
+.low-room-section-head h2{font-size:17px;margin:0 0 4px;letter-spacing:-.3px}
+.low-room-section-head p{font-size:10px;color:var(--muted);margin:0}
+.low-room-live-dot{font-size:9px;font-weight:850;letter-spacing:1px;color:#ff8db2}
+.low-room-live-dot:first-letter{color:#ff5c91}
+.low-room-empty{padding:24px 18px 22px;text-align:center;border-radius:21px;background:radial-gradient(ellipse at 50% 0%,#633b8560,transparent 68%),linear-gradient(145deg,#1b1527,#110e19);border:1px solid rgba(190,160,255,.13)}
+.low-room-empty-art{width:84px;height:76px;margin:0 auto 14px;position:relative;display:grid;place-items:center}
+.low-room-empty-art span{width:62px;height:62px;border-radius:22px;display:grid;place-items:center;font-size:29px;background:linear-gradient(145deg,#b66bf1,#56318a);box-shadow:0 9px 32px #a55ce955}
+.low-room-empty-art i{position:absolute;font-style:normal;color:#e1b8ff}
+.low-room-empty-art i:nth-child(2){right:0;top:5px;font-size:17px}.low-room-empty-art i:nth-child(3){left:0;bottom:4px;font-size:20px}
+.low-room-empty h3{font-size:15px;margin:0 0 7px}
+.low-room-empty p{font-size:11px;line-height:1.6;color:var(--muted);margin:0 auto;max-width:255px}
+.low-room-create{display:flex;align-items:center;gap:12px;margin:15px 0 27px;padding:14px;border-radius:17px;background:linear-gradient(105deg,#392451,#21172f);border:1px solid rgba(197,145,255,.25)}
+.low-room-create-icon{width:39px;height:39px;border-radius:13px;display:grid;place-items:center;background:#9c59d7;color:white;font-size:25px}
+.low-room-create b,.low-room-create small{display:block}
+.low-room-create b{font-size:12px}.low-room-create small{font-size:10px;color:#b9a9ca;margin-top:4px;line-height:1.4}
+.low-room-create>span{margin-left:auto;font-size:23px;color:#cba5f0}
+.low-room-coming-head{margin-bottom:12px}
+.low-room-types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.low-room-types>div{min-width:0;padding:13px 9px;border-radius:16px;background:#15111f;border:1px solid rgba(190,160,255,.11)}
+.low-room-type-icon{width:35px;height:35px;border-radius:12px;display:grid;place-items:center;font-size:18px;margin-bottom:10px}
+.low-room-type-icon.voice{background:#42265e}.low-room-type-icon.music{background:#50304d}.low-room-type-icon.game{background:#263c5a}
+.low-room-types b,.low-room-types small{display:block}
+.low-room-types b{font-size:10px;white-space:nowrap}.low-room-types small{font-size:9px;line-height:1.4;color:var(--muted);margin-top:4px}
+
 </style>
 <style id="chat-gift-wallet-style">
 #chatView .chat-gift-button{font-size:21px;background:linear-gradient(145deg,#3b2857,#251936);border:1px solid #8b63b9!important}
@@ -705,9 +746,30 @@ body.is-authenticated .bottom-nav[hidden],
   <div class="standalone-head people-page-head"><button type="button" onclick="navigate('home')">‹</button><div><h1>Kişiler</h1></div></div>
   <div class="card" id="friendsPageCard"><div class="social-panel" id="friendsPanel"><h2 class="social-heading">Arkadaşlarını bul</h2><div class="search-input-wrap"><input id="friendSearch" type="search" placeholder="ID numarası / kullanıcı adı ile ara" oninput="searchPeople()" autocomplete="off"></div><div id="searchResults" aria-live="polite"></div><div class="section-label">GELEN İSTEKLER</div><div id="incomingRequests" class="empty-state">Yükleniyor…</div><div class="section-label">ARKADAŞLARIM <span id="friendCountPill">0</span></div><div id="myFriends" class="empty-state">Yükleniyor…</div></div></div>
 </section>
-<section id="roomsPage" class="screen standalone-page">
-  <div class="standalone-head"><div><div class="tag">LOW SOCIAL / CANLI</div><h1>Odalar</h1><p>Topluluğunla sesli ve görüntülü buluşma alanları.</p></div></div>
-  <div class="feed-empty"><div class="feed-orb">🎙</div><h3>Odalar çok yakında</h3><p>Canlı sesli ve görüntülü odalar üzerinde çalışıyoruz. Hazır olduğunda burada seni bekliyor olacak.</p></div>
+<section id="roomsPage" class="screen standalone-page low-rooms-page">
+  <div class="low-rooms-top">
+    <div><div class="tag">LOW SOCIAL · CANLI TOPLULUK</div><h1>Odalar</h1><p>İlgi alanına göre insanlarla tanış, sohbete katıl.</p></div>
+    <div class="low-rooms-top-icon">♫</div>
+  </div>
+  <div class="low-room-search"><span>⌕</span><div><b>Oda ara</b><small>İsim veya konuya göre keşfet</small></div><span class="low-room-search-arrow">›</span></div>
+  <div class="low-room-categories" aria-label="Oda kategorileri">
+    <span class="selected">✦ Tümü</span><span>🎙 Sohbet</span><span>♫ Müzik</span><span>♡ Tanışma</span><span>🎮 Oyun</span>
+  </div>
+  <div class="low-room-section-head"><div><h2>Canlı odalar</h2><p>Şu anda devam eden sohbetler</p></div><span class="low-room-live-dot">● CANLI</span></div>
+  <div class="low-room-empty">
+    <div class="low-room-empty-art"><span>🎙</span><i>✦</i><i>♫</i></div>
+    <h3>Henüz canlı oda yok</h3>
+    <p>İlk sohbeti başlatan sen ol. Odalar açıldığında burada anında görünecek.</p>
+  </div>
+  <div class="low-room-create">
+    <div class="low-room-create-icon">＋</div><div><b>Kendi odanı oluştur</b><small>Arkadaşlarını ve topluluğu sohbete davet et.</small></div><span>›</span>
+  </div>
+  <div class="low-room-section-head low-room-coming-head"><div><h2>Oda türleri</h2><p>LOW'da seni neler bekliyor?</p></div></div>
+  <div class="low-room-types">
+    <div><span class="low-room-type-icon voice">🎙</span><b>Sesli sohbet</b><small>Birlikte konuş, tanış.</small></div>
+    <div><span class="low-room-type-icon music">♫</span><b>Müzik odası</b><small>Müzik üzerine buluş.</small></div>
+    <div><span class="low-room-type-icon game">🎮</span><b>Oyun odası</b><small>Eğlenceye katıl.</small></div>
+  </div>
 </section>
 <section id="messagesPage" class="screen standalone-page">
   <div class="standalone-head messages-page-head people-page-head"><button type="button" onclick="navigate('home')" aria-label="Geri">‹</button><h1>Chats</h1><button type="button" class="messages-search-open" onclick="openMessageSearchPage()" aria-label="Ara" title="Ara"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.7"></circle><path d="m16 16 4.2 4.2"></path></svg></button></div>
