@@ -3061,19 +3061,17 @@ body .member-profile-actions.member-actions-floating button{min-height:42px}
 
 
 <style id="chat-keyboard-stable-layout">
-html.low-chat-page-open{overflow:hidden!important;overscroll-behavior:none!important;scroll-behavior:auto!important}
-
-/* iPhone klavyesi açıldığında sohbet ekranı büyüyüp sayfayı kaydırmasın. */
+/* iPhone klavyesinde yalnızca sohbet alanının yüksekliğini güncelle;
+   sayfa genelinde scroll kilidi veya dokunma yakalayıcısı kullanma. */
 #messagesPage.chat-active{position:fixed!important;left:0!important;right:0!important;bottom:auto!important}
 #messagesPage.chat-active #chatView .chat-compose input{
-  font-size:16px!important; /* iOS otomatik yakınlaştırmasını engeller */
+  font-size:16px!important;
   touch-action:manipulation!important;
 }
 #messagesPage.chat-active #chatView .chat-messages{
   overscroll-behavior:contain!important;
   -webkit-overflow-scrolling:touch!important;
 }
-body.low-chat-keyboard-open{overflow:hidden!important;overscroll-behavior:none!important}
 </style>
 <script id="chat-keyboard-viewport-lock">
 (()=>{
@@ -3082,34 +3080,14 @@ body.low-chat-keyboard-open{overflow:hidden!important;overscroll-behavior:none!i
   const input=document.getElementById("chatMessageInput");
   const viewport=window.visualViewport;
   const update=()=>{
-    const active=!!page?.classList.contains("chat-active");
-    root.classList.toggle("low-chat-page-open",active);
-    if(!active){
-      document.body.classList.remove("low-chat-keyboard-open");
-      return;
-    }
+    if(!page?.classList.contains("chat-active"))return;
     const height=viewport?.height||window.innerHeight;
     root.style.setProperty("--low-chat-visual-height",Math.max(180,height)+"px");
-    // iOS VisualViewport.offsetTop kaydırma sırasında değişir. Bunu sayfanın
-    // top değerine bağlamak sohbet ekranını parmak/klavye hareketinde aşağı iter.
     root.style.setProperty("--low-chat-visual-top","0px");
-    document.body.classList.toggle("low-chat-keyboard-open",document.activeElement===input);
   };
   input?.addEventListener("focus",()=>{update();requestAnimationFrame(update);});
-  input?.addEventListener("blur",()=>{document.body.classList.remove("low-chat-keyboard-open");setTimeout(update,80);});
+  input?.addEventListener("blur",()=>{setTimeout(update,80);});
   viewport?.addEventListener("resize",update);
-  // VisualViewport scroll olayı özellikle iOS'ta sayfayı yeniden konumlandırıyordu.
   window.addEventListener("resize",update);
-  document.addEventListener("visibilitychange",update);
-  document.addEventListener("pointerdown",event=>{
-    if(!page?.classList.contains("chat-active"))return;
-    if(document.activeElement!==input)return;
-    const target=event.target;
-    if(target===input||target?.closest?.("#chatComposeForm"))return;
-    input.blur();
-  },true);
-  const observer=new MutationObserver(update);
-  if(page)observer.observe(page,{attributes:true,attributeFilter:["class"]});
-  update();
 })();
 </script>
