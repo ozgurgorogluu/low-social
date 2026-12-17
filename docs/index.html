@@ -441,6 +441,7 @@ body.is-authenticated .bottom-nav[hidden],
 .low-room-types b,.low-room-types small{display:block}
 .low-room-types b{font-size:10px;white-space:nowrap}.low-room-types small{font-size:9px;line-height:1.4;color:var(--muted);margin-top:4px}
 
+.low-room-cover-picker{display:flex;flex-direction:column;align-items:center;gap:9px;padding:12px 0 17px}.low-room-cover-button{width:112px;height:112px;border:1px dashed #a879dc;border-radius:16px;background:linear-gradient(145deg,#21172f,#100d19);display:grid;place-items:center;overflow:hidden;color:#d9b8ff;font-size:34px}.low-room-cover-button img{width:100%;height:100%;object-fit:cover}.low-room-cover-picker small{font-size:11px;color:var(--muted)}.low-room-form>label{display:block;text-align:left}.low-room-form>input,.low-room-form>textarea,.low-room-form>select{width:100%;background:#0b0911;color:#fff;border:1px solid rgba(199,174,231,.17);border-radius:13px;padding:14px;font:inherit;font-size:14px;outline:none}.low-room-form>textarea{min-height:88px;resize:vertical}.low-room-extra{margin-top:17px;border-top:1px solid var(--line);padding-top:13px;color:#d6c5eb;font-size:12px}.low-room-extra summary{cursor:pointer;font-weight:750;padding:5px 0}
 </style>
 <style id="chat-gift-wallet-style">
 #chatView .chat-gift-button{font-size:21px;background:linear-gradient(145deg,#3b2857,#251936);border:1px solid #8b63b9!important}
@@ -830,18 +831,23 @@ body.is-authenticated .bottom-nav[hidden],
 </section>
 <section id="roomCreatePage" class="screen standalone-page low-room-create-page">
   <header class="low-room-search-head"><button type="button" onclick="navigate('rooms')" aria-label="Geri">‹</button><h1>Oda oluştur</h1><span></span></header>
-  <p class="low-room-form-intro">Yeni odanın bilgilerini doldur ve topluluğunu bir araya getir.</p>
   <form id="lowRoomCreateForm" class="low-room-form" onsubmit="submitLowRoomCreate(event)">
-    <label for="lowRoomName">Oda adı *</label><input id="lowRoomName" name="name" maxlength="40" required placeholder="Örn. Gece sohbeti">
-    <label for="lowRoomTopic">Oda konusu *</label><input id="lowRoomTopic" name="topic" maxlength="60" required placeholder="Odanın ana konusu">
-    <label for="lowRoomDescription">Açıklama *</label><textarea id="lowRoomDescription" name="description" maxlength="300" required placeholder="Odanı kısaca tanıt..."></textarea>
+    <div class="low-room-cover-picker">
+      <input id="lowRoomImage" name="image" type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="lowPreviewRoomImage(event)">
+      <button type="button" class="low-room-cover-button" onclick="document.getElementById('lowRoomImage').click()" aria-label="Oda fotoğrafı seç"><img id="lowRoomImagePreview" alt="" hidden><span id="lowRoomCameraIcon">📷</span></button>
+      <small>Oda profil fotoğrafı</small>
+    </div>
+    <label for="lowRoomName">Oda ismi *</label><input id="lowRoomName" name="name" maxlength="40" required placeholder="Örn. Gece sohbeti">
     <label for="lowRoomCategory">Oda kategorisi *</label><select id="lowRoomCategory" name="category" required><option value="">Kategori seç</option><option value="Sohbet">Sohbet</option><option value="Müzik">Müzik</option><option value="Tanışma">Tanışma</option><option value="Oyun">Oyun</option><option value="Diğer">Diğer</option></select>
-    <label for="lowRoomLanguage">Oda dili</label><select id="lowRoomLanguage" name="language"><option value="Türkçe">Türkçe</option><option value="İngilizce">İngilizce</option><option value="Diğer">Diğer</option></select>
-    <label for="lowRoomCapacity">Katılımcı sınırı</label><select id="lowRoomCapacity" name="capacity"><option value="10">10 kişi</option><option value="25" selected>25 kişi</option><option value="50">50 kişi</option><option value="100">100 kişi</option></select>
-    <label>Oda erişimi</label><div class="low-room-access"><label><input type="radio" name="visibility" value="public" checked> Herkese açık</label><label><input type="radio" name="visibility" value="private"> Özel oda</label></div>
+    <label for="lowRoomDescription">Oda tanıtımı *</label><textarea id="lowRoomDescription" name="description" maxlength="300" required placeholder="Odanı kısaca tanıt..."></textarea>
     <label for="lowRoomRules">Oda kuralları</label><textarea id="lowRoomRules" name="rules" maxlength="500" placeholder="Uyulmasını istediğin kuralları yaz..."></textarea>
-    <button type="submit" class="low-room-submit">Oda bilgilerini kaydet</button>
-    <p class="low-room-form-note">Canlı oda açılması ve katılımcıların bağlanması için oda sunucusu/veritabanı bağlantısı ayrıca gereklidir.</p>
+    <label>Oda erişimi</label><div class="low-room-access"><label><input type="radio" name="visibility" value="public" checked> Herkese açık</label><label><input type="radio" name="visibility" value="private"> Özel oda</label></div>
+    <details class="low-room-extra"><summary>Diğer ayarlar</summary>
+      <label for="lowRoomTopic">Oda konusu</label><input id="lowRoomTopic" name="topic" maxlength="60" placeholder="Odanın ana konusu">
+      <label for="lowRoomLanguage">Oda dili</label><select id="lowRoomLanguage" name="language"><option value="Türkçe">Türkçe</option><option value="İngilizce">İngilizce</option><option value="Diğer">Diğer</option></select>
+      <label for="lowRoomCapacity">Katılımcı sınırı</label><select id="lowRoomCapacity" name="capacity"><option value="10">10 kişi</option><option value="25" selected>25 kişi</option><option value="50">50 kişi</option><option value="100">100 kişi</option></select>
+    </details>
+    <button type="submit" class="low-room-submit">Odayı oluştur</button>
   </form>
 </section>
 <section id="lowAudioRoomPage" class="screen standalone-page low-audio-room-page">
@@ -1573,6 +1579,13 @@ function lowLoadSameGenderMessages(){const toggle=document.getElementById("lowSa
 function lowToggleSameGenderMessages(button){const enabled=button.getAttribute("aria-checked")!=="true";button.setAttribute("aria-checked",String(enabled));try{localStorage.setItem("low_setting_sameGenderMessages",String(enabled));}catch(e){alert("Sohbet tercihi kaydedilemedi.");button.setAttribute("aria-checked",String(!enabled));return;} }
 function lowSettingsItem(name){ if(name==="Hesap ve güvenlik"){navigate("editPage");return;} if(name==="Bildirim"){navigate("lowNotificationSettingsPage");lowLoadNotificationSettings();return;} if(name==="Dil"){navigate("lowLanguagePage");lowLoadLanguage();return;} if(name==="Sohbet ayarları"){navigate("lowChatSettingsPage");lowLoadSameGenderMessages();return;} alert(name+" ayarları yakında kullanıma açılacak."); }
 function lowClearCache(){ try{ const keys=Object.keys(localStorage); keys.filter(k=>k.startsWith("low_cache_")).forEach(k=>localStorage.removeItem(k)); }catch(e){} alert("LOW önbelleği temizlendi."); }
+function lowPreviewRoomImage(event){
+ const file=event.target.files&&event.target.files[0];if(!file)return;
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)){showMessage("JPG, PNG veya WEBP fotoğraf seç.",true);event.target.value="";return;}
+ if(file.size>5*1024*1024){showMessage("Fotoğraf en fazla 5 MB olabilir.",true);event.target.value="";return;}
+ const preview=document.getElementById("lowRoomImagePreview"),camera=document.getElementById("lowRoomCameraIcon");
+ const reader=new FileReader();reader.onload=()=>{preview.src=reader.result;preview.hidden=false;camera.hidden=true;};reader.readAsDataURL(file);
+}
 function submitLowRoomCreate(event){
   event.preventDefault();
   const form=$("lowRoomCreateForm");
@@ -1586,9 +1599,20 @@ function submitLowRoomCreate(event){
       const {data:authData,error:authError}=await client.auth.getUser();
       if(authError)throw authError;
       if(!authData.user)throw new Error("Oturum doğrulanamadı. Yeniden giriş yap.");
+      let roomImageUrl=null;
+      const imageFile=document.getElementById("lowRoomImage")?.files?.[0];
+      if(imageFile){
+        if(!["image/jpeg","image/png","image/webp"].includes(imageFile.type))throw new Error("JPG, PNG veya WEBP fotoğraf seç.");
+        if(imageFile.size>5*1024*1024)throw new Error("Oda fotoğrafı en fazla 5 MB olabilir.");
+        const ext=imageFile.type==="image/png"?"png":imageFile.type==="image/webp"?"webp":"jpg";
+        const imagePath=authData.user.id+"/"+crypto.randomUUID()+"."+ext;
+        const {error:uploadError}=await client.storage.from("room-covers").upload(imagePath,imageFile,{contentType:imageFile.type,upsert:false});
+        if(uploadError)throw uploadError;
+        roomImageUrl=client.storage.from("room-covers").getPublicUrl(imagePath).data.publicUrl;
+      }
       const {data:room,error}=await client.from("rooms").insert({
-        host_id:authData.user.id,title:data.name,topic:data.topic,description:data.description,
-        category:data.category,language:data.language||"Türkçe",rules:data.rules||"",
+        host_id:authData.user.id,title:data.name,topic:data.topic||data.name,description:data.description,
+        category:data.category,language:data.language||"Türkçe",rules:data.rules||"",image_url:roomImageUrl,
         room_type:"audio",is_public:data.visibility==="public",status:"live",
         max_participants:Number(data.capacity||25)
       }).select("id").single();
