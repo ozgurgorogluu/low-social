@@ -150,9 +150,10 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}button:focus-visib
 .screen.active{display:block!important}
 /* Giriş yapılmadan alt gezinme görünmesin. */
 .bottom-nav{display:none!important}
-body.is-authenticated .bottom-nav{display:grid}
+body.is-authenticated .bottom-nav:not([hidden]){display:grid!important}
+body.is-authenticated .bottom-nav[hidden],
 .bottom-nav[hidden]{display:none!important}
-/* Keep the bottom tabs hidden on every non-home screen. */
+/* Main-screen tabs are visible only while authenticated and not hidden by navigation. */
 
 /* Profile photo gallery */
 #profile .profile-card{padding:14px;margin-top:18px}
