@@ -156,8 +156,9 @@ body.is-authenticated .bottom-nav{display:flex}
 /* Profile photo gallery */
 #profile .profile-card{padding:14px;margin-top:18px}
 .member-profile-back{display:flex;align-items:center;gap:12px;padding:4px 2px 13px;color:#d9c6f2;font-size:13px;font-weight:800}.member-profile-back[hidden]{display:none!important}.member-profile-back button{width:40px;height:40px;border-radius:13px;border:1px solid var(--line);background:#21182f;color:#fff;font-size:25px}
-#profile.viewing-member .profile-pencil,#profile.viewing-member .profile-gallery-wrap,#profile.viewing-member #avatarFile,#profile.viewing-member #albumFile,#profile.viewing-member #cameraFile,#profile.viewing-member #photoSourceMenu,#profile.viewing-member #galleryPhotoActions,#profile.viewing-member #editPage,#profile.viewing-member #specialAlbumsSection{display:none!important}
+#profile.viewing-member .profile-pencil,#profile.viewing-member #avatarFile,#profile.viewing-member #albumFile,#profile.viewing-member #cameraFile,#profile.viewing-member #photoSourceMenu,#profile.viewing-member #galleryPhotoActions,#profile.viewing-member #editPage,#profile.viewing-member #specialAlbumsSection{display:none!important}
 #profile.viewing-member .profile-photo-stage{height:min(43vh,390px)}
+#profile.viewing-member .gallery-add{display:none!important}#profile.viewing-member .profile-gallery-wrap{display:block!important;margin:12px 0 14px}#profile.viewing-member .gallery-thumb{cursor:zoom-in}.member-photo-viewer{position:fixed;inset:0;z-index:1000;background:rgba(3,2,8,.94);display:flex;align-items:center;justify-content:center;padding:22px}.member-photo-viewer[hidden]{display:none!important}.member-photo-viewer img{max-width:100%;max-height:82vh;object-fit:contain;border-radius:14px}.member-photo-viewer button{position:absolute;top:calc(18px + env(safe-area-inset-top));right:18px;width:42px;height:42px;border:1px solid #ffffff55;border-radius:50%;background:#21182f;color:#fff;font-size:25px}
 .person-row{cursor:pointer}
 .profile-photo-stage{height:min(43vh,390px);min-height:245px;position:relative;overflow:hidden;border-radius:17px;background:#0b0911;border:1px solid rgba(195,164,255,.18)}
 .profile-main-photo{width:100%;height:100%;border:0;border-radius:0;box-shadow:none;display:grid;place-items:center;font-size:58px}
@@ -284,6 +285,7 @@ body.is-authenticated .bottom-nav{display:flex}
   <input id="albumFile" type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="uploadGalleryPhoto(this)">
   <input id="cameraFile" type="file" accept="image/*" capture="user" hidden onchange="uploadGalleryPhoto(this)">
   <div class="photo-source-backdrop" id="photoSourceMenu" hidden onclick="if(event.target===this)closeAlbumPhotoMenu()"><div class="photo-source-sheet"><h3>Fotoğraf ekle</h3><button type="button" onclick="chooseAlbumPhoto()">▧ &nbsp; Galeriden seç</button><button type="button" onclick="takeAlbumPhoto()">◎ &nbsp; Fotoğraf çek</button><button type="button" class="cancel" onclick="closeAlbumPhotoMenu()">Vazgeç</button></div></div>
+  <div class="member-photo-viewer" id="memberPhotoViewer" hidden onclick="if(event.target===this)closeMemberPhotoViewer()"><button type="button" aria-label="Kapat" onclick="closeMemberPhotoViewer()">×</button><img id="memberPhotoViewerImage" alt="Profil fotoğrafı"></div>
   <div class="photo-source-backdrop" id="galleryPhotoActions" hidden onclick="if(event.target===this)closeGalleryPhotoActions()"><div class="photo-source-sheet"><h3>Fotoğraf işlemleri</h3><p id="galleryActionCaption">Bu fotoğrafı profil fotoğrafı yapmak ister misin?</p><button type="button" onclick="confirmGalleryProfilePhoto()">✓ &nbsp; Profil fotoğrafı yap</button><button type="button" class="cancel" onclick="deleteGalleryPhoto()">Sil</button><button type="button" class="cancel" onclick="closeGalleryPhotoActions()">Vazgeç</button></div></div>
   <section class="edit-page" id="editPage" aria-label="Temel bilgiler">
   <div class="edit-page-head"><button type="button" onclick="closeEditPage()">‹</button><div><h2>Temel bilgiler</h2><p>Profilini tamamla ve kendini tanıt.</p></div></div>
@@ -627,13 +629,40 @@ async function openMemberProfile(userId){
     if(viewingMemberProfileId!==userId)return;
     const name=person.display_name||person.username||"LOW Üyesi";
     $("profileName").textContent=name;$("profileHint").textContent=person.username?"@"+person.username:"LOW üyesi";
-    $("avatarGallery").replaceChildren();setAvatar(person.avatar_url,name);
+    $("avatarGallery").replaceChildren();setAvatar(person.avatar_url,name);await loadMemberAvatarGallery(userId,person.avatar_url);
     $("profileBio").textContent=person.bio||"";$("profileBio").style.display=person.bio?"block":"none";
     renderPublicProfile({id:person.id},name,person.bio||"",{gender:person.gender,birthday:person.birthday,country:person.country,city:person.city,nationality:person.country});
     $("publicHeight").textContent="Belirtilmedi";$("publicWeight").textContent="Belirtilmedi";
     $("publicNationality").textContent=[person.country,person.city].filter(Boolean).join(" · ")||"Konum belirtilmedi";
     $("specialAlbumsSection").style.display="none";
   }catch(error){$("profileName").textContent="Profil açılamadı";$("profileHint").textContent=error.message||"Bir hata oluştu.";$("publicNickname").textContent="";}
+}
+async function loadMemberAvatarGallery(userId,mainAvatarUrl){
+  const gallery=$("avatarGallery");gallery.replaceChildren();
+  try{
+    const {data,error}=await client.storage.from("avatars").list(userId,{limit:60,sortBy:{column:"created_at",order:"desc"}});
+    if(error)throw error;
+    const photos=(data||[]).filter(x=>x.name&&!x.name.startsWith(".")).map(x=>{
+      const path=userId+"/"+x.name;
+      return {url:client.storage.from("avatars").getPublicUrl(path).data.publicUrl};
+    });
+    if(mainAvatarUrl&&!photos.some(x=>x.url===mainAvatarUrl))photos.unshift({url:mainAvatarUrl});
+    photos.forEach(item=>{
+      const b=document.createElement("button");b.type="button";b.className="gallery-thumb";b.setAttribute("aria-label","Fotoğrafı büyüt");
+      const img=document.createElement("img");img.src=item.url;img.alt="Üyenin profil fotoğrafı";b.appendChild(img);
+      b.onclick=()=>openMemberPhotoViewer(item.url);gallery.appendChild(b);
+    });
+    if(!photos.length){const note=document.createElement("div");note.className="empty-state";note.textContent="Bu üye henüz başka profil fotoğrafı eklememiş.";gallery.appendChild(note);}
+  }catch(error){
+    console.warn("Üye fotoğraf galerisi yüklenemedi:",error.message);
+    const note=document.createElement("div");note.className="empty-state";note.textContent="Diğer fotoğraflar şu anda görüntülenemiyor.";gallery.appendChild(note);
+  }
+}
+function openMemberPhotoViewer(url){
+  $("memberPhotoViewerImage").src=url;$("memberPhotoViewer").hidden=false;
+}
+function closeMemberPhotoViewer(){
+  $("memberPhotoViewer").hidden=true;$("memberPhotoViewerImage").removeAttribute("src");
 }
 function closeMemberProfile(){
   viewingMemberProfileId=null;$("profile").classList.remove("viewing-member");$("memberProfileBack").hidden=true;$("specialAlbumsSection").style.display="";
