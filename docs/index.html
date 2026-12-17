@@ -416,6 +416,45 @@ body.is-authenticated .bottom-nav[hidden],
 .gold-package-notice{min-height:18px;margin-top:9px;text-align:center;color:#f5d58b;font-size:11px}
 @media(max-width:360px){.gold-package-grid{gap:7px}.gold-package{min-height:136px}.gold-package b{font-size:16px}.gold-package strong{font-size:12px}.gold-load-head h1{font-size:18px}}
 </style>
+
+<style id="low-gold-load-fit">
+#goldLoadPage.screen.active{
+  position:fixed!important;inset:env(safe-area-inset-top) 0 0 0!important;z-index:999!important;
+  display:flex!important;flex-direction:column!important;gap:0!important;
+  box-sizing:border-box!important;width:100%!important;height:100dvh!important;min-height:0!important;
+  overflow:hidden!important;padding:8px 14px calc(8px + env(safe-area-inset-bottom))!important;
+}
+#goldLoadPage .gold-load-head{flex:0 0 auto;padding:2px 0 10px!important;min-height:42px}
+#goldLoadPage .gold-load-head button{width:36px;height:36px;font-size:26px}
+#goldLoadPage .gold-load-head h1{font-size:18px}
+#goldLoadPage .gold-balance-panel{flex:0 0 auto;padding:9px 12px 10px!important;border-radius:18px}
+#goldLoadPage .gold-bar-hero{width:76px;height:48px;margin:0 auto 5px!important}
+#goldLoadPage .gold-balance-label{font-size:10px}
+#goldLoadPage .gold-balance-value{margin-top:2px;gap:5px}
+#goldLoadPage .gold-balance-value b{font-size:24px}
+#goldLoadPage .gold-mini-bar{width:23px;height:18px}
+#goldLoadPage .gold-package-heading{flex:0 0 auto;margin:12px 2px 7px!important;align-items:center}
+#goldLoadPage .gold-package-heading h2{font-size:15px}
+#goldLoadPage .gold-package-heading p{font-size:9px}
+#goldLoadPage .gold-package-grid{flex:1 1 auto;min-height:0;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:7px}
+#goldLoadPage .gold-package{min-height:0!important;height:100%;padding:5px 3px!important;gap:2px;border-radius:13px}
+#goldLoadPage .gold-package-bar{width:29px;height:27px}
+#goldLoadPage .gold-package b{font-size:16px}
+#goldLoadPage .gold-package small{font-size:7px}
+#goldLoadPage .gold-package strong{margin-top:2px;font-size:12px}
+#goldLoadPage .gold-package-notice{flex:0 0 auto;min-height:14px;margin-top:5px!important;font-size:9px}
+@media(max-height:720px){
+ #goldLoadPage .gold-load-head{padding-bottom:6px!important;min-height:38px}
+ #goldLoadPage .gold-balance-panel{padding:6px 10px 7px!important}
+ #goldLoadPage .gold-bar-hero{width:64px;height:40px}
+ #goldLoadPage .gold-package-heading{margin:8px 2px 5px!important}
+ #goldLoadPage .gold-package-grid{gap:5px}
+ #goldLoadPage .gold-package-bar{width:24px;height:23px}
+ #goldLoadPage .gold-package b{font-size:14px}
+ #goldLoadPage .gold-package strong{font-size:11px}
+}
+</style>
+
 </head>
 <body><main class="shell">
 
