@@ -1725,7 +1725,7 @@ async function openChat(friend,options={}){
   const factsEl=$("chatHeaderFacts"),presenceEl=$("chatHeaderPresence"),locationEl=$("chatHeaderLocation");
   factsEl.textContent="";presenceEl.textContent="";locationEl.textContent="";
   try{
-    const {data:chatProfile,error:chatProfileError}=await client.from("profiles").select("gender,birthday,country,city,last_seen_at,vip_level").eq("id",friend.id).maybeSingle();
+    const {data:chatProfile,error:chatProfileError}=await client.from("profiles").select("gender,birthday,country,city,last_seen_at").eq("id",friend.id).maybeSingle();
     if(chatProfileError)throw chatProfileError;
     const gender=String(chatProfile?.gender||"").trim().toLocaleLowerCase("tr-TR");
     const female=["kadın","kadin","female","f","bayan"].includes(gender),male=["erkek","male","m","bay"].includes(gender);
