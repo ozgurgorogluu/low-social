@@ -156,8 +156,8 @@ body.is-authenticated .bottom-nav{display:flex}
 /* Profile photo gallery */
 #profile .profile-card{padding:14px;margin-top:18px}
 .member-profile-back{display:flex;align-items:center;gap:12px;padding:4px 2px 13px;color:#d9c6f2;font-size:13px;font-weight:800}.member-profile-back[hidden]{display:none!important}.member-profile-back button{width:40px;height:40px;border-radius:13px;border:1px solid var(--line);background:#21182f;color:#fff;font-size:25px}
-.member-profile-presence{margin:8px 0 0;text-align:center;font-size:12px;font-weight:750;color:#b8a9ca;line-height:1.4}
-.member-profile-presence.online{color:#55e69a}
+.member-profile-presence{position:absolute;left:12px;bottom:12px;z-index:3;margin:0;padding:7px 10px;border:1px solid rgba(255,255,255,.18);border-radius:999px;background:rgba(8,7,13,.78);backdrop-filter:blur(8px);text-align:left;font-size:11px;font-weight:750;color:#e4d9ef;line-height:1.25;max-width:calc(100% - 24px)}
+.member-profile-presence.online{color:#65f0a6;border-color:rgba(85,230,154,.35)}
 .member-profile-presence .presence-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#55e69a;box-shadow:0 0 9px #55e69a;margin-right:7px;vertical-align:1px}
 #profile.viewing-member .profile-pencil,#profile.viewing-member #avatarFile,#profile.viewing-member #albumFile,#profile.viewing-member #cameraFile,#profile.viewing-member #photoSourceMenu,#profile.viewing-member #galleryPhotoActions,#profile.viewing-member #editPage,#profile.viewing-member #specialAlbumsSection{display:none!important}
 #profile.viewing-member .profile-photo-stage{height:min(43vh,390px)}
@@ -300,8 +300,7 @@ body.is-authenticated .bottom-nav{display:flex}
 <section id="profile" class="screen">
 <div id="memberProfileBack" class="member-profile-back" hidden><button type="button" onclick="closeMemberProfile()">‹</button><span>Kişi profili</span></div>
 <div class="card profile-card">
-  <div class="profile-photo-stage"><div class="avatar profile-main-photo" id="avatarLetter">L</div><button class="profile-pencil" type="button" onclick="openEditPage()" aria-label="Profili düzenle" title="Profili düzenle">✎</button></div>
-  <div class="member-profile-presence" id="memberProfilePresence" hidden></div>
+  <div class="profile-photo-stage"><div class="avatar profile-main-photo" id="avatarLetter">L</div><div class="member-profile-presence" id="memberProfilePresence" hidden></div><button class="profile-pencil" type="button" onclick="openEditPage()" aria-label="Profili düzenle" title="Profili düzenle">✎</button></div>
   <div class="profile-gallery-wrap"><div class="profile-gallery" id="avatarGallery"><button class="gallery-add" type="button" onclick="openAlbumPhotoMenu()" aria-label="Fotoğraf ekle">+</button></div></div>
   <div class="profile-identity"><div style="min-width:0"><b id="profileName">LOW Üyesi</b><div class="handle" id="profileHint">Profilini görüntülemek ve düzenlemek için profil fotoğrafına dokun.</div></div><span class="pill">AKTİF</span></div>
   <input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp" hidden onchange="uploadGalleryPhoto(this)">
