@@ -680,9 +680,11 @@ async function uploadSpecialAlbumPhotos(input){
  finally{setTimeout(hideSpecialAlbumProgress,900);input.value="";activeSpecialAlbumId=null;}
 }
 function renderPublicProfile(user,name,bio,details){
-  const d=details||{},gender=$("publicGender"),vip=Math.max(0,Math.min(5,Number(d.vip_level)||0));
+  const d=details||{},ageBadge=$("publicGender"),vip=Math.max(0,Math.min(5,Number(d.vip_level)||0));
   $("publicNickname").textContent=name||"";
-  gender.hidden=!d.gender;gender.textContent=d.gender==="female"?"♀ Bayan":"♂ Bay";gender.classList.toggle("female",d.gender==="female");
+  let age=null;
+  if(d.birthday){const birth=new Date(d.birthday+"T12:00:00");if(!Number.isNaN(birth.getTime())){const today=new Date();age=today.getFullYear()-birth.getFullYear();if(today.getMonth()<birth.getMonth()||(today.getMonth()===birth.getMonth()&&today.getDate()<birth.getDate()))age--;}}
+  ageBadge.hidden=age===null||age<0;ageBadge.textContent=age===null||age<0?"":age+" yaş";ageBadge.classList.remove("female");
   $("publicVip").textContent="♛ VIP "+vip;
   $("publicBio").textContent=bio||"";$("publicBio").hidden=!bio;
   $("publicId").textContent="LOW-"+String(user.id||"").replace(/-/g,"").slice(0,8).toUpperCase();
