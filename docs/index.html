@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090711"><meta name="description" content="LOW Social — Connect Beyond"><title>LOW — Connect Beyond</title>
-<script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/livekit-client@2.25.0/dist/livekit-client.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#090711;--panel:#151222;--panel2:#1d1830;--purple:#9b5cff;--pink:#d65cff;--muted:#aaa2bd;--line:#302744}
@@ -1670,7 +1670,7 @@ async function lowOpenAudioRoom(roomId){
 function lowRenderAudioMembers(){
   const room=lowAudioRoomInstance;if(!room)return;
   const local=room.localParticipant;
-  const rows=[{identity:"Sen",isLocal:true,mic:local.isMicrophoneEnabled},{...{} }];
+  const rows=[{identity:"Sen",isLocal:true,mic:local.isMicrophoneEnabled}];
   room.remoteParticipants.forEach(p=>rows.push({identity:p.name||"LOW üyesi",isLocal:false,mic:p.isMicrophoneEnabled}));
   $("lowAudioMembers").innerHTML=rows.filter(Boolean).map(p=>'<div class="low-audio-member"><span class="avatar">👤</span><b>'+lowEscapeRoomText(p.identity)+'</b><span class="state">'+(p.mic?"● Konuşuyor":"Dinliyor")+'</span></div>').join("");
 }
