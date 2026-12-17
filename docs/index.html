@@ -684,7 +684,12 @@ function renderPublicProfile(user,name,bio,details){
   $("publicNickname").textContent=name||"";
   let age=null;
   if(d.birthday){const birth=new Date(d.birthday+"T12:00:00");if(!Number.isNaN(birth.getTime())){const today=new Date();age=today.getFullYear()-birth.getFullYear();if(today.getMonth()<birth.getMonth()||(today.getMonth()===birth.getMonth()&&today.getDate()<birth.getDate()))age--;}}
-  ageBadge.hidden=age===null||age<0;ageBadge.textContent=age===null||age<0?"":age+" yaş";ageBadge.classList.remove("female");
+  const gender=String(d.gender||"").trim().toLocaleLowerCase("tr-TR");
+  const isFemale=["kadın","kadin","female","f","bayan"].includes(gender);
+  const isMale=["erkek","male","m","bay"].includes(gender);
+  ageBadge.hidden=age===null||age<0||(!isFemale&&!isMale);
+  ageBadge.textContent=ageBadge.hidden?"":(isFemale?"♀":"♂")+" "+age;
+  ageBadge.classList.toggle("female",isFemale);
   $("publicVip").textContent="♛ VIP "+vip;
   $("publicBio").textContent=bio||"";$("publicBio").hidden=!bio;
   $("publicId").textContent="LOW-"+String(user.id||"").replace(/-/g,"").slice(0,8).toUpperCase();
