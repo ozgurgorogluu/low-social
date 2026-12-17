@@ -1671,9 +1671,9 @@ async function lowOpenAudioRoom(roomId){
     lowActiveAudioRoomHost=member.role==="host";
     const {data:roomInfo}=await client.from("rooms").select("max_participants").eq("id",roomId).maybeSingle();
     lowAudioRoomCapacity=Math.max(1,Math.min(100,Number(roomInfo?.max_participants)||25));
-    if(member.role==="host"||member.role==="speaker"){
+    if(member.role==="host"&&!member.seat_index){
       const {error:seatError}=await client.rpc("claim_room_seat",{p_room_id:roomId});
-      if(seatError)console.warn("Koltuk otomatik alınamadı:",seatError.message);
+      if(seatError)console.warn("Sunucu koltuğu otomatik alınamadı:",seatError.message);
     }
     const {data:session,error:tokenError}=await client.functions.invoke("low-audio-token",{body:{roomId}});
     if(tokenError)throw tokenError;
