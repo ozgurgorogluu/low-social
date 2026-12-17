@@ -321,7 +321,7 @@ body.is-authenticated .bottom-nav[hidden],
   <form class="chat-compose" id="chatComposeForm" onsubmit="sendChatMessage(event)">
     <button type="button" class="chat-tool-button" id="chatVoiceButton" onclick="toggleChatRecording()" aria-label="Ses kaydı gönder" title="Ses kaydı">🎙️</button>
     <button type="button" class="chat-tool-button" id="chatEmojiButton" onclick="toggleChatEmoji()" aria-label="Emoji" title="Emoji">😊</button>
-    <button type="button" class="chat-tool-button" id="chatImageButton" onclick="openChatImageMenu()" aria-label="Fotoğraf gönder" title="Fotoğraf">▧</button>
+    <button type="button" class="chat-tool-button" id="chatImageButton" onclick="openChatImageMenu()" aria-label="Fotoğraf gönder" title="Fotoğraf"><svg class="chat-gallery-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="9.5" r="1.7" fill="currentColor"/><path d="m5.5 17 4.2-4.1a1.5 1.5 0 0 1 2.1 0l1.5 1.5 1.6-1.6a1.5 1.5 0 0 1 2.1 0l2 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <input id="chatMessageInput" type="text" placeholder="Bir şeyler yaz..." autocomplete="off" enterkeyhint="send" aria-label="Mesaj yaz" oninput="updateChatComposer()">
     <button type="submit" id="chatSendButton" aria-label="Gönder" title="Gönder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.8 21 12 4 19.2l2-6.1 8-1.1-8-1.1L4 4.8Z" fill="currentColor"/></svg></button>
   </form>
@@ -2389,6 +2389,7 @@ body.low-chat-keyboard-open #messagesPage.chat-active #chatView .toast:empty{
 #chatView .chat-compose #chatSendButton{width:0!important;height:40px!important;flex:0 0 0!important;min-width:0!important;margin-left:-5px!important;display:grid;place-items:center;padding:0!important;border:0;border-radius:12px;background:linear-gradient(110deg,#8148d1,#b44dd6);color:#fff;opacity:0;transform:translateX(18px);pointer-events:none;overflow:hidden;transition:width .24s ease,flex-basis .24s ease,margin .24s ease,opacity .18s ease,transform .24s ease}
 #chatView .chat-compose.has-text #chatSendButton{width:40px!important;flex-basis:40px!important;min-width:40px!important;margin-left:0!important;opacity:1;transform:translateX(0);pointer-events:auto}
 #chatView .chat-compose #chatSendButton svg{width:21px;height:21px;display:block}
+#chatView .chat-compose #chatImageButton .chat-gallery-icon{width:21px;height:21px;display:block}
 #chatView .chat-compose #chatMessageInput{flex:1 1 0;width:0;min-width:0;margin:0!important;padding-left:0!important}
 #chatView .chat-emoji-picker{display:flex;flex-wrap:wrap;gap:5px;padding:10px;margin:0 0 8px;border:1px solid rgba(195,164,255,.2);border-radius:14px;background:#171321}
 #chatView .chat-emoji-picker[hidden]{display:none!important}
