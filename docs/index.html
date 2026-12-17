@@ -477,13 +477,8 @@ async function showProfile(user) {
   document.body.classList.add("is-authenticated");
   currentUser = user;
   $("auth").classList.remove("active");
-  let savedRoute = "home";
-  try { savedRoute = history.state?.lowRoute || localStorage.getItem("low_last_route") || "home"; } catch (_) {}
-  if (!["discover","rooms","messages","me","friends","profile","home","editPage","following","followers","favorites"].includes(savedRoute)) savedRoute = "home";
-  const savedMemberId = history.state?.lowMemberId || null;
-  if (!history.state?.lowRoute) history.replaceState({lowRoute:savedRoute,lowMemberId:null}, "", location.href);
-  if (savedMemberId) openMemberProfile(savedMemberId,{fromHistory:true,returnRoute:history.state?.lowReturnRoute});
-  else navigate(savedRoute,{fromHistory:true});
+  // Önce oturum sahibinin temel profil verilerini hazırla. Başka üyenin profilini
+  // bundan sonra aç ki aşağıdaki asenkron işlemler onun ekranını ezmesin.
   const metadata = user.user_metadata || {};
   let displayName = metadata.display_name || user.email?.split("@")[0] || "LOW Üyesi";
   let bio = metadata.bio || "";
@@ -541,6 +536,16 @@ async function showProfile(user) {
   setAvatar(avatarUrl, displayName);
   renderPublicProfile(user,displayName,bio,extra);
   await loadAvatarGallery();
+
+  // Yönlendirmeyi kendi profil verileri tamamen hazırlandıktan sonra uygula.
+  // Böylece yenilemede gecikmeli showProfile işlemleri açık üye profilini ezmez.
+  let savedRoute = "home";
+  try { savedRoute = history.state?.lowRoute || localStorage.getItem("low_last_route") || "home"; } catch (_) {}
+  if (!["discover","rooms","messages","me","friends","profile","home","editPage","following","followers","favorites"].includes(savedRoute)) savedRoute = "home";
+  const savedMemberId = history.state?.lowMemberId || null;
+  if (!history.state?.lowRoute) history.replaceState({lowRoute:savedRoute,lowMemberId:null}, "", location.href);
+  if (savedMemberId) await openMemberProfile(savedMemberId,{fromHistory:true,returnRoute:history.state?.lowReturnRoute});
+  else navigate(savedRoute,{fromHistory:true});
 }
 
 
