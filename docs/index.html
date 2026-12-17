@@ -1827,10 +1827,6 @@ async function toggleChatRecording(){
   if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==="undefined"){
     chatNotice("Bu cihazda ses kaydı desteklenmiyor.",true);return;
   }
-  if(chatMicPermissionDenied&&!window.confirm("Mikrofon iznini tekrar denemek istiyor musun? Onaylarsan mikrofon erişimini yeniden isteyeceğiz.")){
-    const message="Mikrofon izni gerekli. Tekrar denemek için mikrofona yeniden dokun.";
-    chatNotice(message,true);const toast=$("chatToast");setTimeout(()=>{if(toast?.textContent===message)toast.style.display="none";},3800);return;
-  }
   try{
     chatMediaStream=await navigator.mediaDevices.getUserMedia({audio:true});
     chatMicPermissionDenied=false;
