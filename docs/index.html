@@ -1299,7 +1299,7 @@ function personLastActive(value) {
   const sameDay=date.toDateString()===new Date().toDateString();
   return "Son aktif: "+(sameDay?"":date.toLocaleDateString("tr-TR",{day:"2-digit",month:"short"})+" ")+date.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"});
 }
-function makePersonRow(person, buttonText, onAction, disabled = false) {
+function makePersonRow(person, buttonText, onAction, disabled = false, skipProfileOpen = false) {
   const row = document.createElement("div");
   row.className = "person-row";
   row.dataset.personId = person.id || "";
@@ -1323,8 +1323,10 @@ function makePersonRow(person, buttonText, onAction, disabled = false) {
   row.append(avatar, meta);
   row.setAttribute("role","button");row.setAttribute("tabindex","0");row.setAttribute("aria-label",(person.display_name||person.username||"Kişi")+" profilini görüntüle");
   const openThisProfile=()=>openMemberProfile(person.id);
-  row.addEventListener("click",event=>{if(event.target.closest("button"))return;openThisProfile();});
-  row.addEventListener("keydown",event=>{if((event.key==="Enter"||event.key===" ")&&!event.target.closest("button")){event.preventDefault();openThisProfile();}});
+  if(!skipProfileOpen){
+    row.addEventListener("click",event=>{if(event.target.closest("button"))return;openThisProfile();});
+    row.addEventListener("keydown",event=>{if((event.key==="Enter"||event.key===" ")&&!event.target.closest("button")){event.preventDefault();openThisProfile();}});
+  }
   if (buttonText) {
     const actions = document.createElement("div"); actions.className = "person-actions";
     const button = document.createElement("button");
@@ -1601,14 +1603,13 @@ function renderMessagePeople(){
   const term=normalizeSocialSearch($("messagePeopleSearch").value);
   const people=messagePeopleCache.filter(person=>normalizeSocialSearch((person.display_name||"")+" "+(person.username||"")).includes(term));
   const rows=people.map(person=>{
-    const row=makePersonRow(person,"Mesajı aç",async button=>{
-      button.disabled=true;
-      try{await openChat(person,{allowNonFriend:true});}
-      catch(error){button.disabled=false;chatNotice("Sohbet açılamadı: "+(error.message||"Hata"),true);}
-    });
+    const row=makePersonRow(person,"",null,false,true);
     const meta=row.querySelector(".person-meta");
     if(meta&&person.lastMessage){const preview=document.createElement("small");preview.textContent=person.lastMessage.body||"Yeni mesaj";preview.className="message-preview";meta.appendChild(preview);}
-    row.addEventListener("click",event=>{if(event.target.closest("button"))return;openChat(person,{allowNonFriend:true}).catch(error=>chatNotice("Sohbet açılamadı: "+(error.message||"Hata"),true));});
+    const openPersonChat=()=>openChat(person,{allowNonFriend:true}).catch(error=>chatNotice("Sohbet açılamadı: "+(error.message||"Hata"),true));
+    row.addEventListener("click",openPersonChat);
+    row.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openPersonChat();}});
+    row.setAttribute("aria-label",(person.display_name||person.username||"Kişi")+" ile sohbeti aç");
     return row;
   });
   showRows("messagePeopleRows",rows,term?"Aramana uygun mesaj atan kişi bulunamadı.":"Henüz sana mesaj atan kimse yok.");
