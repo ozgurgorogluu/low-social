@@ -1939,6 +1939,12 @@ async function renderMessage(message){
     const giftVisual=document.createElement("div");giftVisual.className="gift-message-visual";giftVisual.textContent=gift.emoji||"🎁";
     const giftName=document.createElement("strong");giftName.textContent=gift.name||"Hediye";
     bubble.append(giftVisual,giftName);
+    if(!mine){
+      const giftNotice=document.createElement("small");
+      giftNotice.className="gift-received-notice";
+      giftNotice.textContent="Sana hediye gönderildi";
+      bubble.appendChild(giftNotice);
+    }
   }else if(message.message_type==="image"||message.message_type==="audio"){
     let mediaUrl="";
     if(/^https?:\/\//i.test(message.body))mediaUrl=message.body;
