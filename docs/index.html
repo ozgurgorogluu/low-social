@@ -1698,6 +1698,7 @@ async function lowOpenAudioRoom(roomId){
       $("lowAudioRoomHint").textContent="Odaya yeniden katılabilirsin.";
     });
     await room.connect(session.serverUrl,session.token);
+    await lowRenderSeats();
     if(lowActiveAudioRoomHost||member.role==="speaker")await room.localParticipant.setMicrophoneEnabled(true);
     $("lowAudioRoomStatus").textContent="Sesli odaya bağlandın";
     $("lowAudioRoomHint").textContent=lowActiveAudioRoomHost?"Mikrofonun açık. Diğer katılımcılar seni duyabilir.":"Dinleyici olarak katıldın. Mikrofonun kapalı.";
