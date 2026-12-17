@@ -361,10 +361,10 @@ body.is-authenticated .bottom-nav[hidden],
 .gift-send-button{width:100%;margin-top:13px;padding:13px;border:0;border-radius:13px;background:linear-gradient(100deg,#9149ed,#c04de4);color:white;font-weight:850}
 .gift-send-button:disabled{opacity:.45}
 .gift-sheet-status{min-height:18px;margin-top:9px;text-align:center;font-size:12px}
-.coin-packages-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.coin-package-card{display:flex;flex-direction:column;gap:7px;padding:15px;border-radius:14px;border:1px solid #3b2d4d;background:#15101f}
-.coin-package-card.popular{border-color:#a66de2;background:#2a1b3b}
-.coin-package-card strong{font-size:12px;color:#c8b8dc}.coin-package-card b{font-size:19px;color:#f3d58d}.coin-package-card small{font-size:10px;color:#aaa2bd}
+.coin-packages-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.coin-package-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:112px;padding:7px 3px;border-radius:13px;border:1px solid rgba(224,174,77,.2);background:linear-gradient(155deg,#211b24,#14111b);color:#fff;text-align:center}
+.coin-package-card.popular{border-color:#f2c45f;background:linear-gradient(155deg,#3a2b1c,#1c1520)}
+.coin-package-card strong{font-size:10px;color:#c8b8dc}.coin-package-card b{font-size:16px;color:#f3d58d}.coin-package-card small{font-size:8px;color:#b7a88f;letter-spacing:1px}
 .coin-payment-note{text-align:center;color:#aaa2bd;font-size:11px;line-height:1.5;margin:12px 5px 0}
 .gift-message-bubble{min-width:145px;text-align:center;padding:12px 16px!important;background:linear-gradient(145deg,#382348,#21162f)!important;border:1px solid #8d5cb7}
 .gift-message-visual{font-size:46px;line-height:1.3;filter:drop-shadow(0 4px 9px #0008)}
@@ -470,8 +470,8 @@ body.is-authenticated .bottom-nav[hidden],
 .gift-tab-gold-icon{width:19px;height:15px;margin-right:3px}
 .gift-choice .gift-gold-price{display:inline-flex;align-items:center;justify-content:center;gap:3px;color:#f2d28a;white-space:nowrap}
 .gift-choice .gift-gold-price img{width:18px;height:14px;object-fit:contain}
-.coin-package-card .coin-package-gold{display:flex;align-items:center;gap:7px;color:#f3d58d;font-size:19px}
-.coin-package-card .coin-package-gold img{width:30px;height:23px;object-fit:contain}
+.coin-package-card .coin-package-gold{display:flex;align-items:center;justify-content:center;gap:3px;color:#f3d58d;font-size:13px;font-weight:900}
+.coin-package-card .coin-package-gold img{width:24px;height:20px;object-fit:contain}
 </style>
 </head>
 <body><main class="shell">
@@ -2288,12 +2288,15 @@ function showCoinPackages(){
 }
 function renderCoinPackages(){
   const grid=$("coinPackagesGrid");grid.replaceChildren();
-  chatCoinPackagesCache.forEach((pack,index)=>{
-    const card=document.createElement("div");card.className="coin-package-card"+(index===1?" popular":"");
-    const name=document.createElement("strong");name.textContent=pack.name;
-    const coins=document.createElement("b");coins.className="coin-package-gold";const gold=document.createElement("img");gold.src="gold-bullion.webp";gold.alt="";coins.append(gold,document.createTextNode(Number(pack.coins).toLocaleString("tr-TR")+" ALTIN"));
-    const note=document.createElement("small");note.textContent="Fiyat belirlenecek";
-    card.append(name,coins,note);grid.appendChild(card);
+  const packages=[[500,"400 TL"],[1000,"750 TL"],[2500,"1.800 TL"],[5000,"3.500 TL"],[10000,"6.500 TL"],[15000,"9.500 TL"],[25000,"15.000 TL"],[50000,"28.000 TL"],[100000,"52.000 TL"]];
+  packages.forEach(([amount,price],index)=>{
+    const card=document.createElement("button");card.type="button";card.className="coin-package-card"+(index===1?" popular":"");
+    card.onclick=()=>setGiftStatus(amount.toLocaleString("tr-TR")+" ALTIN · "+price+" paketi seçildi. Ödeme sistemi henüz aktif değil.");
+    const gold=document.createElement("img");gold.src="gold-bullion.webp";gold.alt="Altın külçesi";gold.style.cssText="width:31px;height:25px;object-fit:contain";
+    const coins=document.createElement("b");coins.className="coin-package-gold";coins.textContent=amount.toLocaleString("tr-TR");
+    const unit=document.createElement("small");unit.textContent="ALTIN";
+    const cost=document.createElement("strong");cost.textContent=price;cost.style.cssText="margin-top:3px;color:#ffda82;font-size:12px;font-weight:900";
+    card.append(gold,coins,unit,cost);grid.appendChild(card);
   });
 }
 let chatMediaRecorder=null,chatMediaStream=null,chatAudioChunks=[],chatRecordingBusy=false,chatMicPermissionDenied=false;
