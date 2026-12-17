@@ -1760,7 +1760,6 @@ function updateChatComposer(){
   const form=$("chatComposeForm");
   form?.classList.toggle("has-text",hasText);
   $("chatVoiceButton").setAttribute("aria-hidden",hasText?"true":"false");
-  $("chatImageButton").setAttribute("aria-hidden",hasText?"true":"false");
   $("chatSendButton").setAttribute("aria-hidden",hasText?"false":"true");
   $("chatSendButton").disabled=!hasText;
 }
@@ -2373,8 +2372,8 @@ body.low-chat-keyboard-open #messagesPage.chat-active #chatView .toast:empty{
 <style id="chat-media-composer-style">
 #chatView .chat-compose{gap:5px!important;overflow:hidden}
 #chatView .chat-compose .chat-tool-button{width:36px;height:40px;flex:0 0 36px;border:0;border-radius:11px;background:rgba(171,125,220,.14);color:#eadbff;font-size:19px;display:grid;place-items:center;padding:0;opacity:1;transform:translateX(0);transition:width .24s ease,flex-basis .24s ease,margin .24s ease,opacity .18s ease,transform .24s ease}
-#chatView .chat-compose #chatVoiceButton,#chatView .chat-compose #chatImageButton{will-change:width,transform,opacity}
-#chatView .chat-compose.has-text #chatVoiceButton,#chatView .chat-compose.has-text #chatImageButton{width:0;flex-basis:0;margin-left:-5px;margin-right:-5px;opacity:0;transform:translateX(-18px);pointer-events:none;overflow:hidden}
+#chatView .chat-compose #chatVoiceButton{will-change:width,transform,opacity}
+#chatView .chat-compose.has-text #chatVoiceButton{width:0;flex-basis:0;margin-left:-5px;margin-right:-5px;opacity:0;transform:translateX(-18px);pointer-events:none;overflow:hidden}
 #chatView .chat-compose #chatEmojiButton{width:36px;flex:0 0 36px;opacity:1;transform:translateX(0);transition:transform .24s ease}
 #chatView .chat-compose #chatSendButton{width:0;height:40px;flex:0 0 0;margin-left:-5px;display:grid;place-items:center;padding:0;border:0;border-radius:12px;background:linear-gradient(110deg,#8148d1,#b44dd6);color:#fff;opacity:0;transform:translateX(18px);pointer-events:none;overflow:hidden;transition:width .24s ease,flex-basis .24s ease,margin .24s ease,opacity .18s ease,transform .24s ease}
 #chatView .chat-compose.has-text #chatSendButton{width:40px;flex-basis:40px;margin-left:0;opacity:1;transform:translateX(0);pointer-events:auto}
