@@ -3649,7 +3649,7 @@ async function lowLoadProfileVisitors(){
  if(!list||!currentUser)return;
  list.innerHTML='<div class="profile-visitors-empty">Ziyaretçiler yükleniyor…</div>';
  try{
-  const {data,error}=await client.from("profile_visits").select("id,visited_at,visitor:profiles!profile_visits_visitor_id_fkey(id,username,display_name,avatar_url,gender,birthday,vip_level)").eq("visited_user_id",currentUser.id).order("visited_at",{ascending:false}).limit(100);
+  const {data,error}=await client.from("profile_visits").select("id,visited_at,visitor:profiles!profile_visits_visitor_id_fkey(id,username,display_name,avatar_url,gender,birthday)").eq("visited_user_id",currentUser.id).order("visited_at",{ascending:false}).limit(100);
   if(error)throw error;
   if(!data||!data.length){list.innerHTML='<div class="profile-visitors-empty"><span>👀</span><strong>Henüz ziyaretçi yok</strong><small>Profilini ziyaret eden kişiler burada görünecek.</small></div>';return;}
   list.replaceChildren();
@@ -3671,8 +3671,7 @@ async function lowLoadProfileVisitors(){
    let ageValue=null;
    if(person.birthday){const birth=new Date(person.birthday+"T12:00:00");if(!Number.isNaN(birth.getTime())){const now=new Date();let age=now.getFullYear()-birth.getFullYear();if(now.getMonth()<birth.getMonth()||(now.getMonth()===birth.getMonth()&&now.getDate()<birth.getDate()))age--;if(age>=0)ageValue=age;}}
    if(female||male){const genderBadge=document.createElement("span");genderBadge.className="profile-visitor-gender "+(female?"female":"male");genderBadge.textContent=(female?"♀":"♂")+(ageValue!==null?" "+ageValue:"");nameLine.append(genderBadge);}
-   const vipLevel=Math.max(0,Math.min(5,Number(person.vip_level)||0));
-   if(vipLevel>0){const vip=document.createElement("span");vip.className="profile-visitor-vip";vip.textContent="♛ VIP "+vipLevel;nameLine.append(vip);}
+   
    const handle=document.createElement("small");handle.textContent=person.username?"@"+person.username:"";
    info.append(nameLine);if(handle.textContent)info.append(handle);row.append(avatar,info);list.append(row);
   });
