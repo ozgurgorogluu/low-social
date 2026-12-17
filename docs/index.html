@@ -395,15 +395,15 @@ body.is-authenticated .bottom-nav[hidden],
 .visitors-page-head>button{width:40px;height:40px;flex:0 0 40px;border:1px solid rgba(190,160,255,.2);border-radius:13px;background:#21182f;color:#ead9ff;font-size:28px;line-height:1}
 .visitors-page-head h1{margin:0;font-size:19px;font-weight:900}
 .visitors-page-head p{margin:4px 0 0;color:#a99eb8;font-size:11px}
-.profile-visitors-list{display:flex;flex-direction:column;gap:8px}
-.profile-visitor-row{width:100%;display:flex;align-items:center;gap:11px;padding:12px;border:1px solid rgba(190,160,255,.13);border-radius:15px;background:linear-gradient(145deg,#211a2b,#15111d);color:#fff;text-align:left}
-.profile-visitor-avatar{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;border-radius:50%;overflow:hidden;background:#392d4b;color:#ead9ff;font-size:18px;font-weight:900}
-.profile-visitor-avatar img{width:100%;height:100%;object-fit:cover}
-.profile-visitor-info{min-width:0;flex:1;display:flex;flex-direction:column;gap:4px}
+.profile-visitors-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.profile-visitor-row{width:100%;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:7px;border:1px solid rgba(190,160,255,.16);border-radius:17px;background:linear-gradient(145deg,#211a2b,#15111d);color:#fff;text-align:left;overflow:hidden}
+.profile-visitor-avatar{width:100%;aspect-ratio:1/1;flex:0 0 auto;display:grid;place-items:center;border-radius:12px;overflow:hidden;background:#392d4b;color:#ead9ff;font-size:42px;font-weight:900}
+.profile-visitor-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.profile-visitor-info{min-width:0;display:flex;flex-direction:column;gap:4px;padding:10px 4px 3px}
 .profile-visitor-info strong{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .profile-visitor-info small,.profile-visitor-time{font-size:10px;color:#a99eb8}
-.profile-visitor-time{white-space:nowrap}
-.profile-visitor-arrow{font-size:23px;color:#bca5db}
+.profile-visitor-time{white-space:normal;padding:0 4px 7px}
+.profile-visitor-arrow{display:none}
 .profile-visitors-empty{min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;color:#a99eb8;font-size:12px}
 .profile-visitors-empty>span{font-size:34px}
 .profile-visitors-empty strong{color:#fff;font-size:15px}
@@ -3655,8 +3655,7 @@ async function lowLoadProfileVisitors(){
    const name=document.createElement("strong");name.textContent=person.display_name||person.username||"LOW Üyesi";
    const handle=document.createElement("small");handle.textContent=person.username?"@"+person.username:"LOW üyesi";
    const time=document.createElement("small");time.className="profile-visitor-time";time.textContent=new Date(item.visited_at).toLocaleString("tr-TR",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});
-   const arrow=document.createElement("span");arrow.className="profile-visitor-arrow";arrow.textContent="›";
-   info.append(name,handle);row.append(avatar,info,time,arrow);list.append(row);
+   info.append(name,handle);row.append(avatar,info,time);list.append(row);
   });
  }catch(error){console.error("Profil ziyaretçileri yüklenemedi:",error);list.innerHTML='<div class="profile-visitors-empty">Ziyaretçiler şu anda yüklenemedi. Tekrar deneyebilirsin.</div>';}
 }
