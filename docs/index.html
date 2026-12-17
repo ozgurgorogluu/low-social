@@ -310,7 +310,7 @@ body.is-authenticated .bottom-nav{display:flex}
   <div id="messagePeopleRows" class="social-list-rows"><div class="empty-state">Mesaj atan kişiler yükleniyor…</div></div>
 </div>
 <div id="chatView" hidden>
-  <div class="chat-top"><button type="button" class="chat-inbox-return" onclick="closeChat()" aria-label="Geri">‹</button><div class="chat-person-heading"><div class="chat-person-avatar" id="chatHeaderAvatar"><img id="chatHeaderAvatarImage" alt="" hidden><span id="chatHeaderAvatarLetter">L</span></div><div class="chat-person-info"><div class="chat-title" id="chatTitle"></div></div></div><div class="chat-person-details"><div class="chat-title" id="chatTitleDetails"></div><div class="chat-person-facts" id="chatHeaderFacts"></div><div class="chat-person-presence" id="chatHeaderPresence"></div><div class="chat-person-location" id="chatHeaderLocation"></div></div></div>
+  <div class="chat-top"><button type="button" class="chat-inbox-return" onclick="closeChat()" aria-label="Geri">‹</button><div class="chat-person-heading"><div class="chat-person-avatar" id="chatHeaderAvatar"><img id="chatHeaderAvatarImage" alt="" hidden><span id="chatHeaderAvatarLetter">L</span></div><div class="chat-person-info"><div class="chat-title" id="chatTitle"></div></div></div><div class="chat-person-profile-link" id="chatPersonProfileLink" role="link" tabindex="0" aria-label="Kişinin profilini görüntüle"><div class="chat-person-details"><div class="chat-title" id="chatTitleDetails"></div><div class="chat-person-facts" id="chatHeaderFacts"></div><div class="chat-person-presence" id="chatHeaderPresence"></div><div class="chat-person-location" id="chatHeaderLocation"></div></div></div></div>
   <section class="chat-profile-photos" id="chatProfilePhotosSection" hidden><div class="chat-profile-photos-grid" id="chatProfilePhotosGrid"></div></section>
   <div class="chat-messages" id="chatMessages" aria-live="polite"><div class="empty-state">Sohbet açılıyor…</div></div>
   <div class="toast" id="chatToast" role="status" aria-live="polite"></div>
@@ -1753,6 +1753,8 @@ async function openChat(friend,options={}){
   $("chatToast").style.display="none";
   $("chatTitle").textContent=friend.display_name||friend.username||"LOW Üyesi";
   $("chatTitleDetails").textContent=friend.display_name||friend.username||"LOW Üyesi";
+  const profileLink=$("chatPersonProfileLink");
+  if(profileLink){profileLink.onclick=()=>openMemberProfile(friend.id,{returnRoute:"messages"});profileLink.onkeydown=event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();profileLink.click();}};}
   const factsEl=$("chatHeaderFacts"),presenceEl=$("chatHeaderPresence"),locationEl=$("chatHeaderLocation");
   factsEl.textContent="";presenceEl.textContent="";locationEl.textContent="";
   let chatProfile=null;
@@ -2071,6 +2073,13 @@ client.auth.getSession().then(({ data, error }) => {
   if (data?.session?.user) showProfile(data.session.user);
 });
 </script><!-- Pages redeploy after artifact retry -->
+
+<style id="chat-person-profile-link-style">
+#chatView .chat-person-profile-link{display:block;width:100%;max-width:100%;box-sizing:border-box;padding:9px 11px;border:1px solid rgba(195,164,255,.22);border-radius:13px;background:rgba(255,255,255,.025);cursor:pointer;-webkit-tap-highlight-color:transparent;text-align:left}
+#chatView .chat-person-profile-link:active{background:rgba(195,164,255,.09)}
+#chatView .chat-person-profile-link:focus-visible{outline:2px solid #c18aff;outline-offset:2px}
+#chatView .chat-person-profile-link .chat-person-details{margin:0}
+</style>
 </body></html>
 <!-- Route persistence deployment refresh -->
 
