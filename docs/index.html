@@ -1756,7 +1756,7 @@ async function renderMessage(message){
   if(mine){line.append(bubble,avatar);}else{line.append(avatar,bubble);}
   chatMessages.appendChild(line);
 }
-let chatMediaRecorder=null,chatMediaStream=null,chatAudioChunks=[],chatRecordingBusy=false;
+let chatMediaRecorder=null,chatMediaStream=null,chatAudioChunks=[],chatRecordingBusy=false,chatMicPermissionDenied=false;
 function updateChatComposer(){
   const hasText=!!$("chatMessageInput")?.value.trim();
   const form=$("chatComposeForm");
@@ -1827,8 +1827,13 @@ async function toggleChatRecording(){
   if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==="undefined"){
     chatNotice("Bu cihazda ses kaydı desteklenmiyor.",true);return;
   }
+  if(chatMicPermissionDenied&&!window.confirm("Mikrofon iznini tekrar denemek istiyor musun? Onaylarsan mikrofon erişimini yeniden isteyeceğiz.")){
+    const message="Mikrofon izni gerekli. Tekrar denemek için mikrofona yeniden dokun.";
+    chatNotice(message,true);const toast=$("chatToast");setTimeout(()=>{if(toast?.textContent===message)toast.style.display="none";},3800);return;
+  }
   try{
     chatMediaStream=await navigator.mediaDevices.getUserMedia({audio:true});
+    chatMicPermissionDenied=false;
     const types=["audio/mp4","audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus"];
     const mime=types.find(t=>MediaRecorder.isTypeSupported?.(t))||"";
     chatMediaRecorder=new MediaRecorder(chatMediaStream,mime?{mimeType:mime}:{});
@@ -1856,6 +1861,7 @@ async function toggleChatRecording(){
   }catch(error){
     chatMediaStream?.getTracks().forEach(track=>track.stop());chatMediaStream=null;
     const denied=error?.name==="NotAllowedError"||error?.name==="SecurityError"||/denied|not allowed|permission/i.test(error?.message||"");
+    if(denied)chatMicPermissionDenied=true;
     const message=denied?"Mikrofon izni gerekli. Tekrar denemek için mikrofona yeniden dokun. İzin daha önce reddedildiyse iPhone ayarlarından aç.":"Mikrofon açılamadı. Tekrar denemek için mikrofona yeniden dokun.";
     chatNotice(message,true);
     const toast=$("chatToast");
