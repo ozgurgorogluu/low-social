@@ -2260,10 +2260,13 @@ async function sendChatMessage(event){
     if(error)throw error;
     const empty=$("chatMessages").querySelector(".empty-state");if(empty)empty.remove();
     await renderMessage(data);
-    $("chatMessages").scrollTop=$("chatMessages").scrollHeight;
+    const messageList=$("chatMessages");
+    messageList.scrollTop=messageList.scrollHeight;
     input.value="";
     updateChatComposer();
-    input.focus();
+    // Gönder düğmesine basınca input'u yeniden focus etmek iOS'ta
+    // sayfanın otomatik olarak orta noktaya kaymasına neden olabiliyor.
+    // Klavye açıksa mevcut odağı koru; kapandıysa sayfayı zorla kaydırma.
   }catch(error){chatNotice("Mesaj gönderilemedi: "+(error.message||"Bilinmeyen hata"),true);}
   finally{if(button)button.disabled=false;}
 }
