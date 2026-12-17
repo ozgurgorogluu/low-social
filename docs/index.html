@@ -1283,7 +1283,7 @@ function openProfileView() {
 }
 function navigate(route,options={}) {
   if(route!=="profile"||!options.memberId)restoreMemberActionBar();
-  const valid = ["discover","rooms","messages","me","friends","profile","home","editPage","following","followers","favorites","goldLoadPage"];
+  const valid = ["discover","rooms","messages","me","friends","profile","home","editPage","following","followers","favorites","goldLoadPage","goldHistoryPage"];
   if (!valid.includes(route)) route = "discover";
   const nextState={lowRoute:route,lowMemberId:options.memberId||null,lowReturnRoute:options.returnRoute||null};
   if(options.fromHistory){history.replaceState(nextState,"",location.href);}
@@ -1296,7 +1296,7 @@ function navigate(route,options={}) {
   }
   try { localStorage.setItem("low_last_route", route); } catch (_) {}
   const targetId = ["following","followers","favorites"].includes(route) ? "socialListPage" : route === "friends" ? "friendsPage" : route === "messages" ? "messagesPage" : route === "rooms" ? "roomsPage" : route === "discover" ? "home" : route === "me" ? "mePage" : route === "editPage" ? "profile" : route;
-  const screens = ["auth","home","roomsPage","mePage","friendsPage","messagesPage","profile","socialListPage","goldLoadPage"];
+  const screens = ["auth","home","roomsPage","mePage","friendsPage","messagesPage","profile","socialListPage","goldLoadPage","goldHistoryPage"];
   screens.forEach(id => {
     const screen = $(id);
     if (screen) {
