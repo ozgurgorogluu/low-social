@@ -749,7 +749,7 @@ body.is-authenticated .bottom-nav[hidden],
 <section id="roomsPage" class="screen standalone-page low-rooms-page">
   <div class="low-rooms-top">
     <h1>Odalar</h1>
-    <button type="button" class="low-rooms-top-icon" onclick="navigate(\'roomSearchPage\')" aria-label="Oda ara" title="Oda ara"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.7"></circle><path d="m16 16 4.2 4.2"></path></svg></button>
+    <button type="button" class="low-rooms-top-icon" onclick="navigate('roomSearchPage')" aria-label="Oda ara" title="Oda ara"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.7"></circle><path d="m16 16 4.2 4.2"></path></svg></button>
   </div>
   <div class="low-room-search"><span>⌕</span><div><b>Oda ara</b><small>İsim veya konuya göre keşfet</small></div><span class="low-room-search-arrow">›</span></div>
   <div class="low-room-categories" aria-label="Oda kategorileri">
@@ -772,7 +772,7 @@ body.is-authenticated .bottom-nav[hidden],
   </div>
 </section>
 <section id="roomSearchPage" class="screen standalone-page low-room-search-page" aria-label="Oda ara">
-  <header class="low-room-search-head"><button type="button" onclick="navigate(\'rooms\')" aria-label="Geri">‹</button><h1>Oda ara</h1><span></span></header>
+  <header class="low-room-search-head"><button type="button" onclick="navigate('rooms')" aria-label="Geri">‹</button><h1>Oda ara</h1><span></span></header>
   <div class="low-room-search-input-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.7"></circle><path d="m16 16 4.2 4.2"></path></svg><input id="lowRoomSearchInput" type="search" placeholder="Oda adı veya konu ara..." autocomplete="off"></div>
   <div class="low-room-search-results" id="lowRoomSearchResults"><p>Aramak istediğin oda adını veya konuyu yaz.</p></div>
 </section>
@@ -1503,7 +1503,7 @@ function navigate(route,options={}) {
   }
   try { localStorage.setItem("low_last_route", route); } catch (_) {}
   const targetId = ["following","followers","favorites"].includes(route) ? "socialListPage" : route === "friends" ? "friendsPage" : route === "messages" ? "messagesPage" : route === "rooms" ? "roomsPage" : route === "roomSearchPage" ? "roomSearchPage" : route === "discover" ? "home" : route === "me" ? "mePage" : route === "editPage" ? "profile" : route;
-  const screens = ["auth","home","roomsPage","mePage","friendsPage","messagesPage","profile","socialListPage","goldLoadPage","goldHistoryPage","visitorsPage","settingsPage","lowNotificationSettingsPage","lowLanguagePage","lowChatSettingsPage"];
+  const screens = ["auth","home","roomsPage","mePage","friendsPage","messagesPage","profile","socialListPage","goldLoadPage","goldHistoryPage","visitorsPage","settingsPage","lowNotificationSettingsPage","lowLanguagePage","lowChatSettingsPage","roomSearchPage"];
   screens.forEach(id => {
     const screen = $(id);
     if (screen) {
