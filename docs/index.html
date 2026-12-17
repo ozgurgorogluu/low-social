@@ -479,6 +479,7 @@ body.is-authenticated .bottom-nav[hidden],
 .low-room-details-level strong{font-size:13px;color:#fff}
 .low-room-details-members{padding:0 0 15px}
 .low-room-details-member-avatars{display:flex;flex-wrap:wrap;gap:12px 10px}
+.low-room-details-member-more{width:42px;height:42px;flex:none;border:1px solid rgba(255,255,255,.28);border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:25px;line-height:1;display:grid;place-items:center;cursor:pointer}
 .low-room-details-member{width:58px;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
 .low-room-details-member img,.low-room-details-member .fallback{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#49305f;border:1px solid rgba(255,255,255,.2);display:grid;place-items:center}
 .low-room-details-member-name{width:100%;font-size:10px;color:#e5dced;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1892,6 +1893,7 @@ let lowAudioRoomCapacity=25;
 let lowAudioSeatChannel=null;
 let lowRoomChatChannel=null;
 async function lowOpenAudioRoom(roomId){
+  lowRoomDetailsMembersExpanded=false;
   lowActiveAudioRoomId=roomId;
   navigate("lowAudioRoomPage");
   const roomHead=await client.from("rooms").select("title,image_url,description,topic,level").eq("id",roomId).maybeSingle();
@@ -2004,11 +2006,15 @@ async function lowRenderSeats(){
   }).join("");
 }
 
+let lowRoomDetailsMembersExpanded=false;
+function lowToggleRoomMembers(){
+  lowRoomDetailsMembersExpanded=!lowRoomDetailsMembersExpanded;
+  lowRenderRoomDetailsMembers();
+}
 async function lowRenderRoomDetailsMembers(){
   if(!lowActiveAudioRoomId)return;
   const countNode=$("lowRoomDetailsMembers"),host=$("lowRoomDetailsMemberAvatars");
-  // Üye listesi odada şu anda bulunanları değil, geçmişte bu odaya katılmış
-  // tüm farklı kullanıcıları gösterir.
+  // Liste, odaya daha önce katılmış tüm farklı üyeleri gösterir.
   const {data:rows,error}=await client.from("room_participants")
     .select("user_id,profiles(display_name,username,avatar_url)")
     .eq("room_id",lowActiveAudioRoomId).order("joined_at");
@@ -2017,11 +2023,17 @@ async function lowRenderRoomDetailsMembers(){
   if(countNode)countNode.textContent=String(uniqueMembers.length);
   if(!host)return;
   if(!uniqueMembers.length){host.innerHTML='<span class="low-room-details-members-empty">Henüz üye yok.</span>';return;}
-  host.innerHTML=uniqueMembers.map(m=>{
+  const visibleMembers=lowRoomDetailsMembersExpanded?uniqueMembers:uniqueMembers.slice(0,10);
+  host.innerHTML=visibleMembers.map(m=>{
     const p=m.profiles||{},name=p.display_name||p.username||"LOW üyesi";
     const avatar=p.avatar_url?'<img src="'+lowEscapeRoomText(p.avatar_url)+'" alt="">':'<span class="fallback">👤</span>';
     return '<div class="low-room-details-member">'+avatar+'<span class="low-room-details-member-name">'+lowEscapeRoomText(name)+'</span></div>';
   }).join("");
+  if(uniqueMembers.length>10){
+    const arrow=lowRoomDetailsMembersExpanded?"‹":"›";
+    const label=lowRoomDetailsMembersExpanded?"İlk 10 üyeyi göster":"Tüm üyeleri göster";
+    host.insertAdjacentHTML("beforeend",'<button type="button" class="low-room-details-member-more" onclick="lowToggleRoomMembers()" aria-label="'+label+'" title="'+label+'">'+arrow+'</button>');
+  }
 }
 
 async function lowRenderListeners(){
