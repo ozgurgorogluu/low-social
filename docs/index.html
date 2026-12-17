@@ -1147,7 +1147,7 @@ function updateMemberProfilePresence(value){
   const label=memberLastActiveLabel(value);
   const online=label==="online";
   el.className="member-profile-presence"+(online?" online":"");
-  el.textContent=online?"● Çevrim içi":label;
+  el.textContent=online?"Çevrim içi":label;
   if(dot)dot.classList.toggle("offline",!online);
 }
 function personLastActive(value) {
