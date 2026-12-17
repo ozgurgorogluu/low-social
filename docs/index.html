@@ -31,7 +31,7 @@ label{display:block;font-size:12px;color:#c9c0d8;margin:14px 0 7px}input{width:1
 @media(min-height:850px){.hero{padding-top:65px;padding-bottom:36px}.card{padding:25px}}
 
 .chat-panel{display:none;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
-.chat-panel.open{display:block}.chat-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.chat-panel.open{display:block}.chat-top{display:flex;align-items:center;justify-content:center;position:relative;min-height:48px;margin-bottom:12px}.chat-top button{position:absolute;left:0;top:50%;transform:translateY(-50%)}.chat-friend-identity{display:flex;align-items:center;justify-content:center;gap:9px;max-width:calc(100% - 90px);min-width:0}.chat-friend-identity img,.chat-friend-placeholder{width:38px;height:38px;flex:0 0 38px;border-radius:50%;object-fit:cover;border:2px solid #a56cff;background:linear-gradient(145deg,#c17aff,#6030a6)}.chat-friend-placeholder{display:grid;place-items:center;font-size:15px;font-weight:850;color:#fff}.chat-friend-identity b{font-size:14px;font-weight:850;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chat-top button{border:1px solid var(--line);background:#21182f;color:#eee;border-radius:10px;padding:9px 12px}
 .chat-title{font-weight:850;flex:1}.chat-messages{height: min(48vh,390px);min-height:220px;overflow:auto;background:#0d0a16;border:1px solid var(--line);border-radius:15px;padding:12px;display:flex;flex-direction:column;gap:9px}
 .bubble{max-width:82%;padding:10px 12px;border-radius:14px;background:#29213a;align-self:flex-start;overflow-wrap:anywhere;font-size:13px;line-height:1.45}
@@ -305,7 +305,7 @@ body.is-authenticated .bottom-nav{display:flex}
 <section id="messagesPage" class="screen standalone-page">
   <div class="standalone-head messages-page-head"><button type="button" onclick="navigate('home')" aria-label="Geri">‹</button></div>
   <div class="card" id="messagesPageCard"><div class="chat-panel" id="messagesPanel">
-<div class="chat-top"><button type="button" onclick="closeChat()">‹ Geri</button></div>
+<div class="chat-top"><button type="button" onclick="closeChat()">‹ Geri</button><div class="chat-friend-identity" id="chatFriendIdentity"><div class="chat-friend-placeholder" id="chatFriendPlaceholder">L</div><b id="chatFriendName"> </b></div></div>
 <div class="chat-messages" id="chatMessages" aria-live="polite"><div class="empty-state">Sohbetlerini görmek için arkadaşlarından birine Mesaj düğmesiyle ulaş.</div></div>
 <form class="chat-compose" id="chatForm"><input id="chatInput" maxlength="5000" autocomplete="off" placeholder="Mesajını yaz…" required><button type="submit" id="chatSend">Gönder</button></form>
 <div class="toast" id="chatToast" role="status" aria-live="polite"></div></div></div>
@@ -1612,7 +1612,23 @@ async function openChat(friend,options={}){
   }
   $("messagesPanel").classList.add("open");messagesPanelOpen=true;
   $("chatToast").style.display="none";
-  $("chatTitle").textContent=friend.display_name||friend.username||"LOW Üyesi";
+  const chatFriendName=friend.display_name||friend.username||"LOW Üyesi";
+  $("chatFriendName").textContent=chatFriendName;
+  const chatAvatarUrl=friend.avatar_url||friend.profile_photo_url||"";
+  const chatIdentity=$("chatFriendIdentity");
+  const oldChatPhoto=chatIdentity.querySelector("img");
+  if(oldChatPhoto)oldChatPhoto.remove();
+  const chatPlaceholder=$("chatFriendPlaceholder");
+  chatPlaceholder.textContent=(chatFriendName.trim().charAt(0)||"L").toUpperCase();
+  chatPlaceholder.style.display="grid";
+  if(chatAvatarUrl){
+    const chatPhoto=document.createElement("img");
+    chatPhoto.alt=chatFriendName+" profil fotoğrafı";
+    chatPhoto.src=chatAvatarUrl;
+    chatPhoto.onload=()=>{chatPlaceholder.style.display="none";};
+    chatPhoto.onerror=()=>{chatPhoto.remove();chatPlaceholder.style.display="grid";};
+    chatIdentity.insertBefore(chatPhoto,$("chatFriendName"));
+  }
   $("chatMessages").innerHTML='<div class="empty-state">Sohbet açılıyor…</div>';
   if(chatChannel){client.removeChannel(chatChannel);chatChannel=null;}
   activeChatFriend=friend;
