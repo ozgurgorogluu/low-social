@@ -313,7 +313,6 @@ body.is-authenticated .bottom-nav{display:flex}
 <div id="chatView" hidden>
   <div class="chat-top"><button type="button" class="chat-inbox-return" onclick="closeChat()">Kişiler</button><div class="chat-title" id="chatTitle">Sohbet</div></div>
   <div class="chat-messages" id="chatMessages" aria-live="polite"><div class="empty-state">Sohbet açılıyor…</div></div>
-  <form class="chat-compose" id="chatForm"><input id="chatInput" maxlength="5000" autocomplete="off" placeholder="Mesajını yaz…" required><button type="submit" id="chatSend">Gönder</button></form>
   <div class="toast" id="chatToast" role="status" aria-live="polite"></div>
 </div></div></div>
 </section>
@@ -1631,7 +1630,6 @@ function closeChat(){
   activeConversationId=null; activeChatFriend=null;
   $("chatView").hidden=true;
   $("messagesInbox").hidden=false;
-  $("chatInput").value="";
 }
 function chatNotice(message,isError=false){
   const box=$("chatToast");box.textContent=message;box.style.display="block";
@@ -1709,25 +1707,7 @@ async function openChat(friend,options={}){
         renderMessage(msg);$("chatMessages").scrollTop=$("chatMessages").scrollHeight;
       }
     }).subscribe();
-  $("chatInput").focus();
 }
-$("chatForm").addEventListener("submit",async event=>{
-  event.preventDefault();
-  if(!currentUser){chatNotice("Mesaj göndermek için giriş yapmalısın.",true);return;}
-  if(!activeConversationId){chatNotice("Önce arkadaş listesinden Mesaj düğmesine basıp sohbeti açmalısın.",true);return;}
-  const body=$("chatInput").value.trim();if(!body)return;
-  const button=$("chatSend");button.disabled=true;
-  try{
-    const {data,error}=await client.from("messages").insert({
-      conversation_id:activeConversationId,sender_id:currentUser.id,body,message_type:"text"
-    }).select("id,sender_id,body,message_type,created_at").single();
-    if(error)throw error;
-    const empty=$("chatMessages").querySelector(".empty-state");if(empty)empty.remove();
-    renderMessage(data);$("chatMessages").scrollTop=$("chatMessages").scrollHeight;
-    $("chatInput").value="";$("chatToast").style.display="none";
-  }catch(error){chatNotice("Mesaj gönderilemedi: "+(error.message||"Hata"),true);}
-  finally{button.disabled=false;}
-});
 
 
 let activeMemberProfile=null;
