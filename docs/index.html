@@ -4519,7 +4519,44 @@ document.addEventListener("DOMContentLoaded",()=>{setTimeout(()=>{lowInitNotific
 .low-listener-profile-content .profile-fact{padding:6px 7px;font-size:10px}
 .low-listener-profile-content .gender-mark{flex:0 0 58px}
 .low-listener-profile-content .vip-mark{padding:5px 8px}
-</style></body></html>
+</style>
+<style id="low-audio-room-fit-screen">
+/* Oda başlığından mesaj yazma alanına kadar tek ekrana sığdır. */
+#lowAudioRoomPage{
+ position:fixed!important;inset:0!important;z-index:1000!important;
+ box-sizing:border-box!important;width:100%!important;height:100dvh!important;
+ min-height:0!important;max-height:100dvh!important;
+ padding: max(8px,env(safe-area-inset-top)) 14px max(8px,env(safe-area-inset-bottom))!important;
+ margin:0!important;overflow:hidden!important;
+ display:flex!important;flex-direction:column!important;
+}
+#lowAudioRoomPage .low-audio-room-top{flex:0 0 auto!important;margin:0 0 6px!important;padding:5px 0 8px!important}
+#lowAudioRoomPage .low-audio-seat-section{flex:0 0 auto!important;margin:4px 0 5px!important}
+#lowAudioRoomPage .low-audio-seats{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:clamp(5px,1.2vh,10px) 5px!important;padding:7px 4px 8px!important}
+#lowAudioRoomPage .low-audio-seat{gap:3px!important}
+#lowAudioRoomPage .low-audio-seat-circle{width:clamp(32px,5.4vh,46px)!important;height:clamp(32px,5.4vh,46px)!important;font-size:clamp(14px,2.2vh,19px)!important}
+#lowAudioRoomPage .low-audio-seat-name{font-size:9px!important;line-height:1.1!important}
+#lowAudioRoomPage .low-audio-listeners{flex:0 0 auto!important;margin:4px 0 6px!important;padding:5px 7px!important}
+#lowAudioRoomPage .low-listener-strip{min-height:30px!important}
+#lowAudioRoomPage .low-listener-strip .low-audio-listener img,
+#lowAudioRoomPage .low-listener-strip .low-audio-listener .fallback{width:25px!important;height:25px!important}
+#lowAudioRoomPage .low-room-chat{flex:1 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important;margin:4px 0 0!important;padding:9px 10px!important;overflow:hidden!important}
+#lowAudioRoomPage .low-room-chat .low-audio-seat-heading{flex:0 0 auto!important;margin-bottom:5px!important}
+#lowAudioRoomPage .low-room-chat-messages{flex:1 1 auto!important;min-height:0!important;height:auto!important;max-height:none!important;overflow-y:auto!important;padding:5px 3px!important}
+#lowAudioRoomPage .low-room-chat-compose{flex:0 0 auto!important;padding-top:7px!important}
+#lowAudioRoomPage .low-room-chat-compose input{height:40px!important}
+#lowAudioRoomPage .low-room-chat-compose button{width:40px!important;height:40px!important}
+@media(max-height:700px){
+ #lowAudioRoomPage{padding-top:max(4px,env(safe-area-inset-top))!important}
+ #lowAudioRoomPage .low-audio-room-top{padding:2px 0 5px!important}
+ #lowAudioRoomPage #lowAudioRoomImage,#lowAudioRoomPage #lowAudioRoomImageFallback{width:40px!important;height:40px!important;flex-basis:40px!important}
+ #lowAudioRoomPage .low-audio-seat-circle{width:clamp(29px,4.8vh,36px)!important;height:clamp(29px,4.8vh,36px)!important}
+ #lowAudioRoomPage .low-audio-seats{gap:4px 4px!important;padding:5px 3px!important}
+ #lowAudioRoomPage .low-audio-listeners{margin:2px 0 4px!important;padding:3px 6px!important}
+}
+</style>
+
+</body></html>
 <!-- Route persistence deployment refresh -->
 
 <!-- redeploy trigger 2026-12-17 -->
