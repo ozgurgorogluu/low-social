@@ -4919,7 +4919,7 @@ body.low-audio-room-open .shell{width:100%!important;max-width:none!important;mi
 /* LOW klavyesi: daha geniş tuşlar ve koyu, modern görünüm. */
 #lowRoomCustomKeyboard{display:none;position:fixed;left:0;right:0;bottom:0;z-index:2147483646;padding:11px 7px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,#211b32 0%,#120f1d 100%);border-top:1px solid rgba(190,160,255,.28);box-shadow:0 -12px 34px rgba(0,0,0,.42);box-sizing:border-box;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 body.low-room-custom-keyboard-open #lowRoomCustomKeyboard{display:block}
-body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{position:fixed!important;left:8px!important;right:8px!important;bottom:286px!important;z-index:2147483647!important;width:auto!important;max-width:504px!important;margin:0 auto!important}
+body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{position:fixed!important;left:8px!important;right:8px!important;bottom:326px!important;z-index:2147483647!important;width:auto!important;max-width:504px!important;margin:0 auto!important}
 #lowRoomCustomKeyboard .low-kb-row{display:flex;justify-content:center;gap:5px;margin:0 auto 8px;max-width:680px}
 #lowRoomCustomKeyboard button{appearance:none;-webkit-appearance:none;border:1px solid rgba(255,255,255,.1);border-radius:10px;min-width:0;height:51px;flex:1;background:linear-gradient(180deg,#fff 0%,#e8e7ef 100%);color:#211d2b;font-size:22px;font-weight:600;box-shadow:0 3px 0 rgba(0,0,0,.3);padding:0 3px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #lowRoomCustomKeyboard button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.3);background:#d8c8fa}
@@ -4927,6 +4927,10 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
 #lowRoomCustomKeyboard button.low-kb-space{flex:5;font-size:15px}
 #lowRoomCustomKeyboard button.low-kb-done{background:linear-gradient(180deg,#a879f0 0%,#7441bc 100%);color:white;font-weight:800;flex:1.4}
 #lowRoomCustomKeyboard .low-kb-row:last-child{margin-bottom:0}
+#lowRoomCustomKeyboard .low-kb-footer{display:flex;align-items:center;justify-content:space-between;max-width:680px;margin:2px auto 0;padding:2px 3px 0}
+#lowRoomCustomKeyboard .low-kb-footer-button{width:44px;height:38px;flex:0 0 44px;border:0;border-radius:12px;background:rgba(255,255,255,.13);color:#fff;font-size:25px;box-shadow:none}
+#lowRoomCustomKeyboard .low-kb-footer-button:active{background:#7555a0;transform:scale(.94)}
+#lowRoomCustomKeyboard .low-kb-footer-mic{font-size:22px;background:linear-gradient(180deg,#a879f0 0%,#7441bc 100%)}
 @media(min-width:600px){#lowRoomCustomKeyboard{padding-left:max(7px,calc((100vw - 680px)/2));padding-right:max(7px,calc((100vw - 680px)/2))}}
 
 #lowRoomCustomKeyboard .low-kb-emoji-panel{max-height:min(44vh,340px);overflow-y:auto;overscroll-behavior:contain;padding:7px 5px 12px;margin:0 auto 9px;max-width:760px;background:#211b32;border:1px solid rgba(205,180,255,.25);border-radius:14px;touch-action:pan-y}
@@ -4948,8 +4952,8 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
     return /^(text|search|email|url|tel|password|number)$/i.test(el.type||"text");
   };
   const rows=()=>numeric
-    ? [["1","2","3","4","5","6","7","8","9","0"],["@","#","₺","&","-","+","(",")","/","*"],["?123",",",".","'","!","⌫"],["ABC","☺","space",".","done"]]
-    : [["q","w","e","r","t","y","u","ı","o","p"],["a","s","d","f","g","h","j","k","l"],["⇧","z","x","c","v","b","n","m","⌫"],["?123","☺",",","space",".","done"]];
+    ? [["1","2","3","4","5","6","7","8","9","0"],["@","#","₺","&","-","+","(",")","/","*"],["?123",",",".","'","!","⌫"],["ABC","space",".","done"]]
+    : [["q","w","e","r","t","y","u","ı","o","p"],["a","s","d","f","g","h","j","k","l"],["⇧","z","x","c","v","b","n","m","⌫"],["?123",",","space",".","done"]];
   function ensure(){
     let kb=document.getElementById("lowRoomCustomKeyboard");
     if(!kb){kb=document.createElement("div");kb.id="lowRoomCustomKeyboard";kb.setAttribute("role","group");kb.setAttribute("aria-label","LOW klavyesi");document.body.appendChild(kb);}
@@ -4970,6 +4974,12 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
       });
       kb.appendChild(line);
     });
+    const footer=document.createElement("div");footer.className="low-kb-footer";
+    const emoji=document.createElement("button");emoji.type="button";emoji.className="low-kb-footer-button low-kb-footer-emoji";emoji.textContent="☺";emoji.setAttribute("aria-label","Emojileri aç");
+    emoji.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();showEmojiPicker();});
+    const mic=document.createElement("button");mic.type="button";mic.className="low-kb-footer-button low-kb-footer-mic";mic.textContent="🎙";mic.setAttribute("aria-label","Mikrofon");mic.title="Mikrofon";
+    mic.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();const target=document.getElementById("lowAudioMicButton")||document.getElementById("chatVoiceButton");if(target)target.click();});
+    footer.append(emoji,mic);kb.appendChild(footer);
   }
   function open(field){
     if(!eligible(field))return;
