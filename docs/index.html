@@ -4956,8 +4956,7 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
         if(key==="space")button.classList.add("low-kb-space");
         if(key==="done")button.classList.add("low-kb-done");
         button.textContent=key==="space"?"Boşluk":key==="done"?"Tamam":key;
-        button.addEventListener("pointerdown",event=>{event.preventDefault();event.stopPropagation();press(key);});
-        button.addEventListener("touchstart",event=>{event.preventDefault();event.stopPropagation();},{passive:false});
+        button.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();press(key);});
         line.appendChild(button);
       });
       kb.appendChild(line);
