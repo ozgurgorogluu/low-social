@@ -4988,7 +4988,7 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
     preview.style.bottom=(kbRect.bottom-rect.top+7)+"px";
     preview.classList.remove("visible");void preview.offsetWidth;preview.classList.add("visible");
     if(previewTimer)clearTimeout(previewTimer);
-    previewTimer=setTimeout(()=>{preview.classList.remove("visible");previewTimer=null;},500);
+    previewTimer=setTimeout(()=>{preview.classList.remove("visible");previewTimer=null;},200);
   }
   function render(){
     const kb=ensure();kb.innerHTML="";
