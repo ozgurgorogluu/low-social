@@ -5317,6 +5317,19 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
   }))).observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
+
+<style id="low-room-keyboard-message-content-above-overlay">
+/* Klavye açıkken yalnızca mesajların bulunduğu sohbet alanı gölgelik perdenin üstünde kalır. */
+body.low-audio-room-open.low-room-custom-keyboard-open #lowAudioRoomPage > .low-room-chat{
+  position:fixed!important;
+  z-index:2147483647!important;
+}
+body.low-audio-room-open.low-room-custom-keyboard-open #lowAudioRoomPage #lowRoomChatMessages{
+  position:relative!important;
+  z-index:2147483647!important;
+  isolation:isolate!important;
+}
+</style>
 </body></html>
 
 <style id="low-room-composer-no-overlap-final">
