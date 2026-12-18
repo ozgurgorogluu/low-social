@@ -2368,6 +2368,7 @@ function navigate(route,options={}) {
   if(route!=="profile"||!options.memberId)restoreMemberActionBar();
   const valid = ["discover","rooms","messages","me","friends","profile","home","editPage","settingsPage","following","followers","favorites","goldLoadPage","goldHistoryPage","visitorsPage","lowNotificationSettingsPage","lowLanguagePage","lowChatSettingsPage","roomSearchPage","roomCreatePage","lowAudioRoomPage","lowAudioRoomPage"];
   if (!valid.includes(route)) route = "discover";
+  document.body.classList.toggle("low-audio-room-open", route === "lowAudioRoomPage");
   const nextState={lowRoute:route,lowMemberId:options.memberId||null,lowReturnRoute:options.returnRoute||null};
   if(options.fromHistory){history.replaceState(nextState,"",location.href);}
   else{
@@ -4745,6 +4746,23 @@ document.addEventListener("DOMContentLoaded",()=>{setTimeout(()=>{lowInitNotific
 }
 </style>
 
+
+<style id="low-room-composer-bottom-nav-final-fix">
+/* Sesli odada ana gezinme çubuğu görünmesin; yazma alanı ekranın gerçek altına otursun. */
+body.low-audio-room-open #bottomNav{display:none!important;visibility:hidden!important;pointer-events:none!important}
+body.low-audio-room-open{overflow:hidden!important}
+#lowAudioRoomPage.low-audio-room-page{padding-bottom:0!important}
+#lowAudioRoomPage .low-room-chat{padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))!important}
+#lowAudioRoomPage .low-room-chat-compose{
+ position:fixed!important;left:50%!important;right:auto!important;bottom:env(safe-area-inset-bottom,0px)!important;
+ transform:translateX(-50%)!important;width:min(calc(100% - 20px),470px)!important;max-width:470px!important;
+ margin:0!important;padding:8px 10px!important;min-height:58px!important;height:58px!important;
+ box-sizing:border-box!important;border:1px solid rgba(165,218,194,.2)!important;border-radius:18px!important;
+ background:linear-gradient(160deg,rgba(13,39,32,.98),rgba(4,17,14,.99))!important;
+ box-shadow:0 5px 18px rgba(0,0,0,.26)!important;z-index:2147483647!important;
+}
+@media(max-width:520px){#lowAudioRoomPage .low-room-chat-compose{width:calc(100% - 20px)!important}}
+</style>
 </body></html>
 <!-- Route persistence deployment refresh -->
 
