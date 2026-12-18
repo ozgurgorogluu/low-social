@@ -5645,3 +5645,28 @@ body.low-room-member-profile-open{overflow:hidden}
 #lowAudioRoomPage .low-room-chat-compose input{flex:1 1 auto!important;min-width:0!important}
 #lowAudioRoomPage .low-room-chat-compose button{flex:0 0 44px!important}
 </style>
+
+<style id="low-room-chat-compose-inside-room-fix">
+/* Yazma çubuğunu ekranın dışına taşmış şerit yerine oda fonunun içinde göster. */
+#lowAudioRoomPage{position:fixed!important;isolation:isolate!important}
+#lowAudioRoomPage .low-room-chat-compose{
+  position:absolute!important;
+  left:50%!important;
+  right:auto!important;
+  bottom:calc(8px + env(safe-area-inset-bottom, 0px))!important;
+  transform:translateX(-50%)!important;
+  width:min(calc(100% - 28px), 446px)!important;
+  max-width:446px!important;
+  margin:0!important;
+  padding:8px 10px!important;
+  box-sizing:border-box!important;
+  border:1px solid rgba(165,218,194,.16)!important;
+  border-radius:18px!important;
+  background:linear-gradient(160deg,rgba(13,39,32,.94),rgba(4,17,14,.97))!important;
+  box-shadow:0 5px 18px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.035)!important;
+  z-index:2147483000!important;
+}
+#lowAudioRoomPage .low-room-chat-compose input{
+  background:rgba(0,0,0,.16)!important;
+}
+</style>
