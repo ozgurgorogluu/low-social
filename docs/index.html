@@ -7034,3 +7034,16 @@ body.low-audio-room-open.low-room-custom-keyboard-open #lowAudioRoomPage > .low-
   box-shadow:none!important;
 }
 </style>
+
+
+<style id="low-room-compose-width-300">
+/* Oda altındaki “Bir şey söyle” kutusunu 300px genişliğe çıkar; sol hizasını koru. */
+body.low-audio-room-open #lowAudioRoomPage .low-room-chat-compose{
+  width:min(300px,calc(100vw - 24px))!important;
+  max-width:calc(100vw - 24px)!important;
+}
+body.low-audio-room-open.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{
+  width:min(300px,calc(100vw - 24px))!important;
+  max-width:calc(100vw - 24px)!important;
+}
+</style>
