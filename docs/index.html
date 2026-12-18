@@ -4933,9 +4933,9 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
   let shifted=false,numeric=false,activeField=null;
   const eligible=el=>{
     if(!el||el.disabled||el.hasAttribute("data-native-keyboard"))return false;
-    if(el.tagName==="TEXTAREA")return !el.readOnly||el.hasAttribute("data-low-custom-keyboard");
+    if(el.tagName==="TEXTAREA")return true;
     if(el.tagName!=="INPUT")return false;
-    return /^(text|search|email|url|tel|password|number)$/i.test(el.type||"text")&&(!el.readOnly||el.hasAttribute("data-low-custom-keyboard"));
+    return /^(text|search|email|url|tel|password|number)$/i.test(el.type||"text");
   };
   const rows=()=>numeric
     ? [["1","2","3","4","5","6","7","8","9","0"],["@","#","₺","&","-","+","(",")","/","*"],["?123",",",".","'","!","⌫"],["ABC","☺","space",".","done"]]
@@ -4955,7 +4955,8 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
         if(key==="space")button.classList.add("low-kb-space");
         if(key==="done")button.classList.add("low-kb-done");
         button.textContent=key==="space"?"Boşluk":key==="done"?"Tamam":key;
-        button.addEventListener("pointerdown",event=>event.preventDefault());
+        button.addEventListener("pointerdown",e=>e.preventDefault());
+        button.addEventListener("touchstart",e=>e.preventDefault(),{passive:false});
         button.addEventListener("click",()=>press(key));line.appendChild(button);
       });
       kb.appendChild(line);
@@ -4964,25 +4965,24 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
   function open(field){
     if(!eligible(field))return;
     activeField=field;
-    field.setAttribute("readonly","readonly");field.setAttribute("inputmode","none");field.setAttribute("data-low-custom-keyboard","true");
-    render();document.body.classList.add("low-room-custom-keyboard-open");
+    field.setAttribute("readonly","readonly");
+    field.setAttribute("inputmode","none");
+    field.setAttribute("data-low-custom-keyboard","true");
+    render();
+    document.body.classList.add("low-room-custom-keyboard-open");
     try{field.focus({preventScroll:true});}catch(_){field.focus();}
   }
   function close(){
     document.body.classList.remove("low-room-custom-keyboard-open");
     if(activeField){activeField.setAttribute("readonly","readonly");activeField.setAttribute("inputmode","none");activeField=null;}
   }
-  function insertAtCursor(field,text,backspace){
-    const value=field.value||"";
-    let start=value.length,end=value.length;
+  function insertAtCursor(field,value,isBackspace){
+    const current=field.value||"";
+    let start=current.length,end=current.length;
     try{if(typeof field.selectionStart==="number"){start=field.selectionStart;end=field.selectionEnd;}}catch(_){}
     let next,cursor;
-    if(backspace){
-      if(start===end&&start>0)start--;
-      next=value.slice(0,start)+value.slice(end);cursor=start;
-    }else{
-      next=value.slice(0,start)+text+value.slice(end);cursor=start+text.length;
-    }
+    if(isBackspace){if(start===end&&start>0)start--;next=current.slice(0,start)+current.slice(end);cursor=start;}
+    else{next=current.slice(0,start)+value+current.slice(end);cursor=start+value.length;}
     field.value=next;
     try{field.setSelectionRange(cursor,cursor);}catch(_){}
     field.dispatchEvent(new Event("input",{bubbles:true}));
@@ -4999,27 +4999,39 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
     insertAtCursor(field,value,key==="⌫");
     if(shifted&&key!=="⌫"){shifted=false;render();}
   }
-  window.lowOpenCustomRoomKeyboard=function(){const field=document.getElementById("lowRoomChatInput");if(field)open(field);};
+  function findField(target){return target&&target.closest?target.closest("input,textarea"):null;}
+  function activate(event){
+    const field=findField(event.target);
+    if(field&&eligible(field)){
+      event.preventDefault();
+      event.stopPropagation();
+      if(event.stopImmediatePropagation)event.stopImmediatePropagation();
+      open(field);
+      return true;
+    }
+    return false;
+  }
+  window.lowOpenCustomRoomKeyboard=()=>{const f=document.getElementById("lowRoomChatInput");if(f)open(f);};
   window.lowOpenCustomKeyboard=open;
   window.lowCloseCustomRoomKeyboard=close;
   document.addEventListener("pointerdown",event=>{
-    const target=event.target;
-    const field=target&&target.closest?target.closest("input,textarea"):null;
-    if(field&&eligible(field)){event.preventDefault();open(field);return;}
-    if(document.body.classList.contains("low-room-custom-keyboard-open")&&!(target&&target.closest&&target.closest("#lowRoomCustomKeyboard")))close();
+    if(activate(event))return;
+    if(document.body.classList.contains("low-room-custom-keyboard-open")&&!(event.target&&event.target.closest&&event.target.closest("#lowRoomCustomKeyboard")))close();
   },true);
-  document.addEventListener("focusin",event=>{if(eligible(event.target))open(event.target);});
-  document.addEventListener("keydown",event=>{
-    if(event.key==="Escape"&&document.body.classList.contains("low-room-custom-keyboard-open")){event.preventDefault();close();}
-  });
+  document.addEventListener("touchstart",event=>{activate(event);},{capture:true,passive:false});
+  document.addEventListener("click",event=>{activate(event);},{capture:true});
+  document.addEventListener("focusin",event=>{if(eligible(event.target))open(event.target);},true);
+  document.addEventListener("keydown",event=>{if(event.key==="Escape"&&document.body.classList.contains("low-room-custom-keyboard-open")){event.preventDefault();close();}});
   function protect(scope){
-    (scope||document).querySelectorAll("input,textarea").forEach(field=>{
-      if(eligible(field)){field.setAttribute("readonly","readonly");field.setAttribute("inputmode","none");field.setAttribute("data-low-custom-keyboard","true");}
+    const root=scope||document;
+    if(root.matches&&root.matches("input,textarea")&&eligible(root)){root.readOnly=true;root.setAttribute("inputmode","none");root.setAttribute("data-low-custom-keyboard","true");}
+    if(root.querySelectorAll)root.querySelectorAll("input,textarea").forEach(field=>{
+      if(eligible(field)){field.readOnly=true;field.setAttribute("inputmode","none");field.setAttribute("data-low-custom-keyboard","true");}
     });
   }
   protect(document);
   new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{
-    if(node.nodeType===1){if(node.matches&&node.matches("input,textarea"))protect(node.parentNode||document);else protect(node);}
+    if(node.nodeType===1)protect(node);
   }))).observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
