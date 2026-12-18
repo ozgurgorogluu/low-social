@@ -4920,6 +4920,21 @@ body.low-audio-room-open .shell{width:100%!important;max-width:none!important;mi
 #lowAudioRoomPage #lowRoomChatInput{caret-color:#ffffff!important;-webkit-text-fill-color:inherit}
 #lowAudioRoomPage #lowRoomChatInput:focus{caret-color:#ffffff!important;outline:none}
 </style>
+<style id="low-room-keyboard-dismiss-overlay-style">
+/* Klavye açıkken klavyenin üstündeki bütün sayfayı kaplayan dokunma perdesi. */
+#lowRoomKeyboardDismissOverlay{
+  display:none;position:fixed;left:0;right:0;top:0;
+  bottom:var(--low-kb-live-height,300px);
+  z-index:2147483645;
+  background:rgba(0,0,0,.34);
+  -webkit-backdrop-filter:blur(1.2px);
+  backdrop-filter:blur(1.2px);
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+}
+body.low-room-custom-keyboard-open #lowRoomKeyboardDismissOverlay{display:block}
+</style>
+
 <style id="low-room-custom-keyboard-style">
 /* LOW klavyesi: daha geniş tuşlar ve koyu, modern görünüm. */
 #lowRoomCustomKeyboard{display:none;position:fixed;left:0;right:0;bottom:0;z-index:2147483646;padding:11px 7px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,#211b32 0%,#120f1d 100%);border-top:1px solid rgba(190,160,255,.28);box-shadow:0 -12px 34px rgba(0,0,0,.42);box-sizing:border-box;touch-action:manipulation;user-select:none;-webkit-user-select:none}
@@ -4986,6 +5001,19 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
     return [[...shown[0]],[...shown[1]],["⇧",...shown[2],"⌫"],["?123",",","space",".",actionKey]];
   };
   function ensure(){
+    let overlay=document.getElementById("lowRoomKeyboardDismissOverlay");
+    if(!overlay){
+      overlay=document.createElement("div");
+      overlay.id="lowRoomKeyboardDismissOverlay";
+      overlay.setAttribute("aria-hidden","true");
+      overlay.addEventListener("pointerdown",event=>{
+        event.preventDefault();
+        event.stopPropagation();
+        if(event.stopImmediatePropagation)event.stopImmediatePropagation();
+        close();
+      },{passive:false});
+      document.body.appendChild(overlay);
+    }
     let kb=document.getElementById("lowRoomCustomKeyboard");
     if(!kb){kb=document.createElement("div");kb.id="lowRoomCustomKeyboard";kb.setAttribute("role","group");kb.setAttribute("aria-label","LOW klavyesi");document.body.appendChild(kb);}
     return kb;
@@ -5259,47 +5287,12 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
   window.lowOpenCustomRoomKeyboard=()=>{const f=document.getElementById("lowRoomChatInput");if(f)open(f);};
   window.lowOpenCustomKeyboard=open;
   window.lowCloseCustomRoomKeyboard=close;
-  let lowSuppressRoomTapUntilClick=false;
-  function blockRoomBackgroundTap(event){
-    if(!document.body.classList.contains("low-room-custom-keyboard-open"))return false;
-    const target=event.target;
-    if(target&&target.closest&&target.closest("#lowRoomCustomKeyboard,.low-room-chat-compose"))return false;
-    /* Klavyeyi kapatırken oluşan aynı dokunuşun koltuk seçimine ulaşmasını da engelle. */
-    lowSuppressRoomTapUntilClick=true;
-    close();
-    /* Bastığımız aynı dokunuşun pointerup/click aşamalarını da yut; click gelmezse
-       bayrağı pointerup sonrasında sıfırla ki bir sonraki dokunuş engellenmesin. */
-    event.preventDefault();
-    event.stopPropagation();
-    if(event.stopImmediatePropagation)event.stopImmediatePropagation();
-    return true;
-  }
-  /* Pointer Events tek başına kullanılır; pointerdown + touchstart çift tetiklenmesi
-     iOS'ta sonraki dokunuşların da yutulmasına neden olabiliyordu. */
+  /* Saydam siyah perde, klavyenin üstündeki tüm oda alanını kaplar.
+     Dokunma perdeye gelir; oda/koltuk olaylarına hiç ulaşmadan yalnızca klavye kapanır. */
   document.addEventListener("pointerdown",event=>{
-    if(lowSuppressRoomTapUntilClick){event.preventDefault();event.stopPropagation();if(event.stopImmediatePropagation)event.stopImmediatePropagation();return;}
-    if(blockRoomBackgroundTap(event))return;
     if(activate(event))return;
     const tappedField=findField(event.target);
     if(tappedField&&tappedField===activeField)return;
-  },true);
-  document.addEventListener("pointerup",event=>{
-    if(!lowSuppressRoomTapUntilClick)return;
-    event.preventDefault();
-    event.stopPropagation();
-    if(event.stopImmediatePropagation)event.stopImmediatePropagation();
-    /* iOS click üretmezse sonraki gerçek dokunuşu kilitleme. */
-    setTimeout(()=>{lowSuppressRoomTapUntilClick=false;},0);
-  },true);
-  document.addEventListener("pointercancel",()=>{
-    lowSuppressRoomTapUntilClick=false;
-  },true);
-  document.addEventListener("click",event=>{
-    if(!lowSuppressRoomTapUntilClick)return;
-    lowSuppressRoomTapUntilClick=false;
-    event.preventDefault();
-    event.stopPropagation();
-    if(event.stopImmediatePropagation)event.stopImmediatePropagation();
   },true);
   document.addEventListener("focusin",event=>{if(eligible(event.target))open(event.target);},true);
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&document.body.classList.contains("low-room-custom-keyboard-open")){event.preventDefault();close();}});
