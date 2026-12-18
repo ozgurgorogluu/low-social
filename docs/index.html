@@ -2338,21 +2338,29 @@ async function lowToggleAudioMic(){
   }catch(error){showMessage("Mikrofon açılamadı: "+error.message,true);}
 }
 async function lowLeaveAudioRoom(){
+  // Ekranı bekletmeden odadan çıkar; ağ bağlantısı temizliği arka planda yapılır.
   const room=lowAudioRoomInstance;lowAudioRoomInstance=null;
-  if(room){try{await room.disconnect();}catch(e){}}
-  if(lowActiveAudioRoomId){
-    try{
-      const {data:authData}=await client.auth.getUser();
-      if(authData?.user)await client.from("room_participants").delete().eq("room_id",lowActiveAudioRoomId).eq("user_id",authData.user.id);
-      if(lowActiveAudioRoomHost)await client.from("rooms").update({status:"ended",ended_at:new Date().toISOString()}).eq("id",lowActiveAudioRoomId);
-    }catch(e){console.warn("Room leave cleanup",e);}
-  }
-  if(lowAudioSeatChannel){client.removeChannel(lowAudioSeatChannel);lowAudioSeatChannel=null;}
-  if(lowRoomChatChannel){client.removeChannel(lowRoomChatChannel);lowRoomChatChannel=null;}
-  lowActiveAudioRoomId=null;lowActiveAudioRoomHost=false;lowAudioRoomMinimized=false;lowCloseRoomActionSheet();
+  const leavingRoomId=lowActiveAudioRoomId;
+  const wasHost=lowActiveAudioRoomHost;
+  const seatChannel=lowAudioSeatChannel;lowAudioSeatChannel=null;
+  const chatChannel=lowRoomChatChannel;lowRoomChatChannel=null;
+  lowActiveAudioRoomId=null;lowActiveAudioRoomHost=false;lowAudioRoomMinimized=false;
+  lowCloseRoomActionSheet();
   if($("lowMinimizedRoomDock"))$("lowMinimizedRoomDock").hidden=true;
-  $("lowAudioMicButton").disabled=true;
+  const micButton=$("lowAudioMicButton");if(micButton)micButton.disabled=true;
   navigate("rooms");
+  if(room){Promise.resolve().then(()=>room.disconnect()).catch(e=>console.warn("Room disconnect",e));}
+  if(seatChannel){Promise.resolve(client.removeChannel(seatChannel)).catch(e=>console.warn("Seat channel cleanup",e));}
+  if(chatChannel){Promise.resolve(client.removeChannel(chatChannel)).catch(e=>console.warn("Chat channel cleanup",e));}
+  if(leavingRoomId){
+    (async()=>{
+      try{
+        const {data:authData}=await client.auth.getUser();
+        if(authData?.user)await client.from("room_participants").delete().eq("room_id",leavingRoomId).eq("user_id",authData.user.id);
+        if(wasHost)await client.from("rooms").update({status:"ended",ended_at:new Date().toISOString()}).eq("id",leavingRoomId);
+      }catch(e){console.warn("Room leave cleanup",e);}
+    })();
+  }
 }
 function navigate(route,options={}) {
   if (window.lowHomeLaunch) { showAuth(); return; }
