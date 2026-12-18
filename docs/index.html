@@ -4925,6 +4925,7 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
 #lowRoomCustomKeyboard .low-kb-row{gap:3px;padding:0 1px}
 #lowRoomCustomKeyboard .low-kb-row button{height:48px;font-size:18px;padding:0 1px;border-radius:8px}
 #lowRoomCustomKeyboard button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.3);background:#d8c8fa}
+#lowRoomCustomKeyboard button.low-kb-shift-active{background:linear-gradient(180deg,#c9b4f5 0%,#9b79d5 100%);color:#21152f;border:2px solid #fff}
 #lowRoomCustomKeyboard button.low-kb-special{background:linear-gradient(180deg,#a99ac5 0%,#827399 100%);color:#fff;font-size:16px;flex:1.45}
 #lowRoomCustomKeyboard button.low-kb-space{flex:5;font-size:15px}
 #lowRoomCustomKeyboard button.low-kb-done{background:linear-gradient(180deg,#a879f0 0%,#7441bc 100%);color:white;font-weight:800;flex:2.2;white-space:nowrap;font-size:13px;padding:0 5px}
@@ -4976,8 +4977,9 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
         if(["⇧","⌫","?123","ABC","done","Gönder","space","☺"].includes(key))button.classList.add("low-kb-special");
         if(key==="space")button.classList.add("low-kb-space");
         if(key==="done"||key==="Gönder")button.classList.add("low-kb-done");
-        button.textContent=key==="space"?"Boşluk":key==="done"?"Tamam":key;
-        button.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();press(key);});
+        button.textContent=key==="space"?"Boşluk":key==="done"?"Tamam":(shifted&&!numeric&&key.length===1?key.toLocaleUpperCase("tr-TR"):key);
+        if(key==="⇧"&&shifted)button.classList.add("low-kb-shift-active");
+        button.addEventListener("pointerdown",event=>{event.preventDefault();event.stopPropagation();press(key);},{passive:false});
         line.appendChild(button);
       });
       kb.appendChild(line);
@@ -5093,7 +5095,6 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
     let value=key==="space"?" ":key;
     if(shifted&&!numeric&&value.length===1)value=value.toLocaleUpperCase("tr-TR");
     insertAtCursor(field,value,key==="⌫");
-    if(shifted&&key!=="⌫"){shifted=false;render();}
   }
   function findField(target){return target&&target.closest?target.closest("input,textarea"):null;}
   function activate(event){
