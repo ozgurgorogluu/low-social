@@ -6402,47 +6402,16 @@ body.low-audio-room-open.low-room-custom-keyboard-open #lowAudioRoomPage .low-ro
 
 
 <style id="low-room-dynamic-message-viewport-final">
-/* Mesaj bölümü dinleyicilerin hemen altından yazma satırının hemen üstüne kadar kalan yüksekliği doldurur. */
-#lowAudioRoomPage{
-  display:flex!important;
-  flex-direction:column!important;
-  height:100dvh!important;
-  min-height:0!important;
-  max-height:100dvh!important;
-  overflow:hidden!important;
-}
-#lowAudioRoomPage > .low-audio-room-top,
-#lowAudioRoomPage > .low-audio-seat-section,
-#lowAudioRoomPage > .low-audio-listeners{
-  flex:0 0 auto!important;
-}
-#lowAudioRoomPage > .low-room-chat{
-  display:flex!important;
-  flex:1 1 0!important;
-  flex-direction:column!important;
-  min-height:0!important;
-  height:auto!important;
-  max-height:none!important;
-  margin:4px 0 0!important;
-  padding:0 2px!important;
-  box-sizing:border-box!important;
-  overflow:hidden!important;
-}
-/* Kaydırılabilir mesaj listesi, mesaj bölümünün tamamını kullanır. */
-#lowAudioRoomPage #lowRoomChatMessages{
-  display:flex!important;
-  flex:1 1 0!important;
-  flex-direction:column!important;
-  min-height:0!important;
-  height:auto!important;
-  max-height:none!important;
-  overflow-y:auto!important;
-  overflow-x:hidden!important;
-  -webkit-overflow-scrolling:touch!important;
-}
-/* Yazma satırının konumu ve görünümü değiştirilmez; yalnızca kendi yüksekliği korunur. */
-#lowAudioRoomPage > .low-room-chat-compose{
-  flex:0 0 auto!important;
-  flex-shrink:0!important;
-}
+/* Tek yerleşim kuralı: üst bölümler sabit boyda, mesajlar esnek, yazma satırı altta kendi satırında. */
+body.low-audio-room-open #lowAudioRoomPage{display:flex!important;flex-direction:column!important;box-sizing:border-box!important;height:100dvh!important;min-height:0!important;max-height:100dvh!important;overflow:hidden!important}
+body.low-audio-room-open #lowAudioRoomPage > .low-audio-room-top,
+body.low-audio-room-open #lowAudioRoomPage > .low-audio-seat-section,
+body.low-audio-room-open #lowAudioRoomPage > .low-audio-listeners{flex:0 0 auto!important;min-height:0!important}
+/* Dinleyicilerin altındaki kalan alanın tamamı sohbet alanına verilir. */
+body.low-audio-room-open #lowAudioRoomPage > .low-room-chat{position:relative!important;display:flex!important;flex:1 1 0!important;flex-direction:column!important;min-height:0!important;min-width:0!important;height:0!important;max-height:none!important;margin:4px 0 0!important;padding:0 2px!important;box-sizing:border-box!important;overflow:hidden!important}
+/* Mesaj listesi sohbet alanının tamamını kaplar. */
+body.low-audio-room-open #lowAudioRoomPage #lowRoomChatMessages{position:relative!important;display:flex!important;flex:1 1 0!important;flex-direction:column!important;min-height:0!important;min-width:0!important;height:0!important;max-height:none!important;margin:0!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch!important}
+/* Yazma satırı kendi alt satırında kalır; mesaj alanı aradaki boşluğu doldurur. */
+body.low-audio-room-open #lowAudioRoomPage > .low-room-chat-compose{position:relative!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;transform:none!important;display:flex!important;flex:0 0 58px!important;flex-shrink:0!important;width:100%!important;max-width:none!important;height:58px!important;min-height:58px!important;max-height:58px!important;margin:6px 0 0!important;box-sizing:border-box!important;z-index:2!important}
+body.low-audio-room-open.low-room-custom-keyboard-open #lowAudioRoomPage > .low-room-chat-compose{position:fixed!important;left:2px!important;right:2px!important;top:auto!important;bottom:var(--low-kb-live-height,300px)!important;width:auto!important;max-width:none!important;height:50px!important;min-height:50px!important;max-height:50px!important;margin:0!important}
 </style>
