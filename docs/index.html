@@ -5005,7 +5005,7 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
     const value=field&&field.id==="lowRoomChatInput"?field.value||"":"";
     const cursor=field&&typeof field.selectionStart==="number"?field.selectionStart:value.length;
     const before=value.slice(0,cursor);
-    const match=before.match(/[\\p{L}]+$/u);
+    const match=before.match(/[\p{L}]+$/u);
     const token=match?match[0].toLocaleLowerCase("tr-TR"):"";
     const byPrefix={
       s:["sen","seni","siz","senin","senle","seviyorum","selam","sevgilim"],
