@@ -2304,8 +2304,27 @@ function lowRoomUpdateKeyboardViewport(){
 function lowRoomChatFocus(focused){
   const room=document.getElementById("lowAudioRoomPage");
   if(!room)return;
-  document.body.classList.toggle("low-room-keyboard-open",!!focused);
+  const body=document.body,html=document.documentElement;
+  window.__lowRoomScrollLock=window.__lowRoomScrollLock||{active:false,scrollY:0,body:{},html:{}};
+  const lock=window.__lowRoomScrollLock;
+  const save=(el,props)=>Object.fromEntries(props.map(p=>[p,[el.style.getPropertyValue(p),el.style.getPropertyPriority(p)]]));
+  const restore=(el,values)=>Object.entries(values).forEach(([p,v])=>v[0]?el.style.setProperty(p,v[0],v[1]):el.style.removeProperty(p));
+  body.classList.toggle("low-room-keyboard-open",!!focused);
   if(focused){
+    if(!lock.active){
+      lock.active=true;lock.scrollY=window.scrollY||html.scrollTop||body.scrollTop||0;
+      lock.body=save(body,["position","top","left","right","width","overflow","overscroll-behavior"]);
+      lock.html=save(html,["overflow","overscroll-behavior"]);
+      html.style.setProperty("overflow","hidden","important");
+      html.style.setProperty("overscroll-behavior","none","important");
+      body.style.setProperty("position","fixed","important");
+      body.style.setProperty("top",(-lock.scrollY)+"px","important");
+      body.style.setProperty("left","0","important");
+      body.style.setProperty("right","0","important");
+      body.style.setProperty("width","100%","important");
+      body.style.setProperty("overflow","hidden","important");
+      body.style.setProperty("overscroll-behavior","none","important");
+    }
     lowRoomUpdateKeyboardViewport();
     if(window.visualViewport){
       window.visualViewport.addEventListener("resize",lowRoomUpdateKeyboardViewport);
@@ -2319,6 +2338,12 @@ function lowRoomChatFocus(focused){
     if(window.visualViewport){
       window.visualViewport.removeEventListener("resize",lowRoomUpdateKeyboardViewport);
       window.visualViewport.removeEventListener("scroll",lowRoomUpdateKeyboardViewport);
+    }
+    if(lock.active){
+      const y=lock.scrollY;
+      restore(body,lock.body);restore(html,lock.html);
+      lock.active=false;
+      window.scrollTo(0,y);
     }
   }
 }
