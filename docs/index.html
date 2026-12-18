@@ -6393,3 +6393,37 @@ body.low-audio-room-open.low-room-custom-keyboard-open #lowAudioRoomPage .low-ro
   margin-right:auto!important;
 }
 </style>
+
+
+<style id="low-room-message-area-between-listeners-and-composer">
+/* Mesajların görünme alanı dinleyici bölümünün hemen altından başlayıp yazma çubuğunun üstünde bitsin. */
+body.low-audio-room-open #lowAudioRoomPage{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+}
+body.low-audio-room-open #lowAudioRoomPage > .low-audio-room-top,
+body.low-audio-room-open #lowAudioRoomPage > .low-audio-seat-section{
+  flex:0 0 auto!important;
+}
+body.low-audio-room-open #lowAudioRoomPage > .low-room-chat{
+  display:flex!important;
+  flex:1 1 0!important;
+  flex-direction:column!important;
+  min-height:0!important;
+  height:auto!important;
+  margin:4px 0 0!important;
+  padding:0 2px 62px!important;
+  overflow:hidden!important;
+}
+body.low-audio-room-open #lowAudioRoomPage #lowRoomChatMessages{
+  flex:1 1 0!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow-y:auto!important;
+}
+body.low-audio-room-open #lowAudioRoomPage > .low-room-chat-compose{
+  flex:0 0 auto!important;
+}
+</style>
