@@ -5019,11 +5019,20 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
         sa:["sana","sadece","sabah"],ne:["ne","neden","nerede"],iyi:["iyi","iyiyim","iyiki"],
         ta:["tamam","tabii","tabi"],tam:["tamam","tamamen","tam"],gü:["güzel","güldüm","günaydın"]
       };
-      words=known[token]||[token,token+"ı",token+"e"];
+      const dictionary=[
+        "sen","seni","senin","senle","seviyorum","sevgilim","selam","selamlar",
+        "sana","sadece","sabah","sağol","sağlık","nasılsın","nasıl","neden","nerede",
+        "merhaba","mesaj","merak","mutlu","müsait","kitap","kitabı","kitapta","kitaplar",
+        "kahve","kahveni","çay","aşk","aşkım","aynen","ama","ben","bende","belki",
+        "iyi","iyiyim","iyisin","inşallah","olur","of","onu","güzel","güldüm","günaydın",
+        "tamam","tabii","tabi","teşekkürler"," görüşürüz"
+      ];
+      words=known[token]||dictionary.filter(word=>word.startsWith(token)).slice(0,3);
     }
-    const emoji=exact||"";
-    const suggestions=[...words.slice(0,2),emoji||words[2]||""].filter(Boolean);
-    while(suggestions.length<3)suggestions.push("");
+    // Suggestions are always complete words, never just the remaining letters.
+    const candidates=words.filter(word=>word&&word!==token);
+    const emoji=exact||candidates.map(word=>roomWordEmoji[word]).find(Boolean)||"";
+    const suggestions=[candidates[0]||"",candidates[1]||"",emoji||candidates[2]||""];
     return {suggestions,token};
   }
   function applyRoomSuggestion(value){
