@@ -4926,13 +4926,21 @@ body.low-audio-room-open .shell{width:100%!important;max-width:none!important;mi
   display:none;position:fixed;left:0;right:0;top:0;
   bottom:var(--low-kb-live-height,300px);
   z-index:2147483645;
-  background:rgba(0,0,0,.34);
-  -webkit-backdrop-filter:blur(1.2px);
-  backdrop-filter:blur(1.2px);
+  background:rgba(0,0,0,.18);
+  -webkit-backdrop-filter:blur(.6px);
+  backdrop-filter:blur(.6px);
   touch-action:manipulation;
   -webkit-tap-highlight-color:transparent;
 }
 body.low-room-custom-keyboard-open #lowRoomKeyboardDismissOverlay{display:block}
+body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat{
+  position:relative!important;
+  z-index:2147483647!important;
+}
+body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-messages{
+  position:relative!important;
+  z-index:2147483647!important;
+}
 </style>
 
 <style id="low-room-custom-keyboard-style">
