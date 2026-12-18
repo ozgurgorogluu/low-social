@@ -1416,15 +1416,34 @@ async function showProfile(user) {
   // giriş akışını bekletmez ve yalnızca ilgili ekran açılınca yüklenir.
   // Böylece yenilemede gecikmeli showProfile işlemleri açık üye profilini ezmez.
   let savedRoute = "home";
-  try { savedRoute = history.state?.lowRoute || localStorage.getItem("low_last_route") || "home"; } catch (_) {}
-  // Sesli oda oturumu uygulama yeniden açıldığında otomatik geri yüklenmez.
-  // Kullanıcı ana ekrana/Keşfet'e gelir; odaya yalnızca kendisi dokunarak girer.
-  if (savedRoute === "lowAudioRoomPage") savedRoute = "home";
-  if (!["discover","rooms","messages","me","friends","profile","home","editPage","following","followers","favorites"].includes(savedRoute)) savedRoute = "home";
+  let savedMemberId = null;
+  let savedReturnRoute = null;
+  try {
+    const priorState = history.state || {};
+    savedRoute = priorState.lowRoute || localStorage.getItem("low_last_route") || "home";
+    savedMemberId = priorState.lowMemberId || null;
+    savedReturnRoute = priorState.lowReturnRoute || null;
+  } catch (_) {}
+  // Sesli oda ekranı hiçbir zaman yeni uygulama açılışında/yenilemede geri yüklenmez.
+  // Eski hash ve history kaydı da temizlenir; odaya yalnızca kullanıcı dokunarak girer.
+  if (savedRoute === "lowAudioRoomPage" || location.hash.startsWith("#lowAudioRoomPage")) {
+    savedRoute = "home";
+    savedMemberId = null;
+    savedReturnRoute = null;
+    try {
+      history.replaceState({lowRoute:"home",lowMemberId:null,lowReturnRoute:null}, "", location.pathname + location.search);
+    } catch (_) {}
+  }
+  if (!["discover","rooms","messages","me","friends","profile","home","editPage","following","followers","favorites"].includes(savedRoute)) {
+    savedRoute = "home";
+    savedMemberId = null;
+    savedReturnRoute = null;
+  }
   try { localStorage.setItem("low_last_route", savedRoute); } catch (_) {}
-  const savedMemberId = history.state?.lowMemberId || null;
-  if (!history.state?.lowRoute) history.replaceState({lowRoute:savedRoute,lowMemberId:null}, "", location.href);
-  if (savedMemberId) await openMemberProfile(savedMemberId,{fromHistory:true,returnRoute:history.state?.lowReturnRoute});
+  if (!history.state?.lowRoute) {
+    try { history.replaceState({lowRoute:savedRoute,lowMemberId:null,lowReturnRoute:null}, "", location.pathname + location.search); } catch (_) {}
+  }
+  if (savedMemberId) await openMemberProfile(savedMemberId,{fromHistory:true,returnRoute:savedReturnRoute});
   else navigate(savedRoute,{fromHistory:true});
 }
 
