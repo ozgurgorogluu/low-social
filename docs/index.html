@@ -4725,6 +4725,26 @@ document.addEventListener("DOMContentLoaded",()=>{setTimeout(()=>{lowInitNotific
 })();
 </script>
 
+
+<style id="low-room-chat-viewport-bottom-fix">
+/* Oda mesaj yazma alanı telefon ekranının altına sabitlenir. */
+#lowAudioRoomPage .low-room-chat-compose{
+  position:fixed!important;
+  left:50%!important;
+  right:auto!important;
+  bottom:calc(env(safe-area-inset-bottom, 0px) + 8px)!important;
+  transform:translateX(-50%)!important;
+  width:min(calc(100vw - 24px), 446px)!important;
+  max-width:446px!important;
+  margin:0!important;
+  z-index:10020!important;
+  box-sizing:border-box!important;
+}
+#lowAudioRoomPage #lowRoomChatMessages{
+  padding-bottom:76px!important;
+}
+</style>
+
 </body></html>
 <!-- Route persistence deployment refresh -->
 
