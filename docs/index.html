@@ -5267,8 +5267,8 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
     /* Klavyeyi kapatırken oluşan aynı dokunuşun koltuk seçimine ulaşmasını da engelle. */
     lowSuppressRoomTapUntilClick=true;
     close();
-    /* İlk arka plan dokunuşu yalnızca klavyeyi kapatsın; aynı dokunuş oda kontrolüne ulaşmasın. */
-    requestAnimationFrame(()=>{lowSuppressRoomTapUntilClick=false;});
+    /* Bastığımız aynı dokunuşun pointerup/click aşamalarını da yut; click gelmezse
+       bayrağı pointerup sonrasında sıfırla ki bir sonraki dokunuş engellenmesin. */
     event.preventDefault();
     event.stopPropagation();
     if(event.stopImmediatePropagation)event.stopImmediatePropagation();
@@ -5282,6 +5282,17 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
     if(activate(event))return;
     const tappedField=findField(event.target);
     if(tappedField&&tappedField===activeField)return;
+  },true);
+  document.addEventListener("pointerup",event=>{
+    if(!lowSuppressRoomTapUntilClick)return;
+    event.preventDefault();
+    event.stopPropagation();
+    if(event.stopImmediatePropagation)event.stopImmediatePropagation();
+    /* iOS click üretmezse sonraki gerçek dokunuşu kilitleme. */
+    setTimeout(()=>{lowSuppressRoomTapUntilClick=false;},0);
+  },true);
+  document.addEventListener("pointercancel",()=>{
+    lowSuppressRoomTapUntilClick=false;
   },true);
   document.addEventListener("click",event=>{
     if(!lowSuppressRoomTapUntilClick)return;
