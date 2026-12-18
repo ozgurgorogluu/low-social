@@ -4953,7 +4953,7 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
 </style>
 <script id="low-room-custom-keyboard-script">
 (function(){
-  let shifted=false,numeric=false,activeField=null;
+  let shifted=false,capsLock=false,numeric=false,activeField=null;
   const eligible=el=>{
     if(!el||el.disabled||el.hasAttribute("data-native-keyboard"))return false;
     if(el.tagName==="TEXTAREA")return true;
@@ -4964,7 +4964,7 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
     const actionKey=activeField&&activeField.id==="lowRoomChatInput"?"Gönder":"done";
     if(numeric)return [["1","2","3","4","5","6","7","8","9","0"],["@","#","₺","&","-","+","(",")","/","*"],["?123",",",".","'","!","⌫"],["ABC","space",".",actionKey]];
     const letters=[["q","w","e","r","t","y","u","ı","o","p","ğ","ü"],["a","s","d","f","g","h","j","k","l","ş","i"],["z","x","c","v","b","n","m","ö"]];
-    const shown=letters.map(row=>row.map(letter=>shifted?letter.toLocaleUpperCase("tr-TR"):letter));
+    const shown=letters.map(row=>row.map(letter=>(shifted||capsLock)?letter.toLocaleUpperCase("tr-TR"):letter));
     return [[...shown[0]],[...shown[1]],["⇧",...shown[2],"⌫"],["?123",",","space",".",actionKey]];
   };
   function ensure(){
@@ -4982,8 +4982,8 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
         if(key==="space")button.classList.add("low-kb-space");
         if(key==="done"||key==="Gönder")button.classList.add("low-kb-done");
         button.textContent=key==="space"?"Boşluk":key==="done"?"Tamam":key;
-        if(key==="⇧"&&shifted){button.classList.add("low-kb-shift-active");button.setAttribute("aria-pressed","true");}
-        if(key==="⇧")button.setAttribute("aria-label",shifted?"Küçük harfe geç":"Büyük harfe geç");
+        if(key==="⇧"&&(shifted||capsLock)){button.classList.add("low-kb-shift-active");button.setAttribute("aria-pressed","true");if(capsLock)button.setAttribute("data-caps-lock","true");}
+        if(key==="⇧")button.setAttribute("aria-label",capsLock?"Büyük harf kilidini kapat":shifted?"Büyük harf kilidini aç":"Bir sonraki harfi büyük yap");
         button.addEventListener("pointerdown",event=>{event.preventDefault();event.stopPropagation();press(key);},{passive:false});
         line.appendChild(button);
       });
@@ -5093,12 +5093,13 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
   function press(key){
     const field=activeField;if(!field||!document.contains(field))return;
     if(key==="done"||key==="Gönder"){if(field.id==="lowRoomChatInput"){const form=field.closest("form");if(form){close();field.blur();if(typeof form.requestSubmit==="function")form.requestSubmit();else form.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}));}return;}close();field.blur();return;}
-    if(key==="⇧"){shifted=!shifted;render();return;}
+    if(key==="⇧"){if(capsLock){capsLock=false;shifted=false;}else if(shifted){capsLock=true;shifted=true;}else{shifted=true;}render();return;}
     if(key==="?123"){numeric=true;render();return;}
     if(key==="ABC"){numeric=false;render();return;}
     if(key==="☺"){showEmojiPicker();return;}
     let value=key==="space"?" ":key;
     insertAtCursor(field,value,key==="⌫");
+    if(!numeric&&shifted&&!capsLock&&/^[a-zçğıöşü]$/i.test(value)){shifted=false;render();}
   }
   function findField(target){return target&&target.closest?target.closest("input,textarea"):null;}
   function activate(event){
