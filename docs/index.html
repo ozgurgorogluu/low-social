@@ -6934,3 +6934,19 @@ body.low-audio-room-open #lowAudioRoomPage .low-room-chat-message,
   box-shadow:none!important;
 }
 </style>
+
+
+<style id="low-room-keyboard-background-interaction-lock">
+/* Mesaj yazma klavyesi açıkken oda arka planı kilitlenir; yanlışlıkla koltuğa oturma engellenir. */
+body.low-audio-room-open.low-room-custom-keyboard-open #lowAudioRoomPage > :not(.low-room-chat-compose){
+  pointer-events:none!important;
+  user-select:none!important;
+  -webkit-user-select:none!important;
+}
+body.low-audio-room-open.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{
+  pointer-events:auto!important;
+}
+body.low-audio-room-open.low-room-custom-keyboard-open #lowRoomCustomKeyboard{
+  pointer-events:auto!important;
+}
+</style>
