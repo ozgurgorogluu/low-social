@@ -6777,8 +6777,8 @@ body.low-audio-room-open #lowAudioRoomPage #lowRoomChatMessages{
 <style id="low-room-keyboard-glass-message-area">
 /* Klavye açılınca mesaj alanının tamamı, yüksekliği değişmeden klavyeyle birlikte yukarı taşınır. */
 body.low-audio-room-open.low-room-custom-keyboard-open #lowAudioRoomPage > .low-room-chat{
-  top:calc(var(--low-room-card-top,220px) - var(--low-kb-live-height,300px) - 50px)!important;
-  bottom:calc(var(--low-kb-live-height,300px) + 50px)!important;
+  top:calc(var(--low-room-card-top,220px) - var(--low-kb-live-height,300px))!important;
+  bottom:var(--low-kb-live-height,300px)!important;
   background:rgba(9,15,13,.34)!important;
   -webkit-backdrop-filter:blur(2px)!important;
   backdrop-filter:blur(2px)!important;
