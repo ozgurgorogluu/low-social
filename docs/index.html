@@ -6,6 +6,7 @@
 <script>
 /* Her yeni LOW uygulama açılışında başlangıç rotası daima ana sayfadır. */
 window.lowUserNavigatedThisLaunch = false;
+window.lowHomeLaunch = new URLSearchParams(location.search).get("home") === "1";
 (function(){
   try {
     history.replaceState({lowRoute:"home",lowMemberId:null,lowReturnRoute:null}, "", location.pathname + location.search);
@@ -1432,7 +1433,15 @@ async function showProfile(user) {
   let savedRoute = "home";
   let savedMemberId = null;
   let savedReturnRoute = null;
-  if (window.lowUserNavigatedThisLaunch) {
+  if (window.lowHomeLaunch) {
+    savedRoute = "home";
+    savedMemberId = null;
+    savedReturnRoute = null;
+    try {
+      localStorage.setItem("low_last_route", "home");
+      history.replaceState({lowRoute:"home",lowMemberId:null,lowReturnRoute:null}, "", location.pathname + location.search);
+    } catch (_) {}
+  } else if (window.lowUserNavigatedThisLaunch) {
     try {
       const priorState = history.state || {};
       savedRoute = priorState.lowRoute || localStorage.getItem("low_last_route") || "home";
