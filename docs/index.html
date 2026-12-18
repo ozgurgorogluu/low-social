@@ -6669,3 +6669,22 @@ body.low-audio-room-open #lowAudioRoomPage #lowRoomChatMessages{
   box-shadow:none!important;
 }
 </style>
+
+
+<style id="low-room-keyboard-glass-message-area">
+/* Klavye açıldığında mesaj alanı klavyeyle birlikte yukarı taşınır ve arkayı hafif gösterir. */
+body.low-audio-room-open.low-room-custom-keyboard-open #lowAudioRoomPage > .low-room-chat{
+  bottom:calc(var(--low-kb-live-height,300px) + 58px)!important;
+  background:rgba(9,15,13,.34)!important;
+  -webkit-backdrop-filter:blur(2px)!important;
+  backdrop-filter:blur(2px)!important;
+  border:0!important;
+  box-shadow:none!important;
+  overflow:hidden!important;
+}
+body.low-audio-room-open.low-room-custom-keyboard-open #lowAudioRoomPage #lowRoomChatMessages{
+  background:rgba(9,15,13,.16)!important;
+  -webkit-backdrop-filter:blur(1px)!important;
+  backdrop-filter:blur(1px)!important;
+}
+</style>
