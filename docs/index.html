@@ -4956,7 +4956,7 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
         if(key==="space")button.classList.add("low-kb-space");
         if(key==="done")button.classList.add("low-kb-done");
         button.textContent=key==="space"?"Boşluk":key==="done"?"Tamam":key;
-        button.addEventListener("click",()=>press(key));line.appendChild(button);
+        button.addEventListener("pointerdown",event=>{event.preventDefault();event.stopPropagation();press(key);});\n        button.addEventListener("touchstart",event=>{event.preventDefault();event.stopPropagation();},{passive:false});\n        line.appendChild(button);
       });
       kb.appendChild(line);
     });
@@ -4982,9 +4982,14 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
     let next,cursor;
     if(isBackspace){if(start===end&&start>0)start--;next=current.slice(0,start)+current.slice(end);cursor=start;}
     else{next=current.slice(0,start)+value+current.slice(end);cursor=start+value.length;}
-    field.value=next;
+    const proto=field.tagName==="TEXTAREA"?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;
+    const setter=Object.getOwnPropertyDescriptor(proto,"value")?.set;
+    if(setter)setter.call(field,next);else field.value=next;
     try{field.setSelectionRange(cursor,cursor);}catch(_){}
-    field.dispatchEvent(new Event("input",{bubbles:true}));
+    let inputEvent;
+    try{inputEvent=new InputEvent("input",{bubbles:true,inputType:isBackspace?"deleteContentBackward":"insertText",data:isBackspace?null:value});}
+    catch(_){inputEvent=new Event("input",{bubbles:true});}
+    field.dispatchEvent(inputEvent);
     field.dispatchEvent(new Event("change",{bubbles:true}));
   }
   function press(key){
