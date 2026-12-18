@@ -2305,7 +2305,7 @@ function lowRoomChatFocus(focused){
   const room=document.getElementById("lowAudioRoomPage");
   if(!room)return;
   const body=document.body,html=document.documentElement;
-  window.__lowRoomScrollLock=window.__lowRoomScrollLock||{active:false,scrollY:0,body:{},html:{}};
+  window.__lowRoomScrollLock=window.__lowRoomScrollLock||{active:false,scrollY:0,body:{},html:{},roomStyles:[]};
   const lock=window.__lowRoomScrollLock;
   const save=(el,props)=>Object.fromEntries(props.map(p=>[p,[el.style.getPropertyValue(p),el.style.getPropertyPriority(p)]]));
   const restore=(el,values)=>Object.entries(values).forEach(([p,v])=>v[0]?el.style.setProperty(p,v[0],v[1]):el.style.removeProperty(p));
@@ -2315,6 +2315,28 @@ function lowRoomChatFocus(focused){
       lock.active=true;lock.scrollY=window.scrollY||html.scrollTop||body.scrollTop||0;
       lock.body=save(body,["position","top","left","right","width","overflow","overscroll-behavior"]);
       lock.html=save(html,["overflow","overscroll-behavior"]);
+      const targets=[
+        [room,["height","min-height","max-height","padding-top"]],
+        [room.querySelector(".low-audio-room-top"),["margin","padding","gap"]],
+        [room.querySelector(".low-audio-room-identity"),["min-height","padding"]],
+        [room.querySelector("#lowAudioRoomImage"),["width","height","flex-basis"]],
+        [room.querySelector("#lowAudioRoomImageFallback"),["width","height","flex-basis"]],
+        [room.querySelector(".low-audio-seat-section"),["margin","padding","height","max-height"]],
+        [room.querySelector(".low-audio-seats"),["grid-template-columns","gap","padding","height"]],
+        ...Array.from(room.querySelectorAll(".low-audio-seat"),el=>[el,["min-height","height","gap"]]),
+        ...Array.from(room.querySelectorAll(".low-audio-seat-circle"),el=>[el,["width","height","font-size"]]),
+        [room.querySelector(".low-audio-listeners"),["margin","padding","height"]],
+        [room.querySelector(".low-room-chat"),["margin","padding","height","max-height"]]
+      ];
+      lock.roomStyles=[];
+      targets.forEach(([el,props])=>{
+        if(!el)return;
+        const cs=getComputedStyle(el),inline=save(el,props);
+        lock.roomStyles.push([el,inline]);
+        props.forEach(p=>el.style.setProperty(p,cs.getPropertyValue(p),"important"));
+      });
+      const roomHeight=room.getBoundingClientRect().height;
+      room.style.setProperty("--low-room-frozen-height",roomHeight+"px");
       html.style.setProperty("overflow","hidden","important");
       html.style.setProperty("overscroll-behavior","none","important");
       body.style.setProperty("position","fixed","important");
@@ -2333,6 +2355,7 @@ function lowRoomChatFocus(focused){
   }else{
     room.style.removeProperty("--low-keyboard-bottom");
     room.style.removeProperty("--low-vv-height");
+    room.style.removeProperty("--low-room-frozen-height");
     const picker=document.getElementById("lowRoomEmojiPicker");
     if(picker)picker.hidden=true;
     if(window.visualViewport){
@@ -2341,8 +2364,9 @@ function lowRoomChatFocus(focused){
     }
     if(lock.active){
       const y=lock.scrollY;
+      (lock.roomStyles||[]).forEach(([el,values])=>restore(el,values));
       restore(body,lock.body);restore(html,lock.html);
-      lock.active=false;
+      lock.active=false;lock.roomStyles=[];
       window.scrollTo(0,y);
     }
   }
@@ -6028,32 +6052,12 @@ body.low-audio-room-open #lowAudioRoomPage #lowRoomChatInput{
 </style>
 
 <style id="low-room-keyboard-seat-layout">
-/* Klavye açıldığında oda içeriği aynen yerinde kalır; yalnızca mesaj çubuğu klavyenin üstüne taşınır. */
+/* Klavye açılınca oda/koltuk düzeni yeniden boyutlanmaz. Sadece yazma çubuğu hareket eder. */
 body.low-room-keyboard-open #lowAudioRoomPage{
-  position:fixed!important;inset:0!important;overflow:hidden!important;
-  height:100dvh!important;max-height:100dvh!important;
-}
-body.low-room-keyboard-open #lowAudioRoomPage .low-audio-room-top,
-body.low-room-keyboard-open #lowAudioRoomPage .low-audio-seat-section,
-body.low-room-keyboard-open #lowAudioRoomPage .low-audio-listeners,
-body.low-room-keyboard-open #lowAudioRoomPage .low-room-chat{
-  display:revert!important;
-}
-body.low-room-keyboard-open #lowAudioRoomPage .low-audio-seat-section{
-  position:relative!important;top:auto!important;left:auto!important;right:auto!important;
-  width:auto!important;max-width:none!important;height:auto!important;max-height:none!important;
-  margin:initial!important;padding:initial!important;overflow:visible!important;
-  transform:none!important;
-}
-body.low-room-keyboard-open #lowAudioRoomPage .low-audio-seats{
-  display:revert!important;grid-template-columns:revert!important;gap:revert!important;
-  padding:revert!important;
-}
-body.low-room-keyboard-open #lowAudioRoomPage .low-audio-seat,
-body.low-room-keyboard-open #lowAudioRoomPage .low-audio-seat-circle,
-body.low-room-keyboard-open #lowAudioRoomPage .low-audio-seat-name{
-  min-height:revert!important;height:revert!important;width:revert!important;
-  max-width:revert!important;font-size:revert!important;gap:revert!important;
+  height:var(--low-room-frozen-height,100dvh)!important;
+  min-height:var(--low-room-frozen-height,100dvh)!important;
+  max-height:var(--low-room-frozen-height,100dvh)!important;
+  overflow:hidden!important;
 }
 body.low-room-keyboard-open #lowAudioRoomPage .low-room-chat-compose{
   position:fixed!important;left:8px!important;right:8px!important;
