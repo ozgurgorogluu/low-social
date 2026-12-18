@@ -4385,6 +4385,33 @@ document.addEventListener("DOMContentLoaded",()=>{setTimeout(()=>{lowInitNotific
 @keyframes lowIconFromTop{from{opacity:0;transform:translateY(-48vh) scale(.55)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes lowIconFromBottom{from{opacity:0;transform:translateY(48vh) scale(.55)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){#lowAudioRoomPage .low-room-icon-only{animation:none!important}}
+</style><style id="low-room-icons-meet-center-refine">
+#lowAudioRoomPage .low-room-icon-stage{position:absolute!important;inset:0!important;display:block!important;pointer-events:none!important}
+#lowAudioRoomPage .low-room-icon-only{
+ position:absolute!important;left:50%!important;top:50%!important;
+ width:68px!important;height:68px!important;transform:translate(-50%,-50%)!important;
+}
+#lowAudioRoomPage .low-room-icon-only.minimize{
+ animation:lowRoomTopMeet .58s cubic-bezier(.2,.78,.22,1) both!important;
+}
+#lowAudioRoomPage .low-room-icon-only.exit{
+ animation:lowRoomBottomMeet .58s cubic-bezier(.2,.78,.22,1) both!important;
+}
+@keyframes lowRoomTopMeet{
+ 0%{opacity:0;transform:translate(-50%,-95vh) scale(.5)!important}
+ 62%{opacity:1;transform:translate(-50%,-50%) scale(1.08)!important}
+ 100%{opacity:1;transform:translate(calc(-50% - 43px),-50%) scale(1)!important}
+}
+@keyframes lowRoomBottomMeet{
+ 0%{opacity:0;transform:translate(-50%,95vh) scale(.5)!important}
+ 62%{opacity:1;transform:translate(-50%,-50%) scale(1.08)!important}
+ 100%{opacity:1;transform:translate(calc(-50% + 43px),-50%) scale(1)!important}
+}
+#lowAudioRoomPage .low-room-icon-only:active{transform:translate(-50%,-50%) scale(.88)!important}
+@media(prefers-reduced-motion:reduce){
+ #lowAudioRoomPage .low-room-icon-only.minimize{animation:none!important;opacity:1!important;transform:translate(calc(-50% - 43px),-50%)!important}
+ #lowAudioRoomPage .low-room-icon-only.exit{animation:none!important;opacity:1!important;transform:translate(calc(-50% + 43px),-50%)!important}
+}
 </style></body></html>
 <!-- Route persistence deployment refresh -->
 
