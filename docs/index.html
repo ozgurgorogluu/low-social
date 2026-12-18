@@ -5256,13 +5256,25 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
   window.lowOpenCustomRoomKeyboard=()=>{const f=document.getElementById("lowRoomChatInput");if(f)open(f);};
   window.lowOpenCustomKeyboard=open;
   window.lowCloseCustomRoomKeyboard=close;
+  function blockRoomBackgroundTap(event){
+    if(!document.body.classList.contains("low-room-custom-keyboard-open"))return false;
+    const target=event.target;
+    if(target&&target.closest&&target.closest("#lowRoomCustomKeyboard,.low-room-chat-compose"))return false;
+    event.preventDefault();
+    event.stopPropagation();
+    if(event.stopImmediatePropagation)event.stopImmediatePropagation();
+    return true;
+  }
   document.addEventListener("pointerdown",event=>{
+    if(blockRoomBackgroundTap(event))return;
     if(activate(event))return;
     const tappedField=findField(event.target);
     if(tappedField&&tappedField===activeField)return;
-    if(document.body.classList.contains("low-room-custom-keyboard-open")&&!(event.target&&event.target.closest&&event.target.closest("#lowRoomCustomKeyboard")))close();
   },true);
-  document.addEventListener("touchstart",event=>{activate(event);},{capture:true,passive:false});
+  document.addEventListener("touchstart",event=>{
+    if(blockRoomBackgroundTap(event))return;
+    activate(event);
+  },{capture:true,passive:false});
   document.addEventListener("click",event=>{activate(event);},{capture:true});
   document.addEventListener("focusin",event=>{if(eligible(event.target))open(event.target);},true);
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&document.body.classList.contains("low-room-custom-keyboard-open")){event.preventDefault();close();}});
