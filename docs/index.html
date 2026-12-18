@@ -4413,6 +4413,38 @@ document.addEventListener("DOMContentLoaded",()=>{setTimeout(()=>{lowInitNotific
  #lowAudioRoomPage .low-room-icon-only.minimize{animation:none!important;opacity:1!important;transform:translate(calc(-50% - 118px),-50%)!important}
  #lowAudioRoomPage .low-room-icon-only.exit{animation:none!important;opacity:1!important;transform:translate(calc(-50% + 118px),-50%)!important}
 }
+</style><style id="low-room-actions-vertical-round-fix">
+#lowAudioRoomPage .low-room-icon-stage{position:absolute!important;inset:0!important;display:block!important;pointer-events:none!important}
+#lowAudioRoomPage .low-room-icon-only{
+ left:50%!important;top:50%!important;width:66px!important;height:66px!important;
+ padding:0!important;border-radius:50%!important;
+ border:1px solid rgba(255,255,255,.24)!important;
+ display:grid!important;place-items:center!important;
+ background:rgba(20,34,31,.92)!important;
+ box-shadow:0 5px 22px rgba(0,0,0,.38),inset 0 1px 4px rgba(255,255,255,.12)!important;
+}
+#lowAudioRoomPage .low-room-icon-only.minimize{
+ animation:lowRoomMinimizeVertical .58s cubic-bezier(.2,.78,.22,1) both!important;
+}
+#lowAudioRoomPage .low-room-icon-only.exit{
+ animation:lowRoomExitVertical .58s cubic-bezier(.2,.78,.22,1) both!important;
+}
+@keyframes lowRoomMinimizeVertical{
+ 0%{opacity:0;transform:translate(-50%,-95vh) scale(.5)}
+ 65%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}
+ 100%{opacity:1;transform:translate(-50%,calc(-50% - 82px)) scale(1)}
+}
+@keyframes lowRoomExitVertical{
+ 0%{opacity:0;transform:translate(-50%,95vh) scale(.5)}
+ 65%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}
+ 100%{opacity:1;transform:translate(-50%,calc(-50% + 82px)) scale(1)}
+}
+#lowAudioRoomPage .low-room-icon-only.minimize:active{transform:translate(-50%,calc(-50% - 82px)) scale(.9)!important}
+#lowAudioRoomPage .low-room-icon-only.exit:active{transform:translate(-50%,calc(-50% + 82px)) scale(.9)!important}
+@media(prefers-reduced-motion:reduce){
+ #lowAudioRoomPage .low-room-icon-only.minimize{animation:none!important;opacity:1!important;transform:translate(-50%,calc(-50% - 82px))!important}
+ #lowAudioRoomPage .low-room-icon-only.exit{animation:none!important;opacity:1!important;transform:translate(-50%,calc(-50% + 82px))!important}
+}
 </style></body></html>
 <!-- Route persistence deployment refresh -->
 
