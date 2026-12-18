@@ -5267,11 +5267,15 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
     /* Klavyeyi kapatırken oluşan aynı dokunuşun koltuk seçimine ulaşmasını da engelle. */
     lowSuppressRoomTapUntilClick=true;
     close();
+    /* İlk arka plan dokunuşu yalnızca klavyeyi kapatsın; aynı dokunuş oda kontrolüne ulaşmasın. */
+    requestAnimationFrame(()=>{lowSuppressRoomTapUntilClick=false;});
     event.preventDefault();
     event.stopPropagation();
     if(event.stopImmediatePropagation)event.stopImmediatePropagation();
     return true;
   }
+  /* Pointer Events tek başına kullanılır; pointerdown + touchstart çift tetiklenmesi
+     iOS'ta sonraki dokunuşların da yutulmasına neden olabiliyordu. */
   document.addEventListener("pointerdown",event=>{
     if(lowSuppressRoomTapUntilClick){event.preventDefault();event.stopPropagation();if(event.stopImmediatePropagation)event.stopImmediatePropagation();return;}
     if(blockRoomBackgroundTap(event))return;
@@ -5279,11 +5283,6 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
     const tappedField=findField(event.target);
     if(tappedField&&tappedField===activeField)return;
   },true);
-  document.addEventListener("touchstart",event=>{
-    if(lowSuppressRoomTapUntilClick){event.preventDefault();event.stopPropagation();if(event.stopImmediatePropagation)event.stopImmediatePropagation();return;}
-    if(blockRoomBackgroundTap(event))return;
-    activate(event);
-  },{capture:true,passive:false});
   document.addEventListener("click",event=>{
     if(!lowSuppressRoomTapUntilClick)return;
     lowSuppressRoomTapUntilClick=false;
