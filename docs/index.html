@@ -4928,6 +4928,15 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
 #lowRoomCustomKeyboard button.low-kb-done{background:linear-gradient(180deg,#a879f0 0%,#7441bc 100%);color:white;font-weight:800;flex:1.4}
 #lowRoomCustomKeyboard .low-kb-row:last-child{margin-bottom:0}
 @media(min-width:600px){#lowRoomCustomKeyboard{padding-left:max(7px,calc((100vw - 680px)/2));padding-right:max(7px,calc((100vw - 680px)/2))}}
+
+#lowRoomCustomKeyboard .low-kb-emoji-panel{max-height:min(44vh,340px);overflow-y:auto;overscroll-behavior:contain;padding:7px 5px 12px;margin:0 auto 9px;max-width:760px;background:#211b32;border:1px solid rgba(205,180,255,.25);border-radius:14px;touch-action:pan-y}
+#lowRoomCustomKeyboard .low-kb-emoji-head{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;padding:3px 4px 9px;background:#211b32;color:#fff;z-index:2}
+#lowRoomCustomKeyboard .low-kb-emoji-head strong{font-size:15px}
+#lowRoomCustomKeyboard .low-kb-emoji-head button{flex:0 0 34px;height:32px;background:#594675;color:#fff;font-size:16px}
+#lowRoomCustomKeyboard .low-kb-emoji-caption{color:#d9c7f5;font-size:12px;font-weight:700;padding:8px 4px 5px}
+#lowRoomCustomKeyboard .low-kb-emoji-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}
+#lowRoomCustomKeyboard .low-kb-emoji-grid button{height:39px;background:#352947;color:#fff;border:0;box-shadow:none;border-radius:8px;font-size:24px;padding:0}
+#lowRoomCustomKeyboard .low-kb-emoji-grid button:active{background:#7555a0;transform:scale(.94)}
 </style>
 <script id="low-room-custom-keyboard-script">
 (function(){
@@ -4993,13 +5002,47 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
     field.dispatchEvent(inputEvent);
     field.dispatchEvent(new Event("change",{bubbles:true}));
   }
+  function showEmojiPicker(){
+    const kb=ensure();
+    let panel=kb.querySelector(".low-kb-emoji-panel");
+    if(panel){panel.remove();return;}
+    panel=document.createElement("div");panel.className="low-kb-emoji-panel";
+    const head=document.createElement("div");head.className="low-kb-emoji-head";
+    const title=document.createElement("strong");title.textContent="Emojiler";
+    const closeBtn=document.createElement("button");closeBtn.type="button";closeBtn.textContent="✕";closeBtn.setAttribute("aria-label","Emojileri kapat");
+    closeBtn.addEventListener("click",()=>panel.remove());head.append(title,closeBtn);panel.appendChild(head);
+    const groups=[
+      ["Son kullanılanlar","😀 😃 😄 😁 😆 😅 😂 🙂 🙃 😉 😊 😍 🥰 😘 😎 🤩 🥳 😭 😡"],
+      ["Yüzler ve duygular","😀 😃 😄 😁 😆 😅 😂 🤣 🥲 ☺️ 😊 😇 🙂 🙃 😉 😌 😍 🥰 😘 😗 😙 😚 😋 😛 😜 🤪 😝 🤑 🤗 🤭 🫢 🫣 🤫 🤔 🫡 🤐 🤨 😐 😑 😶 🫥 😏 😒 🙄 😬 😮‍💨 🤥 😌 😔 😪 🤤 😴 😷 🤒 🤕 🤢 🤮 🤧 🥵 🥶 🥴 😵 🤯 🤠 🥳 🥸 😎 🤓 🧐 😕 🫤 😟 🙁 ☹️ 😮 😯 😲 😳 🥺 😦 😧 😨 😰 😥 😢 😭 😱 😖 😣 😞 😓 😩 😫 🥱 😤 😠 😡 🤬 😈 👿 💀 ☠️ 💩 🤡 👹 👺 👻 👽 👾 🤖"],
+      ["El hareketleri","👋 🤚 🖐️ ✋ 🖖 🫱 🫲 🫳 🫴 👌 🤌 🤏 ✌️ 🤞 🫰 🤟 🤘 🤙 👈 👉 👆 🖕 👇 ☝️ 👍 👎 ✊ 👊 🤛 🤜 👏 🙌 👐 🤲 🤝 🙏 ✍️ 💅"],
+      ["Kalpler","❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 ❣️ 💕 💞 💓 💗 💖 💘 💝 💟"],
+      ["İnsanlar","👶 🧒 👦 👧 🧑 👨 👩 🧔 👱 🧓 👴 👵 🙍 🙎 🙅 🙆 💁 🙋 🧏 🙇 🤦 🤷 👮 🕵️ 💂 🥷 👷 🤴 👸 👳 👲 🧕 🤵 👰 🤰 🫃 🫄 🤱 👼 🎅 🤶 🦸 🦹 🧙 🧚 🧛 🧜 🧝 🧞 🧟"],
+      ["Hayvanlar ve doğa","🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐻‍❄️ 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🙈 🙉 🙊 🐒 🐔 🐧 🐦 🐤 🦆 🦅 🦉 🦇 🐺 🐗 🐴 🦄 🐝 🪱 🦋 🐌 🐞 🐜 🪰 🪲 🪳 🦟 🦗 🕷️ 🦂 🐢 🐍 🦎 🦖 🦕 🐙 🦑 🦐 🦀 🐡 🐠 🐟 🐬 🐳 🦈 🐊 🐅 🐆 🦓 🦍 🦧 🐘 🦛 🦏 🐪 🐫 🦒 🦘 🦬 🐃 🐂 🐄 🐎 🐖 🐏 🐑 🦙 🐐 🦌 🐕 🦮 🐈 🐓 🦃 🦚 🦜 🦢 🦩 🕊️ 🐇 🦝 🦨 🦡 🦦 🦥 🐁 🐀 🐿️ 🦔 🌵 🎄 🌲 🌳 🌴 🌱 🌿 ☘️ 🍀 🎍 🍃 🍂 🍁 🍄 🌾 💐 🌷 🌹 🥀 🌺 🌸 🌼 🌻"],
+      ["Yiyecek ve içecek","🍏 🍎 🍐 🍊 🍋 🍌 🍉 🍇 🍓 🫐 🍈 🍒 🍑 🥭 🍍 🥥 🥝 🍅 🥑 🍆 🥔 🥕 🌽 🌶️ 🫑 🥒 🥬 🥦 🧄 🧅 🍄 🥜 🌰 🍞 🥐 🥖 🫓 🥨 🥯 🥞 🧇 🧀 🍖 🍗 🥩 🥓 🍔 🍟 🍕 🌭 🥪 🌮 🌯 🫔 🥙 🧆 🥚 🍳 🥘 🍲 🥣 🥗 🍿 🧈 🧂 🥫 🍱 🍘 🍙 🍚 🍛 🍜 🍝 🍠 🍢 🍣 🍤 🍥 🥮 🍡 🥟 🥠 🥡 🦪 🍦 🍧 🍨 🍩 🍪 🎂 🍰 🧁 🥧 🍫 🍬 🍭 🍮 🍯 🍼 🥛 ☕ 🫖 🍵 🧃 🥤 🧋 🍶 🍺 🍻 🥂 🍷 🥃 🍸 🍹 🧉"],
+      ["Spor ve aktiviteler","⚽ 🏀 🏈 ⚾ 🥎 🎾 🏐 🏉 🥏 🎱 🪀 🏓 🏸 🏒 🏑 🥍 🏏 🥅 ⛳ 🪁 🏹 🎣 🤿 🥊 🥋 🎽 🛹 🛼 🛷 ⛸️ 🥌 🎿 ⛷️ 🏂 🏋️ 🤼 🤸 ⛹️ 🤺 🏇 🧘 🏄 🏊 🤽 🚣 🧗 🚵 🚴"],
+      ["Seyahat ve yerler","🚗 🚕 🚙 🚌 🚎 🏎️ 🚓 🚑 🚒 🚐 🚚 🚛 🚜 🛵 🏍️ 🚲 🛴 🚏 🚦 🚥 🚧 ⚓ ⛵ 🚤 🛳️ 🚢 ✈️ 🛩️ 🛫 🛬 🚀 🛸 🚁 🗺️ 🗽 🗼 🏰 🏯 🏟️ 🎡 🎢 🎠 ⛲ 🏖️ 🏝️ 🏜️ 🌋 ⛰️ 🏔️ 🗻 🏕️ ⛺ 🏠 🏡 🏢 🏬 🏥 🏦 🏨 🏪 🏫 🏭 🏛️ ⛪ 🕌 🛕 🕍"],
+      ["Nesneler ve semboller","⌚ 📱 💻 ⌨️ 🖥️ 🖨️ 🖱️ 🕹️ 💽 💾 💿 📷 📸 📹 🎥 📞 ☎️ 📺 📻 🎙️ 🎧 🎤 🎼 🎵 🎶 🎹 🥁 🎷 🎺 🎸 🪕 🎻 🔔 🔕 📢 📣 🔊 🔉 🔈 🔇 🔒 🔓 🔑 🗝️ 🔨 🪓 ⛏️ ⚒️ 🛠️ 🗡️ ⚔️ 🔫 🛡️ 🔧 🔩 ⚙️ 🧰 🧲 💡 🔦 🕯️ 🪔 🧯 🛒 🎁 🎈 🎉 🎊 🎀 🏆 🥇 🥈 🥉 🏅 🎖️ ⭐ 🌟 ✨ ⚡ 🔥 💥 ☄️ 💫 🌈 ☀️ 🌤️ ⛅ 🌧️ ⛈️ ❄️ ☃️ 💧 🌊"],
+      ["Bayraklar","🏳️ 🏴 🏁 🚩 🏳️‍🌈 🏳️‍⚧️ 🇹🇷 🇩🇪 🇬🇧 🇺🇸 🇫🇷 🇮🇹 🇪🇸 🇦🇿"]
+    ];
+    groups.forEach(([label,raw])=>{
+      const section=document.createElement("section");section.className="low-kb-emoji-section";
+      const caption=document.createElement("div");caption.className="low-kb-emoji-caption";caption.textContent=label;section.appendChild(caption);
+      const grid=document.createElement("div");grid.className="low-kb-emoji-grid";
+      Array.from(new Intl.Segmenter(undefined,{granularity:"grapheme"}).segment(raw.replace(/\\s+/g," ").trim())).map(x=>x.segment).filter(x=>!/^\\s+$/.test(x)).forEach(emoji=>{
+        const button=document.createElement("button");button.type="button";button.textContent=emoji;button.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();if(activeField&&document.contains(activeField))insertAtCursor(activeField,emoji,false);panel.remove();});grid.appendChild(button);
+      });
+      section.appendChild(grid);panel.appendChild(section);
+    });
+    kb.insertBefore(panel,kb.firstChild);
+  }
   function press(key){
     const field=activeField;if(!field||!document.contains(field))return;
     if(key==="done"){close();field.blur();return;}
     if(key==="⇧"){shifted=!shifted;render();return;}
     if(key==="?123"){numeric=true;render();return;}
     if(key==="ABC"){numeric=false;render();return;}
-    let value=key==="space"?" ":key==="☺"?"😀":key;
+    if(key==="☺"){showEmojiPicker();return;}
+    let value=key==="space"?" ":key;
     if(shifted&&!numeric&&value.length===1)value=value.toLocaleUpperCase("tr-TR");
     insertAtCursor(field,value,key==="⌫");
     if(shifted&&key!=="⌫"){shifted=false;render();}
