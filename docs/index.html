@@ -4922,6 +4922,8 @@ body.low-room-custom-keyboard-open #lowRoomCustomKeyboard{display:block}
 body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{position:fixed!important;left:8px!important;right:8px!important;bottom:326px!important;z-index:2147483647!important;width:auto!important;max-width:504px!important;margin:0 auto!important}
 #lowRoomCustomKeyboard .low-kb-row{display:flex;justify-content:center;gap:5px;margin:0 auto 8px;max-width:680px}
 #lowRoomCustomKeyboard button{appearance:none;-webkit-appearance:none;border:1px solid rgba(255,255,255,.1);border-radius:10px;min-width:0;height:51px;flex:1;background:linear-gradient(180deg,#fff 0%,#e8e7ef 100%);color:#211d2b;font-size:22px;font-weight:600;box-shadow:0 3px 0 rgba(0,0,0,.3);padding:0 3px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#lowRoomCustomKeyboard .low-kb-row{gap:3px;padding:0 1px}
+#lowRoomCustomKeyboard .low-kb-row button{height:48px;font-size:18px;padding:0 1px;border-radius:8px}
 #lowRoomCustomKeyboard button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.3);background:#d8c8fa}
 #lowRoomCustomKeyboard button.low-kb-special{background:linear-gradient(180deg,#a99ac5 0%,#827399 100%);color:#fff;font-size:16px;flex:1.45}
 #lowRoomCustomKeyboard button.low-kb-space{flex:5;font-size:15px}
@@ -4959,7 +4961,7 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
   };
   const rows=()=>{const actionKey=activeField&&activeField.id==="lowRoomChatInput"?"Gönder":"done";return numeric
     ? [["1","2","3","4","5","6","7","8","9","0"],["@","#","₺","&","-","+","(",")","/","*"],["?123",",",".","'","!","⌫"],["ABC","space",".",actionKey]]
-    : [["q","w","e","r","t","y","u","ı","o","p"],["a","s","d","f","g","h","j","k","l"],["⇧","z","x","c","v","b","n","m","⌫"],["?123",",","space",".",actionKey]];};
+    : [["q","w","e","r","t","y","u","ı","o","p","ğ","ü"],["a","s","d","f","g","h","j","k","l","ş","i"],["⇧","z","x","c","v","b","n","m","ö","⌫"],["?123",",","space",".",actionKey]];};
   function ensure(){
     let kb=document.getElementById("lowRoomCustomKeyboard");
     if(!kb){kb=document.createElement("div");kb.id="lowRoomCustomKeyboard";kb.setAttribute("role","group");kb.setAttribute("aria-label","LOW klavyesi");document.body.appendChild(kb);}
