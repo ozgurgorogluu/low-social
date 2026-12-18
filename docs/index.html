@@ -4915,6 +4915,11 @@ body.low-audio-room-open .shell{width:100%!important;max-width:none!important;mi
 
 
 
+<style id="low-room-caret-visible-style">
+/* LOW yazı alanında imleç yüksek kontrastlı ve görünür kalsın. */
+#lowAudioRoomPage #lowRoomChatInput{caret-color:#ffffff!important;-webkit-text-fill-color:inherit}
+#lowAudioRoomPage #lowRoomChatInput:focus{caret-color:#ffffff!important;outline:none}
+</style>
 <style id="low-room-custom-keyboard-style">
 /* LOW klavyesi: daha geniş tuşlar ve koyu, modern görünüm. */
 #lowRoomCustomKeyboard{display:none;position:fixed;left:0;right:0;bottom:0;z-index:2147483646;padding:11px 7px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,#211b32 0%,#120f1d 100%);border-top:1px solid rgba(190,160,255,.28);box-shadow:0 -12px 34px rgba(0,0,0,.42);box-sizing:border-box;touch-action:manipulation;user-select:none;-webkit-user-select:none}
@@ -5061,6 +5066,7 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
     else{next=current.slice(0,start)+value+current.slice(end);cursor=start+value.length;}
     const proto=field.tagName==="TEXTAREA"?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;
     const setter=Object.getOwnPropertyDescriptor(proto,"value")?.set;
+    try{field.focus({preventScroll:true});}catch(_){try{field.focus();}catch(__){}}
     if(setter)setter.call(field,next);else field.value=next;
     try{field.setSelectionRange(cursor,cursor);}catch(_){}
     let inputEvent;
@@ -5068,6 +5074,12 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
     catch(_){inputEvent=new Event("input",{bubbles:true});}
     field.dispatchEvent(inputEvent);
     field.dispatchEvent(new Event("change",{bubbles:true}));
+    /* Uygulama input olayından sonra alanı güncellese bile odağı ve imleci koru. */
+    requestAnimationFrame(()=>{
+      if(activeField!==field||!document.body.classList.contains("low-room-custom-keyboard-open"))return;
+      try{field.focus({preventScroll:true});}catch(_){try{field.focus();}catch(__){}}
+      try{field.setSelectionRange(cursor,cursor);}catch(_){}
+    });
   }
   function showEmojiPicker(){
     const kb=ensure();
