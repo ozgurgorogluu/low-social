@@ -4,10 +4,11 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090711"><meta name="description" content="LOW Social — Connect Beyond"><meta name="application-name" content="LOW"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="LOW"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="./low-icon.svg"><link rel="apple-touch-icon" href="./low-icon.svg"><title>LOW — Connect Beyond</title>
 <script>
-/* LOW ana ekrandan başlasın: ana ekrana eklenirken kaydedilmiş eski oda bağlantısını daha arayüz çizilmeden temizle. */
+/* Her yeni LOW uygulama açılışında başlangıç rotası daima ana sayfadır. */
+window.lowUserNavigatedThisLaunch = false;
 (function(){
   try {
-    if (location.hash) history.replaceState({lowRoute:"home",lowMemberId:null,lowReturnRoute:null}, "", location.pathname + location.search);
+    history.replaceState({lowRoute:"home",lowMemberId:null,lowReturnRoute:null}, "", location.pathname + location.search);
     localStorage.setItem("low_last_route", "home");
   } catch (_) {}
 })();
@@ -1426,12 +1427,12 @@ async function showProfile(user) {
   // Yönlendirmeyi temel profil verileri hazırlandıktan sonra uygula; galeriler
   // giriş akışını bekletmez ve yalnızca ilgili ekran açılınca yüklenir.
   // Böylece yenilemede gecikmeli showProfile işlemleri açık üye profilini ezmez.
+  // Bu açılışta kullanıcı henüz gezinmediyse ana sayfadan başla.
+  // Kullanıcı bu açılışta başka ekrana geçtiyse oturum yenilemesi ekranı değiştirmesin.
   let savedRoute = "home";
   let savedMemberId = null;
   let savedReturnRoute = null;
-  // İlk oturum açılışında geçmiş oda/sekme bilgisini tamamen yok say.
-  // Sonraki profil yenilemelerinde mevcut gezinme korunur.
-  if (!forceHomeOnOpen) {
+  if (window.lowUserNavigatedThisLaunch) {
     try {
       const priorState = history.state || {};
       savedRoute = priorState.lowRoute || localStorage.getItem("low_last_route") || "home";
@@ -1444,15 +1445,11 @@ async function showProfile(user) {
       history.replaceState({lowRoute:"home",lowMemberId:null,lowReturnRoute:null}, "", location.pathname + location.search);
     } catch (_) {}
   }
-  // Sesli oda ekranı hiçbir zaman yeni uygulama açılışında/yenilemede geri yüklenmez.
-  // Eski hash ve history kaydı da temizlenir; odaya yalnızca kullanıcı dokunarak girer.
   if (savedRoute === "lowAudioRoomPage" || location.hash.startsWith("#lowAudioRoomPage")) {
     savedRoute = "home";
     savedMemberId = null;
     savedReturnRoute = null;
-    try {
-      history.replaceState({lowRoute:"home",lowMemberId:null,lowReturnRoute:null}, "", location.pathname + location.search);
-    } catch (_) {}
+    try { history.replaceState({lowRoute:"home",lowMemberId:null,lowReturnRoute:null}, "", location.pathname + location.search); } catch (_) {}
   }
   if (!["discover","rooms","messages","me","friends","profile","home","editPage","following","followers","favorites"].includes(savedRoute)) {
     savedRoute = "home";
@@ -2345,6 +2342,7 @@ async function lowLeaveAudioRoom(){
   navigate("rooms");
 }
 function navigate(route,options={}) {
+  if (!options.fromHistory) window.lowUserNavigatedThisLaunch = true;
   if(route!=="profile"||!options.memberId)restoreMemberActionBar();
   const valid = ["discover","rooms","messages","me","friends","profile","home","editPage","settingsPage","following","followers","favorites","goldLoadPage","goldHistoryPage","visitorsPage","lowNotificationSettingsPage","lowLanguagePage","lowChatSettingsPage","roomSearchPage","roomCreatePage","lowAudioRoomPage","lowAudioRoomPage"];
   if (!valid.includes(route)) route = "discover";
