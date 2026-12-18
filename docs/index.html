@@ -6515,3 +6515,52 @@ body.low-audio-room-open #lowAudioRoomPage > .low-room-chat-compose{
   bottom:32px!important;
 }
 </style>
+
+
+<style id="low-room-message-card-precise-composer-alignment">
+/* Mesaj kartının alt kenarı, yazma alanının gerçek üst kenarına tam hizalanır. */
+body.low-audio-room-open #lowAudioRoomPage > .low-room-chat{
+  position:fixed!important;
+  left:12px!important;
+  right:12px!important;
+  top:var(--low-room-card-top, 220px)!important;
+  bottom:var(--low-room-card-bottom, 62px)!important;
+  width:auto!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  flex:none!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+  z-index:10!important;
+}
+</style>
+<script id="low-room-message-card-precise-alignment-script">
+(function(){
+  if(window.__lowRoomMessageCardAlignInstalled) return;
+  window.__lowRoomMessageCardAlignInstalled = true;
+  function align(){
+    var page=document.getElementById('lowAudioRoomPage');
+    if(!page || !document.body.classList.contains('low-audio-room-open')) return;
+    var listeners=page.querySelector('.low-audio-listeners');
+    var composer=page.querySelector(':scope > .low-room-chat-compose');
+    var card=page.querySelector(':scope > .low-room-chat');
+    if(!listeners || !composer || !card) return;
+    var lr=listeners.getBoundingClientRect();
+    var cr=composer.getBoundingClientRect();
+    var vh=window.innerHeight || document.documentElement.clientHeight;
+    card.style.setProperty('--low-room-card-top', Math.max(0,lr.bottom+8)+'px');
+    card.style.setProperty('--low-room-card-bottom', Math.max(0,vh-cr.top)+'px');
+  }
+  function schedule(){ requestAnimationFrame(align); }
+  document.addEventListener('DOMContentLoaded',schedule);
+  window.addEventListener('resize',schedule);
+  window.addEventListener('orientationchange',schedule);
+  var bodyObserver=new MutationObserver(schedule);
+  bodyObserver.observe(document.body,{attributes:true,attributeFilter:['class']});
+  var pageObserver=new MutationObserver(schedule);
+  pageObserver.observe(document.body,{childList:true,subtree:true});
+  setInterval(schedule,500);
+  schedule();
+})();
+</script>
