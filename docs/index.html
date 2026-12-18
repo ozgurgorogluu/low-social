@@ -7065,11 +7065,12 @@ body.low-audio-room-open.low-room-custom-keyboard-open #lowAudioRoomPage .low-ro
 
 
 <style id="low-room-long-title-marquee">
-/* Uzun oda adları kutu içinde kayan yazı olarak gösterilir. */
+/* Uzun oda adları, rozetin alanı korunarak kendi satırında kayar. */
 #lowAudioRoomPage .low-audio-room-name-line{overflow:hidden!important;min-width:0!important}
 #lowAudioRoomPage #lowAudioRoomTitle.low-room-title-marquee{
   display:inline-block!important;flex:0 0 auto!important;width:max-content!important;max-width:none!important;
-  overflow:visible!important;text-overflow:clip!important;animation:lowRoomTitleMarquee 7s ease-in-out infinite alternate!important;
+  overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important;
+  animation:lowRoomTitleMarquee 6s ease-in-out infinite alternate!important;
 }
 #lowAudioRoomPage .low-audio-room-name-line:has(#lowAudioRoomTitle.low-room-title-marquee) .low-audio-room-level-badge{display:none!important}
 @keyframes lowRoomTitleMarquee{from{transform:translateX(0)}to{transform:translateX(calc(-1 * var(--low-title-overflow,0px)))}}
@@ -7080,16 +7081,27 @@ body.low-audio-room-open.low-room-custom-keyboard-open #lowAudioRoomPage .low-ro
     var title=document.getElementById('lowAudioRoomTitle');
     if(!title||title.dataset.marqueeReady==='1')return;
     title.dataset.marqueeReady='1';
+    var line=title.parentElement;
     function measure(){
       title.classList.remove('low-room-title-marquee');
       title.style.removeProperty('--low-title-overflow');
       requestAnimationFrame(function(){
-        var overflow=title.scrollWidth-title.clientWidth;
-        if(overflow>4){title.style.setProperty('--low-title-overflow',overflow+'px');title.classList.add('low-room-title-marquee');}
+        if(!title.isConnected||!line)return;
+        var range=document.createRange();
+        range.selectNodeContents(title);
+        var textWidth=range.getBoundingClientRect().width;
+        var badge=line.querySelector('.low-audio-room-level-badge');
+        var badgeWidth=badge?badge.getBoundingClientRect().width+7:0;
+        var available=Math.max(0,line.clientWidth-badgeWidth);
+        var overflow=Math.ceil(textWidth-available);
+        if(overflow>4){
+          title.style.setProperty('--low-title-overflow',overflow+'px');
+          title.classList.add('low-room-title-marquee');
+        }
       });
     }
     new MutationObserver(measure).observe(title,{childList:true,characterData:true,subtree:true});
-    if(window.ResizeObserver)new ResizeObserver(measure).observe(title.parentElement);
+    if(window.ResizeObserver){var ro=new ResizeObserver(measure);ro.observe(line);if(line.parentElement)ro.observe(line.parentElement);}
     window.addEventListener('resize',measure);
     measure();
   }
