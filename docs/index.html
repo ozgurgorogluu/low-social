@@ -4931,7 +4931,7 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
 <script id="low-room-custom-keyboard-script">
 (function(){
   let shifted=false,numeric=false,activeField=null;
-  const eligible=el=>el&&((el.tagName==="TEXTAREA")||(el.tagName==="INPUT"&&/^(text|search|email|url|tel|password|number)$/i.test(el.type||"text")))&&!el.disabled&&!el.readOnly&&!el.hasAttribute("data-native-keyboard");
+  const eligible=el=>el&&((el.tagName==="TEXTAREA")||(el.tagName==="INPUT"&&/^(text|search|email|url|tel|password|number)$/i.test(el.type||"text")))&&!el.disabled&&(!el.readOnly||el.hasAttribute("data-low-custom-keyboard"))&&!el.hasAttribute("data-native-keyboard");
   const rows=()=>numeric
     ? [["1","2","3","4","5","6","7","8","9","0"],["@","#","₺","&","-","+","(",")","/","*"],["?123",",",".","'","!","⌫"],["ABC","☺","space",".","done"]]
     : [["q","w","e","r","t","y","u","ı","o","p"],["a","s","d","f","g","h","j","k","l"],["⇧","z","x","c","v","b","n","m","⌫"],["?123","☺",",","space",".","done"]];
@@ -4958,13 +4958,13 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
   function open(field){
     if(!eligible(field))return;
     activeField=field;
-    field.setAttribute("readonly","readonly");field.setAttribute("inputmode","none");
+    field.setAttribute("readonly","readonly");field.setAttribute("inputmode","none");field.setAttribute("data-low-custom-keyboard","true");
     render();document.body.classList.add("low-room-custom-keyboard-open");
     try{field.focus({preventScroll:true});}catch(_){field.focus();}
   }
   function close(){
     document.body.classList.remove("low-room-custom-keyboard-open");
-    if(activeField){activeField.removeAttribute("readonly");activeField.removeAttribute("inputmode");activeField=null;}
+    if(activeField){activeField.setAttribute("readonly","readonly");activeField.setAttribute("inputmode","none");activeField=null;}
   }
   function press(key){
     const field=activeField;if(!field)return;
@@ -4998,7 +4998,7 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
     if(e.key==="Escape"&&document.body.classList.contains("low-room-custom-keyboard-open")){e.preventDefault();close();}
   });
   const protect=scope=>(scope||document).querySelectorAll("input,textarea").forEach(field=>{
-    if(eligible(field)){field.setAttribute("readonly","readonly");field.setAttribute("inputmode","none");}
+    if(eligible(field)){field.setAttribute("readonly","readonly");field.setAttribute("inputmode","none");field.setAttribute("data-low-custom-keyboard","true");}
   });
   protect(document);
   new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{
