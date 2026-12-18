@@ -6352,7 +6352,7 @@ body.low-room-keyboard-open #lowAudioRoomPage .low-room-chat-compose .low-room-s
 body.low-audio-room-open.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{
   position:fixed!important;
   left:8px!important;right:8px!important;
-  bottom:calc(var(--low-kb-live-height,300px) + 7px + env(safe-area-inset-bottom,0px))!important;
+  bottom:var(--low-kb-live-height,300px)!important;
   z-index:2147483645!important;
   display:flex!important;flex:0 0 58px!important;
   width:auto!important;max-width:504px!important;
