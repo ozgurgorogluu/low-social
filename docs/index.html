@@ -5402,3 +5402,31 @@ body.low-room-member-profile-open{overflow:hidden}
 #lowAudioRoomPage .low-room-details-member-name{color:#d7ecdf}
 #lowAudioRoomPage .low-room-details-member-more{border-color:rgba(163,222,185,.22);background:rgba(120,190,148,.1);color:#e4ffec}
 </style>
+
+
+<style id="low-room-chat-composer-visibility-fix">
+#lowAudioRoomPage .low-room-chat{
+ display:flex!important;flex-direction:column!important;
+ flex:1 1 0!important;height:auto!important;min-height:120px!important;
+ max-height:none!important;overflow:hidden!important;
+}
+#lowAudioRoomPage #lowRoomChatMessages{
+ display:flex!important;flex:1 1 0!important;min-height:0!important;
+ height:auto!important;max-height:none!important;overflow-y:auto!important;
+}
+#lowAudioRoomPage .low-room-chat-compose{
+ display:flex!important;visibility:visible!important;opacity:1!important;
+ position:relative!important;flex:0 0 52px!important;flex-shrink:0!important;
+ width:100%!important;min-height:52px!important;height:52px!important;
+ margin:7px 0 0!important;padding:6px 8px!important;box-sizing:border-box!important;
+ z-index:20!important;
+}
+#lowAudioRoomPage .low-room-chat-compose input{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ flex:1 1 auto!important;min-width:0!important;height:40px!important;
+}
+#lowAudioRoomPage .low-room-chat-compose button{
+ display:grid!important;visibility:visible!important;opacity:1!important;
+ flex:0 0 40px!important;width:40px!important;height:40px!important;
+}
+</style>
