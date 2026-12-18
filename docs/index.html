@@ -5126,6 +5126,9 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
   function findField(target){return target&&target.closest?target.closest("input,textarea"):null;}
   function activate(event){
     const field=findField(event.target);
+    /* Aktif yazı alanına tekrar dokunulduğunda dokunmayı engelleme:
+       iOS imleç konumunu ve metin seçimini kendisi yerleştirsin. */
+    if(field&&eligible(field)&&field===activeField&&document.body.classList.contains("low-room-custom-keyboard-open"))return false;
     if(field&&eligible(field)){
       event.preventDefault();
       event.stopPropagation();
@@ -5140,6 +5143,8 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
   window.lowCloseCustomRoomKeyboard=close;
   document.addEventListener("pointerdown",event=>{
     if(activate(event))return;
+    const tappedField=findField(event.target);
+    if(tappedField&&tappedField===activeField)return;
     if(document.body.classList.contains("low-room-custom-keyboard-open")&&!(event.target&&event.target.closest&&event.target.closest("#lowRoomCustomKeyboard")))close();
   },true);
   document.addEventListener("touchstart",event=>{activate(event);},{capture:true,passive:false});
