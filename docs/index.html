@@ -1347,6 +1347,8 @@ function setAvatar(url, name) {
   }
 }
 async function showProfile(user) {
+  const forceHomeOnOpen = window.lowForceHomeOnNextProfile !== false;
+  window.lowForceHomeOnNextProfile = false;
   if (!user) return;
   if(presenceHeartbeat)clearInterval(presenceHeartbeat);
   if(presenceDisplayTimer)clearInterval(presenceDisplayTimer);
@@ -1418,12 +1420,21 @@ async function showProfile(user) {
   let savedRoute = "home";
   let savedMemberId = null;
   let savedReturnRoute = null;
-  try {
-    const priorState = history.state || {};
-    savedRoute = priorState.lowRoute || localStorage.getItem("low_last_route") || "home";
-    savedMemberId = priorState.lowMemberId || null;
-    savedReturnRoute = priorState.lowReturnRoute || null;
-  } catch (_) {}
+  // İlk oturum açılışında geçmiş oda/sekme bilgisini tamamen yok say.
+  // Sonraki profil yenilemelerinde mevcut gezinme korunur.
+  if (!forceHomeOnOpen) {
+    try {
+      const priorState = history.state || {};
+      savedRoute = priorState.lowRoute || localStorage.getItem("low_last_route") || "home";
+      savedMemberId = priorState.lowMemberId || null;
+      savedReturnRoute = priorState.lowReturnRoute || null;
+    } catch (_) {}
+  } else {
+    try {
+      localStorage.setItem("low_last_route", "home");
+      history.replaceState({lowRoute:"home",lowMemberId:null,lowReturnRoute:null}, "", location.pathname + location.search);
+    } catch (_) {}
+  }
   // Sesli oda ekranı hiçbir zaman yeni uygulama açılışında/yenilemede geri yüklenmez.
   // Eski hash ve history kaydı da temizlenir; odaya yalnızca kullanıcı dokunarak girer.
   if (savedRoute === "lowAudioRoomPage" || location.hash.startsWith("#lowAudioRoomPage")) {
