@@ -5028,7 +5028,7 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
       const section=document.createElement("section");section.className="low-kb-emoji-section";
       const caption=document.createElement("div");caption.className="low-kb-emoji-caption";caption.textContent=label;section.appendChild(caption);
       const grid=document.createElement("div");grid.className="low-kb-emoji-grid";
-      Array.from(new Intl.Segmenter(undefined,{granularity:"grapheme"}).segment(raw.replace(/\\s+/g," ").trim())).map(x=>x.segment).filter(x=>!/^\\s+$/.test(x)).forEach(emoji=>{
+      raw.trim().split(/\\s+/).forEach(emoji=>{
         const button=document.createElement("button");button.type="button";button.textContent=emoji;button.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();if(activeField&&document.contains(activeField))insertAtCursor(activeField,emoji,false);panel.remove();});grid.appendChild(button);
       });
       section.appendChild(grid);panel.appendChild(section);
