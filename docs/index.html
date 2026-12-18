@@ -5048,12 +5048,14 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
     field.setAttribute("inputmode","none");
     field.setAttribute("data-low-custom-keyboard","true");
     render();
+    document.body.classList.add("low-room-compose-expanded");
     document.body.classList.add("low-room-custom-keyboard-open");
     watchKeyboardSize();
     requestAnimationFrame(syncRoomComposerPosition);
     try{field.focus({preventScroll:true});}catch(_){field.focus();}
   }
   function close(){
+    document.body.classList.remove("low-room-compose-expanded");
     document.body.classList.remove("low-room-custom-keyboard-open");
     if(activeField){activeField.removeAttribute("readonly");activeField.setAttribute("inputmode","none");activeField=null;}
   }
@@ -6687,5 +6689,59 @@ body.low-audio-room-open.low-room-custom-keyboard-open #lowAudioRoomPage #lowRoo
   background:rgba(9,15,13,.16)!important;
   -webkit-backdrop-filter:blur(1px)!important;
   backdrop-filter:blur(1px)!important;
+}
+</style>
+
+
+<style id="low-room-compose-half-to-full">
+/* Başlangıçta yalnızca yarım genişlikte sade mesaj kutusu görünür. */
+body.low-audio-room-open #lowAudioRoomPage .low-room-chat-compose{
+  box-sizing:border-box!important;
+  width:48%!important;
+  max-width:48%!important;
+  height:44px!important;
+  min-height:44px!important;
+  padding:2px!important;
+  gap:0!important;
+  margin-left:0!important;
+  margin-right:auto!important;
+  border:1px solid rgba(210,233,223,.18)!important;
+  border-radius:24px!important;
+  background:rgba(27,42,39,.78)!important;
+  overflow:hidden!important;
+  transition:width .22s ease,height .22s ease,top .22s ease,bottom .22s ease,border-radius .22s ease!important;
+}
+body.low-audio-room-open #lowAudioRoomPage .low-room-chat-compose #lowRoomChatInput{
+  width:100%!important;
+  min-width:0!important;
+  height:40px!important;
+  padding:8px 14px!important;
+  border:0!important;
+  background:transparent!important;
+  font-size:14px!important;
+}
+body.low-audio-room-open #lowAudioRoomPage .low-room-chat-compose .low-room-emoji-toggle,
+body.low-audio-room-open #lowAudioRoomPage .low-room-chat-compose .low-room-send-button,
+body.low-audio-room-open #lowAudioRoomPage .low-room-chat-compose #lowRoomEmojiPicker{
+  display:none!important;
+}
+body.low-audio-room-open.low-room-compose-expanded #lowAudioRoomPage .low-room-chat-compose{
+  width:calc(100% - 24px)!important;
+  max-width:none!important;
+  height:50px!important;
+  min-height:50px!important;
+  margin-left:0!important;
+  margin-right:0!important;
+  border-radius:25px!important;
+  background:rgba(27,42,39,.96)!important;
+}
+body.low-audio-room-open.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{
+  left:12px!important;
+  right:12px!important;
+  width:calc(100% - 24px)!important;
+  max-width:none!important;
+  margin:0!important;
+  height:50px!important;
+  min-height:50px!important;
 }
 </style>
