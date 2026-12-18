@@ -5296,9 +5296,18 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
   window.lowOpenCustomRoomKeyboard=()=>{const f=document.getElementById("lowRoomChatInput");if(f)open(f);};
   window.lowOpenCustomKeyboard=open;
   window.lowCloseCustomRoomKeyboard=close;
-  /* Saydam siyah perde, klavyenin üstündeki tüm oda alanını kaplar.
-     Dokunma perdeye gelir; oda/koltuk olaylarına hiç ulaşmadan yalnızca klavye kapanır. */
+  /* Klavye açıkken klavye DIŞINDA ekranda nereye dokunulursa dokunulsun
+     dokunmayı oda/koltuk/mesaj kontrollerine geçirmeden klavyeyi kapat ve kilidi kaldır. */
   document.addEventListener("pointerdown",event=>{
+    const keyboard=document.getElementById("lowRoomCustomKeyboard");
+    if(document.body.classList.contains("low-room-custom-keyboard-open") &&
+       !(keyboard && (event.target===keyboard || keyboard.contains(event.target)))){
+      event.preventDefault();
+      event.stopPropagation();
+      if(event.stopImmediatePropagation)event.stopImmediatePropagation();
+      close();
+      return;
+    }
     if(activate(event))return;
     const tappedField=findField(event.target);
     if(tappedField&&tappedField===activeField)return;
