@@ -6,9 +6,9 @@
 <script>
 /* Her yeni LOW uygulama açılışında başlangıç rotası daima ana sayfadır. */
 window.lowUserNavigatedThisLaunch = false;
-// Oturum varsa uygulama her açılışta doğrudan devam eder.
-// login=1 / home=1 parametreleri kayıtlı oturumu artık zorla kapatmaz.
-window.lowHomeLaunch = false;
+// Ana ekrana yüklenmiş PWA açılışında her zaman giriş ekranını göster.
+// iOS Safari ana ekran uygulaması navigator.standalone, diğer PWA kurulumları display-mode ile algılanır.
+window.lowHomeLaunch = !!(window.navigator.standalone || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches));
 (function(){
   try {
     history.replaceState({lowRoute:"home",lowMemberId:null,lowReturnRoute:null}, "", location.pathname + location.search);
