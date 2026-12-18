@@ -4668,6 +4668,24 @@ document.addEventListener("DOMContentLoaded",()=>{setTimeout(()=>{lowInitNotific
 </style>
 
 
+
+<style id="low-room-action-tap-fix">
+#lowAudioRoomPage #lowRoomActionSheet{pointer-events:auto!important;touch-action:manipulation!important}
+#lowAudioRoomPage #lowRoomActionSheet .low-room-icon-stage{pointer-events:auto!important}
+#lowAudioRoomPage #lowRoomActionSheet .low-room-icon-only{pointer-events:auto!important;z-index:120901!important;touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important;cursor:pointer!important}
+</style>
+<script id="low-room-action-tap-fix-script">
+(function(){
+  document.addEventListener("click",function(event){
+    const button=event.target&&event.target.closest?event.target.closest("#lowRoomActionSheet .low-room-icon-only"):null;
+    if(!button)return;
+    event.preventDefault();
+    event.stopPropagation();
+    if(button.classList.contains("minimize"))lowMinimizeAudioRoom();
+    else if(button.classList.contains("exit"))lowLeaveAudioRoom();
+  },true);
+})();
+</script>
 </body></html>
 <!-- Route persistence deployment refresh -->
 
