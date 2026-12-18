@@ -6,7 +6,8 @@
 <script>
 /* Her yeni LOW uygulama açılışında başlangıç rotası daima ana sayfadır. */
 window.lowUserNavigatedThisLaunch = false;
-window.lowHomeLaunch = new URLSearchParams(location.search).get("home") === "1" || new URLSearchParams(location.search).get("login") === "1" || window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
+const lowIsInstalledApp = window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
+window.lowHomeLaunch = !lowIsInstalledApp && (new URLSearchParams(location.search).get("home") === "1" || new URLSearchParams(location.search).get("login") === "1");
 if (window.lowHomeLaunch) document.documentElement.classList.add("low-force-login-launch");
 (function(){
   try {
