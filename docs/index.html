@@ -5889,7 +5889,7 @@ body.low-room-member-profile-open{overflow:hidden}
 
 
 <style id="low-room-composer-bottom-inside-screen">
-/* Mesaj yazma çubuğunu tam ekran oda kapsayıcısının alt kenarına sabitle. */
+/* 932px ekranda yazma alanı 870–900px bandında: 30px yükseklik, alttan 32px. */
 #lowAudioRoomPage{
   position:fixed!important;
   inset:0!important;
@@ -5906,14 +5906,35 @@ body.low-room-member-profile-open{overflow:hidden}
   transform:none!important;
   width:100%!important;
   max-width:none!important;
-  height:calc(60px + env(safe-area-inset-bottom,0px))!important;
-  min-height:calc(60px + env(safe-area-inset-bottom,0px))!important;
+  height:30px!important;
+  min-height:30px!important;
   margin:0!important;
-  padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px))!important;
+  padding:2px 8px!important;
   box-sizing:border-box!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:6px!important;
   z-index:2147483647!important;
 }
+#lowAudioRoomPage .low-room-chat-compose input{
+  height:26px!important;
+  min-height:0!important;
+  padding:0 6px!important;
+  font-size:13px!important;
+}
+#lowAudioRoomPage .low-room-chat-compose button{
+  width:26px!important;
+  height:26px!important;
+  flex:0 0 26px!important;
+  font-size:16px!important;
+}
+#lowAudioRoomPage .low-room-compose-pencil{
+  flex:0 0 20px!important;
+  width:20px!important;
+  height:26px!important;
+  font-size:20px!important;
+}
 #lowAudioRoomPage .low-room-chat{
-  padding-bottom:calc(102px + env(safe-area-inset-bottom,0px))!important;
+  padding-bottom:calc(62px + env(safe-area-inset-bottom,0px))!important;
 }
 </style>
