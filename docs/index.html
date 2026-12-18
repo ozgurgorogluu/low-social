@@ -2496,7 +2496,7 @@ function navigate(route,options={}) {
   if (window.lowVisitorsUnreadTimer) { clearInterval(window.lowVisitorsUnreadTimer); window.lowVisitorsUnreadTimer=null; }
   if (route === "me") {
     lowRefreshVisitorsUnread();
-    window.lowVisitorsUnreadTimer=setInterval(()=>{if(document.visibilityState==="visible"&&(history.state||{}).lowRoute==="me")lowRefreshVisitorsUnread();},30000);
+    window.lowVisitorsUnreadTimer=setInterval(()=>{if(document.visibilityState==="visible"&&(history.state||{}).lowRoute==="me")lowRefreshVisitorsUnread();},500);
   }
   if (route === "rooms") lowLoadRooms();
   if (route === "friends") {
