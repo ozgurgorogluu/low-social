@@ -4277,6 +4277,50 @@ document.addEventListener("DOMContentLoaded",()=>{setTimeout(()=>{lowInitNotific
   restorePosition();
 })();
 </script>
+<style id="low-sugo-inspired-room-design">
+/* LOW sesli oda: SUGO referansından esinlenen yoğun, görsel oda düzeni */
+#lowAudioRoomPage{
+  position:relative!important;isolation:isolate;min-height:100dvh!important;
+  padding:calc(8px + env(safe-area-inset-top)) 12px calc(96px + env(safe-area-inset-bottom))!important;
+  overflow-x:hidden;background:
+  radial-gradient(ellipse at 50% 38%,rgba(16,112,96,.22),transparent 48%),
+  radial-gradient(ellipse at 8% 70%,rgba(11,77,68,.18),transparent 35%),
+  linear-gradient(180deg,#061512 0%,#071b18 48%,#020a09 100%)!important;color:#fff!important
+}
+#lowAudioRoomPage:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.22;background:radial-gradient(circle at 15% 23%,#4dbb9a 0 1px,transparent 2px),radial-gradient(circle at 80% 48%,#4dbb9a 0 1px,transparent 2px),radial-gradient(circle at 44% 76%,#4dbb9a 0 1px,transparent 2px);background-size:90px 110px,130px 150px,170px 180px}
+#lowAudioRoomPage .low-audio-room-top{margin:0 -2px 12px!important;padding:5px 2px 10px!important;gap:10px}
+#lowAudioRoomPage .low-audio-room-identity{background:rgba(5,24,22,.78)!important;border:1px solid rgba(173,232,216,.15)!important;border-radius:16px!important;box-shadow:0 7px 24px #0007!important;padding:5px 9px!important;min-height:58px}
+#lowAudioRoomPage .low-audio-room-identity img,#lowAudioRoomPage .low-audio-room-identity>span:first-child{width:43px!important;height:43px!important;border-radius:11px!important;object-fit:cover}
+#lowAudioRoomPage .low-audio-room-title-wrap b{font-size:14px!important;font-weight:850!important;color:#fff!important}
+#lowAudioRoomPage .low-audio-room-title-wrap small{color:#b7c9c3!important;letter-spacing:.5px}
+#lowAudioRoomPage .low-audio-room-level-badge{background:linear-gradient(135deg,#39d69a,#148b75)!important;color:white!important;border-radius:50%!important}
+#lowAudioRoomPage .low-audio-room-close{width:44px!important;height:44px!important;flex-basis:44px!important;border-radius:50%!important;border:1px solid #b9e8d52c!important;background:rgba(13,42,36,.88)!important;color:#f3fff9!important;box-shadow:0 5px 18px #0006!important}
+#lowAudioRoomPage .low-audio-seat-section{margin:8px 0 15px!important}
+#lowAudioRoomPage .low-audio-seats{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:14px 5px!important;padding:12px 4px 15px!important;border:0!important;border-radius:18px!important;background:linear-gradient(180deg,rgba(7,29,25,.55),rgba(1,12,10,.24))!important}
+#lowAudioRoomPage .low-audio-seat{gap:5px!important}
+#lowAudioRoomPage .low-audio-seat-circle{width:clamp(42px,13vw,58px)!important;height:clamp(42px,13vw,58px)!important;border:2px solid rgba(183,236,218,.32)!important;background:linear-gradient(145deg,#244b40,#10251f)!important;box-shadow:0 3px 12px #0007!important}
+#lowAudioRoomPage .low-audio-seat.occupied .low-audio-seat-circle{border:2px solid #e6c879!important;background:linear-gradient(145deg,#3c5b49,#152b24)!important;box-shadow:0 0 0 2px rgba(236,198,103,.13),0 4px 13px #0008!important}
+#lowAudioRoomPage .low-audio-seat.speaking .low-audio-seat-circle{border-color:#59e6a4!important;box-shadow:0 0 0 3px #59e6a433,0 0 18px #45d98b77!important}
+#lowAudioRoomPage .low-audio-seat-name{font-size:10px!important;color:#f4faf7!important;font-weight:700!important;text-shadow:0 2px 4px #000}
+#lowAudioRoomPage .low-audio-seat-hint{color:#9eb8ae!important;font-size:10px!important}
+#lowAudioRoomPage .low-audio-listeners{margin:12px 0!important;padding:10px 8px!important;border:0!important;border-top:1px solid #b6d8cb22!important;border-bottom:1px solid #b6d8cb22!important;border-radius:0!important;background:rgba(1,15,12,.28)!important}
+#lowAudioRoomPage .low-audio-seat-heading b{color:#e9fff5!important;font-size:13px!important}
+#lowAudioRoomPage .low-audio-seat-heading span{color:#a5c1b6!important}
+#lowAudioRoomPage .low-audio-listener{background:rgba(222,255,241,.09)!important;border:1px solid #d5f5e51c!important;color:#f2fff8!important}
+#lowAudioRoomPage .low-room-chat{margin:12px 0 10px!important;padding:11px 9px!important;border:0!important;border-radius:17px!important;background:linear-gradient(180deg,rgba(1,17,14,.22),rgba(0,7,6,.56))!important}
+#lowAudioRoomPage .low-room-chat-messages{height:clamp(150px,24vh,230px)!important;padding:8px 2px!important}
+#lowAudioRoomPage .low-room-chat-message>div{background:rgba(7,39,32,.76)!important;border:1px solid #b6e7d51b!important;border-radius:13px!important;color:#f1fff8!important}
+#lowAudioRoomPage .low-room-chat-compose{position:sticky!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;z-index:5!important;display:flex!important;gap:8px!important;padding:8px!important;border-radius:30px!important;background:rgba(27,42,39,.96)!important;border:1px solid #d2e9df24!important;backdrop-filter:blur(14px)!important}
+#lowAudioRoomPage .low-room-chat-compose input{min-width:0!important;color:#fff!important;background:transparent!important}
+#lowAudioRoomPage .low-room-chat-compose input::placeholder{color:#c1d0ca!important}
+#lowAudioRoomPage .low-room-chat-compose button{width:42px!important;height:42px!important;flex:0 0 42px!important;border-radius:50%!important;background:linear-gradient(135deg,#43d69d,#138b70)!important;color:#fff!important}
+#lowAudioRoomPage .low-audio-controls{position:fixed!important;left:12px!important;right:12px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;z-index:20!important;margin:0!important;padding:7px!important;border-radius:30px!important;background:rgba(16,31,28,.96)!important;border:1px solid #c5e5d91e!important;backdrop-filter:blur(15px)!important;box-shadow:0 8px 28px #0008!important}
+#lowAudioRoomPage .low-audio-controls button{min-height:46px!important;border-radius:24px!important;background:linear-gradient(135deg,#28b985,#087b60)!important;color:#fff!important}
+#lowAudioRoomPage .low-audio-controls .leave{background:linear-gradient(135deg,#a83c51,#662432)!important;color:#fff!important}
+#lowAudioRoomPage .low-audio-controls button:disabled{opacity:.55!important}
+#lowAudioRoomPage .low-room-details-sheet{background:linear-gradient(160deg,#12352c,#071713)!important;color:#fff!important}
+@media(max-width:370px){#lowAudioRoomPage .low-audio-seats{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:12px 4px!important}}
+</style>
 </body></html>
 <!-- Route persistence deployment refresh -->
 
