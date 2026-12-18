@@ -4917,9 +4917,9 @@ body.low-audio-room-open .shell{width:100%!important;max-width:none!important;mi
 
 <style id="low-room-custom-keyboard-style">
 /* LOW klavyesi: daha geniş tuşlar ve koyu, modern görünüm. */
-#lowRoomCustomKeyboard{display:none;position:fixed;left:0;right:0;bottom:0;z-index:2147483646;padding:11px 7px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,#211b32 0%,#120f1d 100%);border-top:1px solid rgba(190,160,255,.28);box-shadow:0 -12px 34px rgba(0,0,0,.42);box-sizing:border-box;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#lowRoomCustomKeyboard{display:none;position:fixed;left:10px;right:10px;bottom:0;z-index:2147483646;padding:11px 7px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,#211b32 0%,#120f1d 100%);border-top:1px solid rgba(190,160,255,.28);box-shadow:0 -12px 34px rgba(0,0,0,.42);box-sizing:border-box;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 body.low-room-custom-keyboard-open #lowRoomCustomKeyboard{display:block}
-body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{position:fixed!important;left:8px!important;right:8px!important;bottom:326px!important;z-index:2147483647!important;width:auto!important;max-width:504px!important;margin:0 auto!important}
+body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{position:fixed!important;left:18px!important;right:18px!important;bottom:326px!important;z-index:2147483647!important;width:auto!important;max-width:504px!important;margin:0 auto!important}
 #lowRoomCustomKeyboard .low-kb-row{display:flex;justify-content:center;gap:5px;margin:0 auto 8px;max-width:680px}
 #lowRoomCustomKeyboard button{appearance:none;-webkit-appearance:none;border:1px solid rgba(255,255,255,.1);border-radius:10px;min-width:0;height:51px;flex:1;background:linear-gradient(180deg,#fff 0%,#e8e7ef 100%);color:#211d2b;font-size:22px;font-weight:600;box-shadow:0 3px 0 rgba(0,0,0,.3);padding:0 3px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #lowRoomCustomKeyboard button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.3);background:#d8c8fa}
@@ -4968,7 +4968,7 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
         if(["⇧","⌫","?123","ABC","done","space","☺"].includes(key))button.classList.add("low-kb-special");
         if(key==="space")button.classList.add("low-kb-space");
         if(key==="done")button.classList.add("low-kb-done");
-        button.textContent=key==="space"?"Boşluk":key==="done"?"Tamam":key;
+        button.textContent=key==="space"?"Boşluk":key==="done"?"Gönder":key;
         button.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();press(key);});
         line.appendChild(button);
       });
@@ -4978,7 +4978,7 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
     const emoji=document.createElement("button");emoji.type="button";emoji.className="low-kb-footer-button low-kb-footer-emoji";emoji.textContent="☺";emoji.setAttribute("aria-label","Emojileri aç");
     emoji.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();showEmojiPicker();});
     const mic=document.createElement("button");mic.type="button";mic.className="low-kb-footer-button low-kb-footer-mic";mic.textContent="🎙";mic.setAttribute("aria-label","Mikrofon");mic.title="Mikrofon";
-    mic.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();const target=document.getElementById("lowAudioMicButton")||document.getElementById("chatVoiceButton");if(target)target.click();});
+    mic.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();const target=document.getElementById("chatVoiceButton");if(target)target.click();});
     footer.append(emoji,mic);kb.appendChild(footer);
   }
   function open(field){
@@ -5047,7 +5047,7 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
   }
   function press(key){
     const field=activeField;if(!field||!document.contains(field))return;
-    if(key==="done"){close();field.blur();return;}
+    if(key==="done"){const send=field.closest("form")?.querySelector(".low-room-send-button");if(send)send.click();close();field.blur();return;}
     if(key==="⇧"){shifted=!shifted;render();return;}
     if(key==="?123"){numeric=true;render();return;}
     if(key==="ABC"){numeric=false;render();return;}
