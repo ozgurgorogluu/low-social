@@ -5790,3 +5790,66 @@ body.low-room-member-profile-open{overflow:hidden}
   #lowAudioRoomPage{width:100%!important}
 }
 </style>
+
+
+<style id="low-room-listener-chat-bottom-layout">
+/* Dinleyicilerin altında çerçevesiz mesaj akışı; yazma alanı ekranın en dibinde. */
+#lowAudioRoomPage .low-audio-listeners{
+  flex:0 0 auto!important;
+}
+#lowAudioRoomPage .low-room-chat{
+  display:flex!important;
+  flex:1 1 0!important;
+  flex-direction:column!important;
+  min-height:0!important;
+  height:0!important;
+  margin:4px 0 0!important;
+  padding:0 2px 70px!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  overflow:hidden!important;
+}
+#lowAudioRoomPage #lowRoomChatMessages{
+  display:flex!important;
+  flex:1 1 0!important;
+  flex-direction:column!important;
+  min-height:0!important;
+  height:0!important;
+  max-height:none!important;
+  padding:8px 2px 12px!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  -webkit-overflow-scrolling:touch!important;
+}
+#lowAudioRoomPage .low-room-chat-compose{
+  position:fixed!important;
+  left:50%!important;
+  right:auto!important;
+  bottom:env(safe-area-inset-bottom,0px)!important;
+  transform:translateX(-50%)!important;
+  display:flex!important;
+  align-items:center!important;
+  width:min(calc(100% - 20px),470px)!important;
+  max-width:470px!important;
+  height:60px!important;
+  min-height:60px!important;
+  margin:0!important;
+  padding:8px 10px!important;
+  border:0!important;
+  border-top:1px solid rgba(177,225,204,.12)!important;
+  border-radius:0!important;
+  background:rgba(5,17,14,.98)!important;
+  box-shadow:0 -5px 18px rgba(0,0,0,.22)!important;
+  z-index:2147483647!important;
+  box-sizing:border-box!important;
+}
+@media(max-width:520px){
+  #lowAudioRoomPage .low-room-chat-compose{width:100%!important}
+}
+</style>
