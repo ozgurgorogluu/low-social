@@ -4931,7 +4931,12 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
 <script id="low-room-custom-keyboard-script">
 (function(){
   let shifted=false,numeric=false,activeField=null;
-  const eligible=el=>el&&((el.tagName==="TEXTAREA")||(el.tagName==="INPUT"&&/^(text|search|email|url|tel|password|number)$/i.test(el.type||"text")))&&!el.disabled&&(!el.readOnly||el.hasAttribute("data-low-custom-keyboard"))&&!el.hasAttribute("data-native-keyboard");
+  const eligible=el=>{
+    if(!el||el.disabled||el.hasAttribute("data-native-keyboard"))return false;
+    if(el.tagName==="TEXTAREA")return !el.readOnly||el.hasAttribute("data-low-custom-keyboard");
+    if(el.tagName!=="INPUT")return false;
+    return /^(text|search|email|url|tel|password|number)$/i.test(el.type||"text")&&(!el.readOnly||el.hasAttribute("data-low-custom-keyboard"));
+  };
   const rows=()=>numeric
     ? [["1","2","3","4","5","6","7","8","9","0"],["@","#","₺","&","-","+","(",")","/","*"],["?123",",",".","'","!","⌫"],["ABC","☺","space",".","done"]]
     : [["q","w","e","r","t","y","u","ı","o","p"],["a","s","d","f","g","h","j","k","l"],["⇧","z","x","c","v","b","n","m","⌫"],["?123","☺",",","space",".","done"]];
@@ -4945,14 +4950,15 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
     rows().forEach(row=>{
       const line=document.createElement("div");line.className="low-kb-row";
       row.forEach(key=>{
-        const b=document.createElement("button");b.type="button";
-        if(["⇧","⌫","?123","ABC","done","space","☺"].includes(key))b.classList.add("low-kb-special");
-        if(key==="space")b.classList.add("low-kb-space");
-        if(key==="done")b.classList.add("low-kb-done");
-        b.textContent=key==="space"?"Boşluk":key==="done"?"Tamam":key;
-        b.addEventListener("pointerdown",e=>e.preventDefault());
-        b.addEventListener("click",()=>press(key));line.appendChild(b);
-      });kb.appendChild(line);
+        const button=document.createElement("button");button.type="button";
+        if(["⇧","⌫","?123","ABC","done","space","☺"].includes(key))button.classList.add("low-kb-special");
+        if(key==="space")button.classList.add("low-kb-space");
+        if(key==="done")button.classList.add("low-kb-done");
+        button.textContent=key==="space"?"Boşluk":key==="done"?"Tamam":key;
+        button.addEventListener("pointerdown",event=>event.preventDefault());
+        button.addEventListener("click",()=>press(key));line.appendChild(button);
+      });
+      kb.appendChild(line);
     });
   }
   function open(field){
@@ -4966,43 +4972,54 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
     document.body.classList.remove("low-room-custom-keyboard-open");
     if(activeField){activeField.setAttribute("readonly","readonly");activeField.setAttribute("inputmode","none");activeField=null;}
   }
+  function insertAtCursor(field,text,backspace){
+    const value=field.value||"";
+    let start=value.length,end=value.length;
+    try{if(typeof field.selectionStart==="number"){start=field.selectionStart;end=field.selectionEnd;}}catch(_){}
+    let next,cursor;
+    if(backspace){
+      if(start===end&&start>0)start--;
+      next=value.slice(0,start)+value.slice(end);cursor=start;
+    }else{
+      next=value.slice(0,start)+text+value.slice(end);cursor=start+text.length;
+    }
+    field.value=next;
+    try{field.setSelectionRange(cursor,cursor);}catch(_){}
+    field.dispatchEvent(new Event("input",{bubbles:true}));
+    field.dispatchEvent(new Event("change",{bubbles:true}));
+  }
   function press(key){
-    const field=activeField;if(!field)return;
+    const field=activeField;if(!field||!document.contains(field))return;
     if(key==="done"){close();field.blur();return;}
     if(key==="⇧"){shifted=!shifted;render();return;}
     if(key==="?123"){numeric=true;render();return;}
     if(key==="ABC"){numeric=false;render();return;}
-    let start=field.selectionStart??field.value.length,end=field.selectionEnd??field.value.length;
-    if(key==="⌫"){
-      if(start===end&&start>0)field.setRangeText("",start-1,end,"end");
-      else field.setRangeText("",start,end,"end");
-    }else{
-      let value=key==="space"?" ":key==="☺"?"😀":key;
-      if(shifted&&!numeric&&value.length===1)value=value.toLocaleUpperCase("tr-TR");
-      if(field.tagName==="TEXTAREA"||field.type!=="number")field.setRangeText(value,start,end,"end");
-      else field.value+=value;
-      if(shifted){shifted=false;render();}
-    }
-    field.dispatchEvent(new Event("input",{bubbles:true}));
-    field.dispatchEvent(new Event("change",{bubbles:true}));
+    let value=key==="space"?" ":key==="☺"?"😀":key;
+    if(shifted&&!numeric&&value.length===1)value=value.toLocaleUpperCase("tr-TR");
+    insertAtCursor(field,value,key==="⌫");
+    if(shifted&&key!=="⌫"){shifted=false;render();}
   }
   window.lowOpenCustomRoomKeyboard=function(){const field=document.getElementById("lowRoomChatInput");if(field)open(field);};
+  window.lowOpenCustomKeyboard=open;
   window.lowCloseCustomRoomKeyboard=close;
-  document.addEventListener("pointerdown",e=>{
-    const field=e.target.closest("input,textarea");
-    if(field&&eligible(field)){e.preventDefault();open(field);return;}
-    if(document.body.classList.contains("low-room-custom-keyboard-open")&&!e.target.closest("#lowRoomCustomKeyboard"))close();
+  document.addEventListener("pointerdown",event=>{
+    const target=event.target;
+    const field=target&&target.closest?target.closest("input,textarea"):null;
+    if(field&&eligible(field)){event.preventDefault();open(field);return;}
+    if(document.body.classList.contains("low-room-custom-keyboard-open")&&!(target&&target.closest&&target.closest("#lowRoomCustomKeyboard")))close();
   },true);
-  document.addEventListener("focusin",e=>{if(eligible(e.target))open(e.target);});
-  document.addEventListener("keydown",e=>{
-    if(e.key==="Escape"&&document.body.classList.contains("low-room-custom-keyboard-open")){e.preventDefault();close();}
+  document.addEventListener("focusin",event=>{if(eligible(event.target))open(event.target);});
+  document.addEventListener("keydown",event=>{
+    if(event.key==="Escape"&&document.body.classList.contains("low-room-custom-keyboard-open")){event.preventDefault();close();}
   });
-  const protect=scope=>(scope||document).querySelectorAll("input,textarea").forEach(field=>{
-    if(eligible(field)){field.setAttribute("readonly","readonly");field.setAttribute("inputmode","none");field.setAttribute("data-low-custom-keyboard","true");}
-  });
+  function protect(scope){
+    (scope||document).querySelectorAll("input,textarea").forEach(field=>{
+      if(eligible(field)){field.setAttribute("readonly","readonly");field.setAttribute("inputmode","none");field.setAttribute("data-low-custom-keyboard","true");}
+    });
+  }
   protect(document);
   new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{
-    if(node.nodeType===1){if(node.matches?.("input,textarea"))protect(node.parentNode||document);else protect(node);}
+    if(node.nodeType===1){if(node.matches&&node.matches("input,textarea"))protect(node.parentNode||document);else protect(node);}
   }))).observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
