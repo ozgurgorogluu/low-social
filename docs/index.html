@@ -7,6 +7,7 @@
 /* Her yeni LOW uygulama açılışında başlangıç rotası daima ana sayfadır. */
 window.lowUserNavigatedThisLaunch = false;
 window.lowHomeLaunch = new URLSearchParams(location.search).get("home") === "1" || new URLSearchParams(location.search).get("login") === "1";
+if (window.lowHomeLaunch) document.documentElement.classList.add("low-force-login-launch");
 (function(){
   try {
     history.replaceState({lowRoute:"home",lowMemberId:null,lowReturnRoute:null}, "", location.pathname + location.search);
@@ -835,6 +836,7 @@ body.is-authenticated .bottom-nav[hidden],
 .low-setting-switch i{width:22px;height:22px;border-radius:50%;background:#fff;display:block;transition:transform .18s}
 .low-setting-switch[aria-pressed="true"]{background:#8c52cf;justify-content:flex-end}
 </style>
+<style id="low-force-login-launch-style">html.low-force-login-launch #auth{display:block!important}html.low-force-login-launch #home,html.low-force-login-launch #roomsPage,html.low-force-login-launch #mePage,html.low-force-login-launch #friendsPage,html.low-force-login-launch #messagesPage,html.low-force-login-launch #profile,html.low-force-login-launch #socialListPage,html.low-force-login-launch #bottomNav{display:none!important}</style>
 </head>
 <body><main class="shell">
 
@@ -1358,6 +1360,7 @@ function setAvatar(url, name) {
   }
 }
 async function showProfile(user) {
+  if (window.lowHomeLaunch) { showAuth(); return; }
   const forceHomeOnOpen = window.lowForceHomeOnNextProfile !== false;
   window.lowForceHomeOnNextProfile = false;
   if (!user) return;
@@ -2457,6 +2460,8 @@ $("authForm").addEventListener("submit", async (event) => {
   button.textContent = "İşleniyor…";
   $("toast").style.display = "none";
   try {
+    window.lowHomeLaunch = false;
+    document.documentElement.classList.remove("low-force-login-launch");
     if (mode === "signup") {
       const displayName = $("name").value.trim();
       const gender = $("signupGender").value;
