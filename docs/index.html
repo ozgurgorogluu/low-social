@@ -5157,6 +5157,9 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
   function close(){
     document.body.classList.remove("low-room-compose-expanded");
     document.body.classList.remove("low-room-custom-keyboard-open");
+    /* Klavye kapanınca oda ölçülerini ve sayfa kaydırma kilidini de tamamen geri al. */
+    document.body.classList.remove("low-room-keyboard-open");
+    if(typeof lowRoomChatFocus==="function")lowRoomChatFocus(false);
     if(activeField){activeField.removeAttribute("readonly");activeField.setAttribute("inputmode","none");activeField=null;}
   }
   function insertAtCursor(field,value,isBackspace){
