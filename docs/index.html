@@ -2279,7 +2279,7 @@ function lowAppendRoomMessage(m){
   const time=m.created_at?new Date(m.created_at).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"}):"";
   const empty=host.querySelector(".low-room-chat-empty");if(empty)empty.remove();
   const row=document.createElement("div");row.className="low-room-chat-message"+(mine?" mine":"");row.dataset.messageId=m.id;
-  row.innerHTML=avatar+'<div class="low-room-chat-bubble"><div class="low-room-chat-name">'+lowEscapeRoomText(mine?"Sen":name)+'</div><div class="low-room-chat-text">'+lowEscapeRoomText(m.body)+'</div><div class="low-room-chat-time">'+time+'</div></div>';
+  const voicePrefix="LOWVOICE:";const voiceUrl=typeof m.body==="string"&&m.body.startsWith(voicePrefix)?m.body.slice(voicePrefix.length):"";const messageContent=voiceUrl?'<audio class="low-room-voice-player" controls playsinline preload="none" src="'+lowEscapeRoomText(voiceUrl)+'"></audio>':lowEscapeRoomText(m.body||"");row.innerHTML=avatar+'<div class="low-room-chat-bubble"><div class="low-room-chat-name">'+lowEscapeRoomText(mine?"Sen":name)+'</div><div class="low-room-chat-text">'+messageContent+'</div><div class="low-room-chat-time">'+time+'</div></div>';
   const pageScrollY=window.scrollY||document.documentElement.scrollTop||document.body.scrollTop||0;
   const pageScrollX=window.scrollX||0;
   const scrollParents=[];for(let el=host.parentElement;el&&el!==document.body;el=el.parentElement){if(el.scrollTop||el.scrollLeft)scrollParents.push([el,el.scrollTop,el.scrollLeft]);}
@@ -2388,7 +2388,7 @@ function lowInsertRoomEmoji(emoji){
   input.focus({preventScroll:true});
   if(picker)picker.hidden=true;
 }
-async function lowSendRoomMessage(event){
+async async function lowSendRoomMessage(event){
   event.preventDefault();
   const input=$("lowRoomChatInput"),body=input?.value.trim();
   if(!body||!lowActiveAudioRoomId)return;
@@ -2404,6 +2404,61 @@ async function lowSendRoomMessage(event){
   // Mesaj gönderiminden sonra input'u tekrar focus etme:
   // iOS Safari focus nedeniyle sabit oda ekranını yukarı kaydırabiliyor.
 }
+let lowRoomVoiceRecorder=null,lowRoomVoiceStream=null,lowRoomVoiceChunks=[],lowRoomVoiceTimer=null,lowRoomVoiceBusy=false;
+window.lowToggleRoomVoiceMessage=async function(){
+  if(lowRoomVoiceBusy)return;
+  if(lowRoomVoiceRecorder&&lowRoomVoiceRecorder.state==="recording"){
+    lowRoomVoiceBusy=true;
+    try{lowRoomVoiceRecorder.stop();showMessage("Ses kaydı gönderiliyor…");}
+    catch(error){lowRoomVoiceBusy=false;showMessage("Ses kaydı durdurulamadı: "+(error.message||"Hata"),true);}
+    return;
+  }
+  if(!lowActiveAudioRoomId){showMessage("Önce bir odaya katılmalısın.",true);return;}
+  if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==="undefined"){showMessage("Bu cihazda ses kaydı desteklenmiyor.",true);return;}
+  const roomId=lowActiveAudioRoomId;
+  try{
+    lowRoomVoiceStream=await navigator.mediaDevices.getUserMedia({audio:true});
+    const candidates=["audio/mp4","audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus"];
+    const mimeType=candidates.find(type=>MediaRecorder.isTypeSupported?.(type))||"";
+    lowRoomVoiceRecorder=new MediaRecorder(lowRoomVoiceStream,mimeType?{mimeType}:{});
+    lowRoomVoiceChunks=[];
+    lowRoomVoiceRecorder.ondataavailable=event=>{if(event.data&&event.data.size)lowRoomVoiceChunks.push(event.data);};
+    lowRoomVoiceRecorder.onerror=event=>{lowRoomVoiceBusy=false;showMessage("Ses kaydı sırasında hata oluştu.",true);};
+    lowRoomVoiceRecorder.onstop=async()=>{
+      clearTimeout(lowRoomVoiceTimer);lowRoomVoiceTimer=null;
+      const recorder=lowRoomVoiceRecorder;const blob=new Blob(lowRoomVoiceChunks,{type:recorder?.mimeType||"audio/mp4"});
+      lowRoomVoiceStream?.getTracks().forEach(track=>track.stop());lowRoomVoiceStream=null;
+      lowRoomVoiceRecorder=null;lowRoomVoiceChunks=[];
+      const micButton=document.querySelector("#lowRoomCustomKeyboard .low-kb-footer-mic");
+      if(micButton){micButton.textContent="🎙";micButton.style.background="";}
+      try{
+        if(!blob.size)throw new Error("Ses kaydı boş.");
+        if(blob.size>8*1024*1024)throw new Error("Ses kaydı çok uzun. Daha kısa bir kayıt yap.");
+        const {data:auth}=await client.auth.getUser();
+        if(!auth?.user)throw new Error("Ses göndermek için giriş yapmalısın.");
+        const ext=blob.type.includes("mp4")?"m4a":blob.type.includes("ogg")?"ogg":"webm";
+        const filePath=auth.user.id+"/voice-"+crypto.randomUUID()+"."+ext;
+        const {error:uploadError}=await client.storage.from("room-covers").upload(filePath,blob,{contentType:blob.type||"audio/mp4",upsert:false});
+        if(uploadError)throw uploadError;
+        const publicUrl=client.storage.from("room-covers").getPublicUrl(filePath).data.publicUrl;
+        const {data,error}=await client.from("room_messages").insert({room_id:roomId,sender_id:auth.user.id,body:"LOWVOICE:"+publicUrl})
+          .select("id,room_id,sender_id,body,created_at,profiles(display_name,username,avatar_url)").single();
+        if(error)throw error;
+        lowAppendRoomMessage(data);
+        showMessage("Sesli mesaj gönderildi.");
+      }catch(error){showMessage("Sesli mesaj gönderilemedi: "+(error.message||"Hata"),true);}
+      finally{lowRoomVoiceBusy=false;}
+    };
+    lowRoomVoiceRecorder.start();
+    const micButton=document.querySelector("#lowRoomCustomKeyboard .low-kb-footer-mic");
+    if(micButton){micButton.textContent="■";micButton.style.background="linear-gradient(180deg,#ef6868 0%,#a52e43 100%)";}
+    showMessage("Ses kaydediliyor. Bitirmek ve göndermek için mikrofona tekrar dokun.");
+    lowRoomVoiceTimer=setTimeout(()=>{if(lowRoomVoiceRecorder?.state==="recording")lowRoomVoiceRecorder.stop();},60000);
+  }catch(error){
+    lowRoomVoiceStream?.getTracks().forEach(track=>track.stop());lowRoomVoiceStream=null;lowRoomVoiceRecorder=null;lowRoomVoiceBusy=false;
+    showMessage("Mikrofon açılamadı: "+(error.message||"İzin vermen gerekiyor."),true);
+  }
+};
 function lowRenderAudioMembers(){
   const room=lowAudioRoomInstance;if(!room)return;
   const local=room.localParticipant;
@@ -4917,11 +4972,11 @@ body.low-audio-room-open .shell{width:100%!important;max-width:none!important;mi
 
 <style id="low-room-custom-keyboard-style">
 /* LOW klavyesi: daha geniş tuşlar ve koyu, modern görünüm. */
-#lowRoomCustomKeyboard{display:none;position:fixed;left:10px;right:10px;bottom:0;z-index:2147483646;padding:11px 7px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,#211b32 0%,#120f1d 100%);border-top:1px solid rgba(190,160,255,.28);box-shadow:0 -12px 34px rgba(0,0,0,.42);box-sizing:border-box;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#lowRoomCustomKeyboard{display:none;position:fixed;left:22px;right:22px;bottom:0;z-index:2147483646;padding:11px 7px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,#211b32 0%,#120f1d 100%);border-top:1px solid rgba(190,160,255,.28);box-shadow:0 -12px 34px rgba(0,0,0,.42);box-sizing:border-box;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 body.low-room-custom-keyboard-open #lowRoomCustomKeyboard{display:block}
-body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{position:fixed!important;left:18px!important;right:18px!important;bottom:326px!important;z-index:2147483647!important;width:auto!important;max-width:504px!important;margin:0 auto!important}
+body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{position:fixed!important;left:28px!important;right:28px!important;bottom:300px!important;z-index:2147483647!important;width:auto!important;max-width:504px!important;margin:0 auto!important}
 #lowRoomCustomKeyboard .low-kb-row{display:flex;justify-content:center;gap:5px;margin:0 auto 8px;max-width:680px}
-#lowRoomCustomKeyboard button{appearance:none;-webkit-appearance:none;border:1px solid rgba(255,255,255,.1);border-radius:10px;min-width:0;height:51px;flex:1;background:linear-gradient(180deg,#fff 0%,#e8e7ef 100%);color:#211d2b;font-size:22px;font-weight:600;box-shadow:0 3px 0 rgba(0,0,0,.3);padding:0 3px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#lowRoomCustomKeyboard button{appearance:none;-webkit-appearance:none;border:1px solid rgba(255,255,255,.1);border-radius:10px;min-width:0;height:47px;flex:1;background:linear-gradient(180deg,#fff 0%,#e8e7ef 100%);color:#211d2b;font-size:20px;font-weight:600;box-shadow:0 3px 0 rgba(0,0,0,.3);padding:0 3px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #lowRoomCustomKeyboard button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.3);background:#d8c8fa}
 #lowRoomCustomKeyboard button.low-kb-special{background:linear-gradient(180deg,#a99ac5 0%,#827399 100%);color:#fff;font-size:16px;flex:1.45}
 #lowRoomCustomKeyboard button.low-kb-space{flex:5;font-size:15px}
@@ -4941,8 +4996,7 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
 #lowRoomCustomKeyboard .low-kb-emoji-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}
 #lowRoomCustomKeyboard .low-kb-emoji-grid button{height:39px;background:#352947;color:#fff;border:0;box-shadow:none;border-radius:8px;font-size:24px;padding:0}
 #lowRoomCustomKeyboard .low-kb-emoji-grid button:active{background:#7555a0;transform:scale(.94)}
-</style>
-<script id="low-room-custom-keyboard-script">
+\n#lowAudioRoomPage .low-room-voice-player{display:block;width:min(240px,100%);height:38px;margin:5px 0;color:#fff}\n#lowRoomCustomKeyboard .low-kb-footer-mic{cursor:pointer}\n</style>\n<script id="low-room-custom-keyboard-script">
 (function(){
   let shifted=false,numeric=false,activeField=null;
   const eligible=el=>{
@@ -4978,7 +5032,7 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
     const emoji=document.createElement("button");emoji.type="button";emoji.className="low-kb-footer-button low-kb-footer-emoji";emoji.textContent="☺";emoji.setAttribute("aria-label","Emojileri aç");
     emoji.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();showEmojiPicker();});
     const mic=document.createElement("button");mic.type="button";mic.className="low-kb-footer-button low-kb-footer-mic";mic.textContent="🎙";mic.setAttribute("aria-label","Mikrofon");mic.title="Mikrofon";
-    mic.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();const target=document.getElementById("chatVoiceButton");if(target)target.click();});
+    mic.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();if(activeField&&activeField.closest("#lowAudioRoomPage")&&typeof window.lowToggleRoomVoiceMessage==="function"){window.lowToggleRoomVoiceMessage();return;}const target=document.getElementById("chatVoiceButton");if(target)target.click();});
     footer.append(emoji,mic);kb.appendChild(footer);
   }
   function open(field){
@@ -5047,7 +5101,7 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
   }
   function press(key){
     const field=activeField;if(!field||!document.contains(field))return;
-    if(key==="done"){const send=field.closest("form")?.querySelector(".low-room-send-button");if(send)send.click();close();field.blur();return;}
+    if(key==="done"){const form=field.closest("form");const send=form?.querySelector(".low-room-send-button");if(form&&send){if(typeof form.requestSubmit==="function")form.requestSubmit(send);else send.click();}close();field.blur();return;}
     if(key==="⇧"){shifted=!shifted;render();return;}
     if(key==="?123"){numeric=true;render();return;}
     if(key==="ABC"){numeric=false;render();return;}
