@@ -6427,3 +6427,68 @@ body.low-audio-room-open #lowAudioRoomPage > .low-room-chat-compose{
   flex:0 0 auto!important;
 }
 </style>
+
+
+<style id="low-room-message-area-layout-correction">
+/* Mesaj listesi dinleyici alanından yazma çubuğuna kadar kalan yüksekliği doldursun. */
+body.low-audio-room-open #lowAudioRoomPage{
+  display:flex!important;
+  flex-direction:column!important;
+  height:100dvh!important;
+  min-height:0!important;
+  max-height:100dvh!important;
+  overflow:hidden!important;
+}
+body.low-audio-room-open #lowAudioRoomPage > .low-audio-seat-section{
+  flex:0 0 auto!important;
+  min-height:0!important;
+}
+body.low-audio-room-open #lowAudioRoomPage > .low-room-chat{
+  position:relative!important;
+  flex:1 1 0!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  margin:4px 0 0!important;
+  padding:0 2px!important;
+  overflow:hidden!important;
+}
+body.low-audio-room-open #lowAudioRoomPage > .low-room-chat #lowRoomChatMessages{
+  flex:1 1 0!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow-y:auto!important;
+}
+body.low-audio-room-open #lowAudioRoomPage > .low-room-chat-compose{
+  position:relative!important;
+  inset:auto!important;
+  left:auto!important;
+  right:auto!important;
+  bottom:auto!important;
+  transform:none!important;
+  flex:0 0 50px!important;
+  width:100%!important;
+  max-width:none!important;
+  height:50px!important;
+  min-height:50px!important;
+  margin:4px 0 0!important;
+  z-index:5!important;
+}
+body.low-audio-room-open.low-room-custom-keyboard-open #lowAudioRoomPage > .low-room-chat-compose{
+  position:fixed!important;
+  left:2px!important;
+  right:2px!important;
+  bottom:var(--low-kb-live-height,300px)!important;
+  width:auto!important;
+  max-width:none!important;
+  height:50px!important;
+  min-height:50px!important;
+  margin:0!important;
+}
+body.low-audio-room-open.low-room-custom-keyboard-open #lowAudioRoomPage > .low-room-chat{
+  padding-bottom:0!important;
+}
+</style>
