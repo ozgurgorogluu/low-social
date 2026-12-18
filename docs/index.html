@@ -4925,7 +4925,7 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
 #lowRoomCustomKeyboard button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.3);background:#d8c8fa}
 #lowRoomCustomKeyboard button.low-kb-special{background:linear-gradient(180deg,#a99ac5 0%,#827399 100%);color:#fff;font-size:16px;flex:1.45}
 #lowRoomCustomKeyboard button.low-kb-space{flex:5;font-size:15px}
-#lowRoomCustomKeyboard button.low-kb-done{background:linear-gradient(180deg,#a879f0 0%,#7441bc 100%);color:white;font-weight:800;flex:1.4}
+#lowRoomCustomKeyboard button.low-kb-done{background:linear-gradient(180deg,#a879f0 0%,#7441bc 100%);color:white;font-weight:800;flex:2.2;white-space:nowrap;font-size:13px;padding:0 5px}
 #lowRoomCustomKeyboard .low-kb-row:last-child{margin-bottom:0}
 #lowRoomCustomKeyboard .low-kb-footer{display:flex;align-items:center;justify-content:space-between;max-width:680px;margin:2px auto 0;padding:2px 3px 0}
 #lowRoomCustomKeyboard .low-kb-footer-button{width:44px;height:38px;flex:0 0 44px;border:0;border-radius:12px;background:rgba(255,255,255,.13);color:#fff;font-size:25px;box-shadow:none}
@@ -4968,7 +4968,7 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
         if(["⇧","⌫","?123","ABC","done","space","☺"].includes(key))button.classList.add("low-kb-special");
         if(key==="space")button.classList.add("low-kb-space");
         if(key==="done")button.classList.add("low-kb-done");
-        button.textContent=key==="space"?"Boşluk":key==="done"?"Tamam":key;
+        button.textContent=key==="space"?"Boşluk":key==="done"?(activeField&&activeField.id==="lowRoomChatInput"?"Gönder":"Tamam"):key;
         button.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();press(key);});
         line.appendChild(button);
       });
@@ -5047,7 +5047,7 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
   }
   function press(key){
     const field=activeField;if(!field||!document.contains(field))return;
-    if(key==="done"){close();field.blur();return;}
+    if(key==="done"){if(field.id==="lowRoomChatInput"){const form=field.closest("form");if(form){close();field.blur();if(typeof form.requestSubmit==="function")form.requestSubmit();else form.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}));}return;}close();field.blur();return;}
     if(key==="⇧"){shifted=!shifted;render();return;}
     if(key==="?123"){numeric=true;render();return;}
     if(key==="ABC"){numeric=false;render();return;}
