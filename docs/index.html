@@ -4916,17 +4916,18 @@ body.low-audio-room-open .shell{width:100%!important;max-width:none!important;mi
 
 
 <style id="low-room-custom-keyboard-style">
-/* LOW klavyesi uygulamadaki tüm yazı alanlarında ortak kullanılır. */
-#lowRoomCustomKeyboard{display:none;position:fixed;left:0;right:0;bottom:0;z-index:2147483646;padding:8px 5px calc(8px + env(safe-area-inset-bottom,0px));background:#d9dce4;border-top:1px solid rgba(30,35,50,.12);box-shadow:0 -8px 26px rgba(20,18,35,.14);box-sizing:border-box;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+/* LOW klavyesi: daha geniş tuşlar ve koyu, modern görünüm. */
+#lowRoomCustomKeyboard{display:none;position:fixed;left:0;right:0;bottom:0;z-index:2147483646;padding:11px 7px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,#211b32 0%,#120f1d 100%);border-top:1px solid rgba(190,160,255,.28);box-shadow:0 -12px 34px rgba(0,0,0,.42);box-sizing:border-box;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 body.low-room-custom-keyboard-open #lowRoomCustomKeyboard{display:block}
-body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{position:fixed!important;left:8px!important;right:8px!important;bottom:258px!important;z-index:2147483647!important;width:auto!important;max-width:504px!important;margin:0 auto!important}
-#lowRoomCustomKeyboard .low-kb-row{display:flex;justify-content:center;gap:4px;margin:0 auto 7px;max-width:620px}
-#lowRoomCustomKeyboard button{appearance:none;-webkit-appearance:none;border:0;border-radius:6px;min-width:0;height:43px;flex:1;background:#fff;color:#252633;font-size:20px;font-weight:500;box-shadow:0 1px 0 rgba(0,0,0,.18);padding:0 2px}
-#lowRoomCustomKeyboard button.low-kb-special{background:#aeb5c4;font-size:15px;flex:1.45}
-#lowRoomCustomKeyboard button.low-kb-space{flex:5;font-size:14px}
-#lowRoomCustomKeyboard button.low-kb-done{background:#8752c4;color:white;font-weight:700;flex:1.35}
+body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{position:fixed!important;left:8px!important;right:8px!important;bottom:286px!important;z-index:2147483647!important;width:auto!important;max-width:504px!important;margin:0 auto!important}
+#lowRoomCustomKeyboard .low-kb-row{display:flex;justify-content:center;gap:5px;margin:0 auto 8px;max-width:680px}
+#lowRoomCustomKeyboard button{appearance:none;-webkit-appearance:none;border:1px solid rgba(255,255,255,.1);border-radius:10px;min-width:0;height:51px;flex:1;background:linear-gradient(180deg,#fff 0%,#e8e7ef 100%);color:#211d2b;font-size:22px;font-weight:600;box-shadow:0 3px 0 rgba(0,0,0,.3);padding:0 3px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#lowRoomCustomKeyboard button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.3);background:#d8c8fa}
+#lowRoomCustomKeyboard button.low-kb-special{background:linear-gradient(180deg,#a99ac5 0%,#827399 100%);color:#fff;font-size:16px;flex:1.45}
+#lowRoomCustomKeyboard button.low-kb-space{flex:5;font-size:15px}
+#lowRoomCustomKeyboard button.low-kb-done{background:linear-gradient(180deg,#a879f0 0%,#7441bc 100%);color:white;font-weight:800;flex:1.4}
 #lowRoomCustomKeyboard .low-kb-row:last-child{margin-bottom:0}
-@media(min-width:600px){#lowRoomCustomKeyboard{padding-left:max(5px,calc((100vw - 620px)/2));padding-right:max(5px,calc((100vw - 620px)/2))}}
+@media(min-width:600px){#lowRoomCustomKeyboard{padding-left:max(7px,calc((100vw - 680px)/2));padding-right:max(7px,calc((100vw - 680px)/2))}}
 </style>
 <script id="low-room-custom-keyboard-script">
 (function(){
@@ -4955,8 +4956,6 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
         if(key==="space")button.classList.add("low-kb-space");
         if(key==="done")button.classList.add("low-kb-done");
         button.textContent=key==="space"?"Boşluk":key==="done"?"Tamam":key;
-        button.addEventListener("pointerdown",e=>e.preventDefault());
-        button.addEventListener("touchstart",e=>e.preventDefault(),{passive:false});
         button.addEventListener("click",()=>press(key));line.appendChild(button);
       });
       kb.appendChild(line);
