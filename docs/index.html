@@ -836,7 +836,7 @@ body.is-authenticated .bottom-nav[hidden],
 .low-setting-switch i{width:22px;height:22px;border-radius:50%;background:#fff;display:block;transition:transform .18s}
 .low-setting-switch[aria-pressed="true"]{background:#8c52cf;justify-content:flex-end}
 </style>
-<style id="low-force-login-launch-style">html.low-force-login-launch #auth{display:block!important}html.low-force-login-launch #home,html.low-force-login-launch #roomsPage,html.low-force-login-launch #mePage,html.low-force-login-launch #friendsPage,html.low-force-login-launch #messagesPage,html.low-force-login-launch #profile,html.low-force-login-launch #socialListPage,html.low-force-login-launch #bottomNav{display:none!important}</style>
+<style id="low-force-login-launch-style">html.low-force-login-launch body .screen{display:none!important}html.low-force-login-launch body #auth{display:block!important}html.low-force-login-launch #bottomNav,html.low-force-login-launch #lowMinimizedRoomDock,html.low-force-login-launch #lowRoomActionSheet{display:none!important}</style>
 </head>
 <body><main class="shell">
 
@@ -2354,6 +2354,7 @@ async function lowLeaveAudioRoom(){
   navigate("rooms");
 }
 function navigate(route,options={}) {
+  if (window.lowHomeLaunch) { showAuth(); return; }
   if (!options.fromHistory) window.lowUserNavigatedThisLaunch = true;
   if(route!=="profile"||!options.memberId)restoreMemberActionBar();
   const valid = ["discover","rooms","messages","me","friends","profile","home","editPage","settingsPage","following","followers","favorites","goldLoadPage","goldHistoryPage","visitorsPage","lowNotificationSettingsPage","lowLanguagePage","lowChatSettingsPage","roomSearchPage","roomCreatePage","lowAudioRoomPage","lowAudioRoomPage"];
@@ -2436,7 +2437,7 @@ window.addEventListener("popstate",event=>{
 function showAuth() {
   window.currentUser = null;
   document.body.classList.remove("is-authenticated");
-  ["home","roomsPage","mePage","friendsPage","messagesPage","profile","socialListPage"].forEach(id => {
+  ["home","roomsPage","mePage","friendsPage","messagesPage","profile","socialListPage","lowAudioRoomPage","roomSearchPage","roomCreatePage","goldLoadPage","goldHistoryPage","visitorsPage","settingsPage","lowNotificationSettingsPage","lowLanguagePage","lowChatSettingsPage"].forEach(id => {
     const screen = $(id);
     if (screen) {
       screen.classList.remove("active");
