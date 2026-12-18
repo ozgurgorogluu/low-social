@@ -7012,3 +7012,15 @@ body.low-audio-room-open.low-room-custom-keyboard-open #lowRoomCustomKeyboard{
   pointer-events:auto!important;
 }
 </style>
+
+
+<style id="low-room-keyboard-header-shift-75">
+/* Klavye açılınca profil ve güç simgesinin bulunduğu üst başlık 75px yukarı taşınır;
+   klavye kapanınca transform sıfırlanarak tam eski yerine döner. */
+#lowAudioRoomPage > .low-audio-room-top{
+  transition:transform .22s ease!important;
+}
+body.low-audio-room-open.low-room-custom-keyboard-open #lowAudioRoomPage > .low-audio-room-top{
+  transform:translateY(-75px)!important;
+}
+</style>
