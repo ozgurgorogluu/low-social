@@ -2173,7 +2173,7 @@ async function lowOpenListenersSheet(){
   document.body.classList.add("low-listeners-sheet-open");
   list.innerHTML='<p>Dinleyiciler yükleniyor…</p>';
   const {data:rows,error}=await client.from("room_participants")
-    .select("user_id,role,seat_index,profiles(id,username,display_name,bio,avatar_url,gender,birthday,country,city,nationality,height,weight,last_seen_at,vip_level)")
+    .select("user_id,role,seat_index,profiles(id,username,display_name,bio,avatar_url,gender,birthday,country,city,last_seen_at,vip_level)")
     .eq("room_id",lowActiveAudioRoomId).is("left_at",null).order("joined_at");
   if(error){list.innerHTML='<p>Dinleyiciler şu anda yüklenemedi.</p>';console.warn("Dinleyici listesi:",error.message);return;}
   const listeners=(rows||[]).filter(x=>!x.seat_index&&x.role==="listener");
