@@ -4710,18 +4710,18 @@ document.addEventListener("DOMContentLoaded",()=>{setTimeout(()=>{lowInitNotific
 (function(){
  if(window.lowRoomActionOutsideDismissInstalled)return;
  window.lowRoomActionOutsideDismissInstalled=true;
- function dismissOnOutsideTap(event){
+ document.addEventListener("pointerdown",function(event){
   const sheet=document.getElementById("lowRoomActionSheet");
   if(!sheet||sheet.hidden)return;
   const target=event.target;
   const choice=target&&target.closest?target.closest("#lowRoomActionSheet .low-room-icon-only"):null;
   if(choice)return;
-  // Ekranın neresine dokunulursa dokunulsun yalnızca seçenek menüsünü kapat.
-  // Oda sayfasına yönlendirme veya odadan çıkış yapılmaz.
+  // Herhangi bir boş alana veya oda ekranına dokunulunca sadece menüyü kapat.
+  // Alttaki kontrole tıklama aktarılmaz; kullanıcı aynı odada kalır.
+  event.preventDefault();
+  event.stopImmediatePropagation();
   if(typeof lowCloseRoomActionSheet==="function")lowCloseRoomActionSheet();
- }
- document.addEventListener("pointerdown",dismissOnOutsideTap,true);
- document.addEventListener("touchstart",dismissOnOutsideTap,{capture:true,passive:true});
+ },true);
 })();
 </script>
 </body></html>
