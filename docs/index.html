@@ -4970,3 +4970,15 @@ body.low-room-member-profile-open{overflow:hidden}
 #profile.low-room-member-profile-sheet .profile-card{margin:0!important}
 @keyframes lowMemberProfileRise{from{transform:translateY(35px);opacity:.6}to{transform:translateY(0);opacity:1}}
 </style>
+<style id="low-room-actions-never-merge-fix">
+@keyframes lowRoomMinimizeVertical{
+ 0%{opacity:0;transform:translate(-50%,-95vh) scale(.5)}
+ 65%{opacity:1;transform:translate(-50%,calc(-50% - 65px)) scale(1.08)}
+ 100%{opacity:1;transform:translate(-50%,calc(-50% - 82px)) scale(1)}
+}
+@keyframes lowRoomExitVertical{
+ 0%{opacity:0;transform:translate(-50%,95vh) scale(.5)}
+ 65%{opacity:1;transform:translate(-50%,calc(-50% + 65px)) scale(1.08)}
+ 100%{opacity:1;transform:translate(-50%,calc(-50% + 82px)) scale(1)}
+}
+</style>
