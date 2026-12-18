@@ -3978,7 +3978,15 @@ client.auth.onAuthStateChange((event, session) => {
 });
 client.auth.getSession().then(({ data, error }) => {
   if (error) showMessage("Oturum kontrolü başarısız: " + error.message, true);
-  if (data?.session?.user) showProfile(data.session.user);
+  if (data?.session?.user) {
+    // Her yeni uygulama açılışında önce ana sayfayı göster; önceki oturumdan
+    // kalan oda/ekran bilgisini açılış rotası olarak kullanma.
+    try {
+      localStorage.setItem("low_last_route", "home");
+      history.replaceState({lowRoute:"home",lowMemberId:null,lowReturnRoute:null}, "", location.pathname + location.search);
+    } catch (_) {}
+    showProfile(data.session.user);
+  }
 });
 </script><!-- Pages redeploy after artifact retry -->
 
