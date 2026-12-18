@@ -4258,7 +4258,6 @@ document.addEventListener("DOMContentLoaded",()=>{setTimeout(()=>{lowInitNotific
     const r=dock.getBoundingClientRect();startLeft=r.left;startTop=r.top;
     tile.classList.add("low-dragging");
     try{tile.setPointerCapture(pointerId);}catch(err){}
-    e.preventDefault();
   });
   tile.addEventListener("pointermove",function(e){
     if(!active||e.pointerId!==pointerId)return;
@@ -4269,12 +4268,11 @@ document.addEventListener("DOMContentLoaded",()=>{setTimeout(()=>{lowInitNotific
   function finish(e){
     if(!active||e.pointerId!==pointerId)return;
     active=false;tile.classList.remove("low-dragging");
-    if(moved){const r=dock.getBoundingClientRect();apply(r.left,r.top,true);tile.dataset.dragged="1";setTimeout(()=>{delete tile.dataset.dragged;},350);}
+    if(moved){const r=dock.getBoundingClientRect();apply(r.left,r.top,true);}else{lowRestoreAudioRoom();}
     pointerId=null;
   }
   tile.addEventListener("pointerup",finish);
   tile.addEventListener("pointercancel",finish);
-  tile.addEventListener("click",function(e){if(tile.dataset.dragged==="1"){e.preventDefault();e.stopImmediatePropagation();}},true);
   window.addEventListener("resize",function(){if(!dock.hidden){const r=dock.getBoundingClientRect();apply(r.left,r.top,true);}});
   restorePosition();
 })();
