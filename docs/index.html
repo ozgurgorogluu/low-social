@@ -1417,7 +1417,11 @@ async function showProfile(user) {
   // Böylece yenilemede gecikmeli showProfile işlemleri açık üye profilini ezmez.
   let savedRoute = "home";
   try { savedRoute = history.state?.lowRoute || localStorage.getItem("low_last_route") || "home"; } catch (_) {}
+  // Sesli oda oturumu uygulama yeniden açıldığında otomatik geri yüklenmez.
+  // Kullanıcı ana ekrana/Keşfet'e gelir; odaya yalnızca kendisi dokunarak girer.
+  if (savedRoute === "lowAudioRoomPage") savedRoute = "home";
   if (!["discover","rooms","messages","me","friends","profile","home","editPage","following","followers","favorites"].includes(savedRoute)) savedRoute = "home";
+  try { localStorage.setItem("low_last_route", savedRoute); } catch (_) {}
   const savedMemberId = history.state?.lowMemberId || null;
   if (!history.state?.lowRoute) history.replaceState({lowRoute:savedRoute,lowMemberId:null}, "", location.href);
   if (savedMemberId) await openMemberProfile(savedMemberId,{fromHistory:true,returnRoute:history.state?.lowReturnRoute});
