@@ -5001,38 +5001,53 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
   }
   const roomWordEmoji={kitap:"📖",kitabı:"📖",kitaplar:"📚",kahve:"☕",çay:"🍵", yemek:"🍽️", yemekler:"🍽️", aşk:"❤️", sevgi:"❤️", kalp:"❤️", müzik:"🎵", şarkı:"🎶", araba:"🚗", kedi:"🐱", köpek:"🐶", güneş:"☀️", yağmur:"🌧️", ev:"🏠", okul:"🏫", futbol:"⚽", mutluluk:"😊", gülmek:"😂", ağlamak:"😭", teşekkür:"🙏"};
   function roomPredictions(){
-    const value=activeField&&activeField.id==="lowRoomChatInput"?activeField.value||"":"";
-    const before=value.slice(0,activeField?.selectionStart??value.length);
-    const match=before.match(/[\p{L}]+$/u);
+    const field=activeField;
+    const value=field&&field.id==="lowRoomChatInput"?field.value||"":"";
+    const cursor=field&&typeof field.selectionStart==="number"?field.selectionStart:value.length;
+    const before=value.slice(0,cursor);
+    const match=before.match(/[\\p{L}]+$/u);
     const token=match?match[0].toLocaleLowerCase("tr-TR"):"";
-    const exact=roomWordEmoji[token]||"";
-    let words=[];
-    if(token.length===1){
-      const first={s:["sen","seni","siz"],k:["ki","kitap","kime"],m:["merhaba","mı","mutlu"],n:["nasılsın","ne","neden"],a:["aşkım","aynen","ama"],b:["ben","bende","belki"],y:["ya","yok","yani"],i:["iyi","isterim","inşallah"],o:["olur","of","onu"],g:["güzel","gel","görüşürüz"]};
-      words=first[token]||[token,token+"a",token+"e"];
-    }else if(token.length){
-      const known={
-        ki:["kitap","kitabı","kitapta"],kit:["kitap","kitabı","kitaplar"],kita:["kitap","kitabı","kitaplar"],kitap:["kitap","kitabı","kitapta"],
-        me:["merhaba","mesaj","merak"],mer:["merhaba","merak","merak ettim"],
-        nas:["nasılsın","nasıl","nası"],nası:["nasılsın","nasıl","nası"],
-        se:["sen","seni","seviyorum"],sen:["sen","seni","senin"],seni:["seni","senin","senle"],
-        sa:["sana","sadece","sabah"],ne:["ne","neden","nerede"],iyi:["iyi","iyiyim","iyiki"],
-        ta:["tamam","tabii","tabi"],tam:["tamam","tamamen","tam"],gü:["güzel","güldüm","günaydın"]
-      };
-      const dictionary=[
-        "sen","seni","senin","senle","seviyorum","sevgilim","selam","selamlar",
-        "sana","sadece","sabah","sağol","sağlık","nasılsın","nasıl","neden","nerede",
-        "merhaba","mesaj","merak","mutlu","müsait","kitap","kitabı","kitapta","kitaplar",
-        "kahve","kahveni","çay","aşk","aşkım","aynen","ama","ben","bende","belki",
-        "iyi","iyiyim","iyisin","inşallah","olur","of","onu","güzel","güldüm","günaydın",
-        "tamam","tabii","tabi","teşekkürler"," görüşürüz"
-      ];
-      words=known[token]||dictionary.filter(word=>word.startsWith(token)).slice(0,3);
-    }
-    // Suggestions are always complete words, never just the remaining letters.
-    const candidates=words.filter(word=>word&&word!==token);
-    const emoji=exact||candidates.map(word=>roomWordEmoji[word]).find(Boolean)||"";
-    const suggestions=[candidates[0]||"",candidates[1]||"",emoji||candidates[2]||""];
+    const byPrefix={
+      s:["sen","seni","siz","senin","senle","seviyorum","selam","sevgilim"],
+      se:["sen","seni","seviyorum","sevgilim","selam"],
+      sen:["seni","senin","senle"],
+      s: ["sen","seni","siz"],
+      k:["ki","kitap","kime"],
+      ki:["kitap","kitabı","kitapta"],
+      kit:["kitap","kitabı","kitaplar"],
+      kita:["kitap","kitabı","kitaplar"],
+      m:["merhaba","mesaj","merak"],
+      me:["merhaba","mesaj","merak"],
+      mer:["merhaba","merak","merak ettim"],
+      n:["nasılsın","ne","neden"],
+      na:["nasılsın","nasıl","naber"],
+      nas:["nasılsın","nasıl","nasıl yani"],
+      nası:["nasılsın","nasıl","nası"],
+      a:["aşkım","aynen","ama"],
+      b:["ben","bende","belki"],
+      y:["ya","yok","yani"],
+      i:["iyi","iyiyim","inşallah"],
+      o:["olur","of","onu"],
+      g:["güzel","gel","görüşürüz"],
+      sa:["sana","sadece","sabah"],
+      ne:["ne","neden","nerede"],
+      iyi:["iyiyim","iyisin","iyilik"],
+      ta:["tamam","tabii","tabi"],
+      tam:["tamam","tamamen","tamamdır"],
+      gü:["güzel","güldüm","günaydın"]
+    };
+    const dictionary=[
+      "sen","seni","siz","senin","senle","seviyorum","sevgilim","selam","selamlar",
+      "sana","sadece","sabah","sağol","sağlık","nasılsın","nasıl","naber","neden","nerede",
+      "merhaba","mesaj","merak","mutlu","müsait","kitap","kitabı","kitapta","kitaplar",
+      "kahve","kahveni","çay","aşk","aşkım","aynen","ama","ben","bende","belki",
+      "iyi","iyiyim","iyisin","inşallah","olur","of","onu","güzel","güldüm","günaydın",
+      "tamam","tabii","tabi","teşekkürler","görüşürüz"
+    ];
+    let words=token?(byPrefix[token]||dictionary.filter(word=>word.startsWith(token)).slice(0,3)):[];
+    words=words.filter((word,index)=>word&&word!==token&&words.indexOf(word)===index);
+    const emoji=roomWordEmoji[token]||words.map(word=>roomWordEmoji[word]).find(Boolean)||"";
+    const suggestions=[words[0]||"",words[1]||"",emoji||words[2]||""];
     return {suggestions,token};
   }
   function applyRoomSuggestion(value){
