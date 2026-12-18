@@ -2242,7 +2242,8 @@ async function lowSendRoomMessage(event){
   if(error){showMessage("Mesaj gönderilemedi: "+error.message,true);return;}
   input.value="";
   lowAppendRoomMessage(data);
-  input.focus();
+  // Mesaj gönderiminden sonra input'u tekrar focus etme:
+  // iOS Safari focus nedeniyle sabit oda ekranını yukarı kaydırabiliyor.
 }
 function lowRenderAudioMembers(){
   const room=lowAudioRoomInstance;if(!room)return;
@@ -4554,6 +4555,18 @@ document.addEventListener("DOMContentLoaded",()=>{setTimeout(()=>{lowInitNotific
  #lowAudioRoomPage .low-audio-seats{gap:4px 4px!important;padding:5px 3px!important}
  #lowAudioRoomPage .low-audio-listeners{margin:2px 0 4px!important;padding:3px 6px!important}
 }
+</style>
+
+
+<style id="low-audio-chat-no-page-jump">
+#lowAudioRoomPage{overflow:hidden!important;overscroll-behavior:none!important;overflow-anchor:none!important}
+#lowAudioRoomPage .low-room-chat{overflow:hidden!important;overscroll-behavior:contain!important;overflow-anchor:none!important}
+#lowAudioRoomPage .low-room-chat-messages{
+ min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;
+ overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;
+ overflow-anchor:none!important;touch-action:pan-y!important;
+}
+#lowAudioRoomPage .low-room-chat-compose{flex-shrink:0!important}
 </style>
 
 </body></html>
