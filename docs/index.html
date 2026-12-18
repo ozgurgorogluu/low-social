@@ -5256,11 +5256,13 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
   window.lowOpenCustomRoomKeyboard=()=>{const f=document.getElementById("lowRoomChatInput");if(f)open(f);};
   window.lowOpenCustomKeyboard=open;
   window.lowCloseCustomRoomKeyboard=close;
+  let lowSuppressRoomTapUntilClick=false;
   function blockRoomBackgroundTap(event){
     if(!document.body.classList.contains("low-room-custom-keyboard-open"))return false;
     const target=event.target;
     if(target&&target.closest&&target.closest("#lowRoomCustomKeyboard,.low-room-chat-compose"))return false;
-    /* Oda alanına dokununca klavyeyi kapat; aynı dokunuş koltuk veya başka kontrolü tetiklemesin. */
+    /* Klavyeyi kapatırken oluşan aynı dokunuşun koltuk seçimine ulaşmasını da engelle. */
+    lowSuppressRoomTapUntilClick=true;
     close();
     event.preventDefault();
     event.stopPropagation();
@@ -5268,16 +5270,24 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
     return true;
   }
   document.addEventListener("pointerdown",event=>{
+    if(lowSuppressRoomTapUntilClick){event.preventDefault();event.stopPropagation();if(event.stopImmediatePropagation)event.stopImmediatePropagation();return;}
     if(blockRoomBackgroundTap(event))return;
     if(activate(event))return;
     const tappedField=findField(event.target);
     if(tappedField&&tappedField===activeField)return;
   },true);
   document.addEventListener("touchstart",event=>{
+    if(lowSuppressRoomTapUntilClick){event.preventDefault();event.stopPropagation();if(event.stopImmediatePropagation)event.stopImmediatePropagation();return;}
     if(blockRoomBackgroundTap(event))return;
     activate(event);
   },{capture:true,passive:false});
-  document.addEventListener("click",event=>{activate(event);},{capture:true});
+  document.addEventListener("click",event=>{
+    if(!lowSuppressRoomTapUntilClick)return;
+    lowSuppressRoomTapUntilClick=false;
+    event.preventDefault();
+    event.stopPropagation();
+    if(event.stopImmediatePropagation)event.stopImmediatePropagation();
+  },true);
   document.addEventListener("focusin",event=>{if(eligible(event.target))open(event.target);},true);
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&document.body.classList.contains("low-room-custom-keyboard-open")){event.preventDefault();close();}});
   function protect(scope){
