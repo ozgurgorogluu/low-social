@@ -5298,10 +5298,15 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
   window.lowCloseCustomRoomKeyboard=close;
   /* Klavye açıkken klavye DIŞINDA ekranda nereye dokunulursa dokunulsun
      dokunmayı oda/koltuk/mesaj kontrollerine geçirmeden klavyeyi kapat ve kilidi kaldır. */
+  /* Klavye dışındaki ilk dokunuş yalnızca klavyeyi kapatır.
+     Pointerdown'da kapanıştan sonra tarayıcının ürettiği click de ayrıca yutulur;
+     böylece alttaki koltuk veya başka bir kontrol aynı dokunuşla çalışmaz. */
+  let swallowDismissClick=false;
   document.addEventListener("pointerdown",event=>{
     const keyboard=document.getElementById("lowRoomCustomKeyboard");
     if(document.body.classList.contains("low-room-custom-keyboard-open") &&
        !(keyboard && (event.target===keyboard || keyboard.contains(event.target)))){
+      swallowDismissClick=true;
       event.preventDefault();
       event.stopPropagation();
       if(event.stopImmediatePropagation)event.stopImmediatePropagation();
@@ -5311,6 +5316,13 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
     if(activate(event))return;
     const tappedField=findField(event.target);
     if(tappedField&&tappedField===activeField)return;
+  },true);
+  document.addEventListener("click",event=>{
+    if(!swallowDismissClick)return;
+    swallowDismissClick=false;
+    event.preventDefault();
+    event.stopPropagation();
+    if(event.stopImmediatePropagation)event.stopImmediatePropagation();
   },true);
   document.addEventListener("focusin",event=>{if(eligible(event.target))open(event.target);},true);
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&document.body.classList.contains("low-room-custom-keyboard-open")){event.preventDefault();close();}});
