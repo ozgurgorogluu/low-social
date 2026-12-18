@@ -5005,7 +5005,7 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
     const value=field&&field.id==="lowRoomChatInput"?field.value||"":"";
     const cursor=field&&typeof field.selectionStart==="number"?field.selectionStart:value.length;
     const before=value.slice(0,cursor);
-    const match=before.match(/[\\p{L}]+$/u);
+    const match=before.match(/[\p{L}]+$/u);
     const token=match?match[0].toLocaleLowerCase("tr-TR"):"";
     const dictionary=[
       "acaba","açık","açıkça","adım","affet","akşam","al","allah","ama","anladım","anne","araba","arkadaş","artık","asla","aşk","aşkım","aynen",
@@ -5207,6 +5207,7 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
     if(key==="☺"){showEmojiPicker();return;}
     let value=key==="space"?" ":key;
     insertAtCursor(field,value,key==="⌫");
+    if(field.id==="lowRoomChatInput"&&!numeric)render();
     if(!numeric&&shifted&&!capsLock&&/^[a-zçğıöşü]$/i.test(value)){shifted=false;render();}
   }
   function findField(target){return target&&target.closest?target.closest("input,textarea"):null;}
