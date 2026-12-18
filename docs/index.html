@@ -6,7 +6,7 @@
 <script>
 /* Her yeni LOW uygulama açılışında başlangıç rotası daima ana sayfadır. */
 window.lowUserNavigatedThisLaunch = false;
-window.lowHomeLaunch = new URLSearchParams(location.search).get("home") === "1";
+window.lowHomeLaunch = new URLSearchParams(location.search).get("home") === "1" || new URLSearchParams(location.search).get("login") === "1";
 (function(){
   try {
     history.replaceState({lowRoute:"home",lowMemberId:null,lowReturnRoute:null}, "", location.pathname + location.search);
@@ -4005,9 +4005,13 @@ client.auth.onAuthStateChange((event, session) => {
 });
 client.auth.getSession().then(({ data, error }) => {
   if (error) showMessage("Oturum kontrolü başarısız: " + error.message, true);
+  // iPhone ana ekran simgesi login=1 / home=1 ile açıldıysa,
+  // kayıtlı oturum olsa bile uygulamanın ilk giriş ekranını göster.
+  if (window.lowHomeLaunch) {
+    showAuth();
+    return;
+  }
   if (data?.session?.user) {
-    // Her yeni uygulama açılışında önce ana sayfayı göster; önceki oturumdan
-    // kalan oda/ekran bilgisini açılış rotası olarak kullanma.
     try {
       localStorage.setItem("low_last_route", "home");
       history.replaceState({lowRoute:"home",lowMemberId:null,lowReturnRoute:null}, "", location.pathname + location.search);
