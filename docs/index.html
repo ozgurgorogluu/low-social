@@ -5039,7 +5039,7 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
   function open(field){
     if(!eligible(field))return;
     activeField=field;
-    field.setAttribute("readonly","readonly");
+    field.removeAttribute("readonly");
     field.setAttribute("inputmode","none");
     field.setAttribute("data-low-custom-keyboard","true");
     render();
@@ -5050,7 +5050,7 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
   }
   function close(){
     document.body.classList.remove("low-room-custom-keyboard-open");
-    if(activeField){activeField.setAttribute("readonly","readonly");activeField.setAttribute("inputmode","none");activeField=null;}
+    if(activeField){activeField.removeAttribute("readonly");activeField.setAttribute("inputmode","none");activeField=null;}
   }
   function insertAtCursor(field,value,isBackspace){
     const current=field.value||"";
