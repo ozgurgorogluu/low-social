@@ -5003,7 +5003,7 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
   function roomPredictions(){
     const value=activeField&&activeField.id==="lowRoomChatInput"?activeField.value||"":"";
     const before=value.slice(0,activeField?.selectionStart??value.length);
-    const match=before.match(/[\\p{L}]+$/u);
+    const match=before.match(/[\p{L}]+$/u);
     const token=match?match[0].toLocaleLowerCase("tr-TR"):"";
     const exact=roomWordEmoji[token]||"";
     let words=[];
@@ -5012,7 +5012,7 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
       words=first[token]||[token,token+"a",token+"e"];
     }else if(token.length){
       const known={
-        ki:["kitap","kitabı","kitapta"],kit:["kitap","kitabı","kitaplar"],kitap:["kitap","kitabı","kitapta"],
+        ki:["kitap","kitabı","kitapta"],kit:["kitap","kitabı","kitaplar"],kita:["kitap","kitabı","kitaplar"],kitap:["kitap","kitabı","kitapta"],
         me:["merhaba","mesaj","merak"],mer:["merhaba","merak","merak ettim"],
         nas:["nasılsın","nasıl","nası"],nası:["nasılsın","nasıl","nası"],
         se:["sen","seni","seviyorum"],sen:["sen","seni","senin"],seni:["seni","senin","senle"],
@@ -5028,11 +5028,11 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
   }
   function applyRoomSuggestion(value){
     const field=activeField;if(!field)return;
-    if(/^\\p{Extended_Pictographic}/u.test(value)){
+    if(/^\p{Extended_Pictographic}/u.test(value)){
       insertAtCursor(field,value,false);render();return;
     }
     const current=field.value||"",cursor=field.selectionStart??current.length;
-    const before=current.slice(0,cursor),match=before.match(/[\\p{L}]+$/u);
+    const before=current.slice(0,cursor),match=before.match(/[\p{L}]+$/u);
     if(!match){insertAtCursor(field,value,false);render();return;}
     const start=cursor-match[0].length,end=field.selectionEnd??cursor;
     const next=current.slice(0,start)+value+current.slice(end),pos=start+value.length;
@@ -5047,7 +5047,7 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
       const bar=document.createElement("div");bar.className="low-kb-prediction-bar";
       roomPredictions().suggestions.forEach((word,index)=>{
         const cell=document.createElement("button");cell.type="button";cell.className="low-kb-prediction-cell";cell.textContent=word;
-        if(index===2&&/^\\p{Extended_Pictographic}/u.test(word))cell.classList.add("emoji-suggestion");
+        if(index===2&&/^\p{Extended_Pictographic}/u.test(word))cell.classList.add("emoji-suggestion");
         cell.addEventListener("pointerdown",event=>{event.preventDefault();event.stopPropagation();if(word)applyRoomSuggestion(word);},{passive:false});
         bar.appendChild(cell);
       });
