@@ -4705,6 +4705,21 @@ document.addEventListener("DOMContentLoaded",()=>{setTimeout(()=>{lowInitNotific
 #lowAudioRoomPage #lowRoomActionSheet{cursor:pointer!important}
 #lowAudioRoomPage #lowRoomActionSheet .low-room-icon-stage{cursor:default!important}
 </style>
+
+<script id="low-room-action-outside-dismiss">
+(function(){
+ if(window.lowRoomActionOutsideDismissInstalled)return;
+ window.lowRoomActionOutsideDismissInstalled=true;
+ document.addEventListener("click",function(event){
+  const sheet=document.getElementById("lowRoomActionSheet");
+  if(!sheet||sheet.hidden)return;
+  const choice=event.target&&event.target.closest?event.target.closest("#lowRoomActionSheet .low-room-icon-only"):null;
+  if(choice)return;
+  // Simge veya yazı seçilmediyse yalnızca seçenekleri kapat; sesli oda açık kalır.
+  lowCloseRoomActionSheet();
+ },true);
+})();
+</script>
 </body></html>
 <!-- Route persistence deployment refresh -->
 
