@@ -5246,3 +5246,20 @@ body.low-room-member-profile-open{overflow:hidden}
 #lowAudioRoomPage .low-room-chat-compose input{min-width:0!important;color:#f4fff9!important}
 #lowAudioRoomPage .low-room-chat-compose input::placeholder{color:#9bb6aa!important}
 </style>
+
+<style>
+/* LOW ROOM HEADER POLISH */
+#lowAudioRoomPage .low-audio-room-top{align-items:center;gap:12px;padding:8px 2px 14px;margin:0 0 14px;border-bottom:1px solid rgba(180,145,220,.13)}
+#lowAudioRoomPage .low-audio-room-identity{min-width:0;flex:1;display:flex;align-items:center;gap:11px;padding:0;border:0;background:transparent;color:inherit;text-align:left}
+#lowAudioRoomPage #lowAudioRoomImage,#lowAudioRoomPage #lowAudioRoomImageFallback{width:48px;height:48px;flex:0 0 48px;border-radius:16px;object-fit:cover;display:grid;place-items:center;background:linear-gradient(145deg,#59377a,#21172f);border:1px solid rgba(205,164,255,.3);box-shadow:0 5px 18px #0004}
+#lowAudioRoomPage .low-audio-room-title-wrap{min-width:0;display:flex;flex-direction:column;gap:5px}
+#lowAudioRoomPage .low-audio-room-name-line{display:flex;align-items:center;gap:7px;min-width:0}
+#lowAudioRoomPage #lowAudioRoomTitle{font-size:15px;font-weight:850;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(58vw,260px)}
+#lowAudioRoomPage #lowAudioRoomId{width:max-content;max-width:100%;padding:3px 8px;border-radius:20px;background:rgba(148,105,190,.13);border:1px solid rgba(190,150,230,.15);color:#cbb8df;font-size:9px;letter-spacing:.25px}
+#lowAudioRoomPage .low-audio-room-level-badge{width:19px;height:19px;flex:0 0 19px;border-radius:7px;display:grid;place-items:center;background:linear-gradient(145deg,#f0c978,#a66b27);color:#281a0c;font-size:11px;box-shadow:0 2px 9px #d99b3b44}
+#lowAudioRoomPage .low-audio-room-header-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+#lowAudioRoomPage .low-audio-room-info{width:40px;height:40px;border-radius:13px;background:rgba(119,80,153,.17);border:1px solid rgba(190,150,230,.2);display:grid;place-items:center}
+#lowAudioRoomPage .low-audio-room-info svg{width:22px;height:22px}
+#lowAudioRoomPage .low-audio-room-power{width:40px;height:40px;flex-basis:40px;border-radius:13px}
+@media(max-width:360px){#lowAudioRoomPage #lowAudioRoomTitle{max-width:43vw}#lowAudioRoomPage .low-audio-room-header-actions{gap:5px}}
+</style>
