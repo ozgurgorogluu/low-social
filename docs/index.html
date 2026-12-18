@@ -5063,6 +5063,15 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
   }
   function render(){
     const kb=ensure();kb.innerHTML="";
+    if(activeField&&activeField.id==="lowRoomChatInput"){
+      const entry=document.createElement("div");
+      entry.className="low-kb-compose-entry";
+      entry.setAttribute("role","textbox");
+      entry.setAttribute("aria-label","Bir şey söyle");
+      entry.textContent=(activeField.value||"").trim()||"Bir şey söyle";
+      entry.addEventListener("pointerdown",event=>{event.preventDefault();event.stopPropagation();try{activeField.focus({preventScroll:true});}catch(_){activeField.focus();}});
+      kb.appendChild(entry);
+    }
     if(activeField&&activeField.id==="lowRoomChatInput"&&!numeric){
       const bar=document.createElement("div");bar.className="low-kb-prediction-bar";
       roomPredictions().suggestions.forEach((word,index)=>{
@@ -5124,7 +5133,7 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
     field.setAttribute("inputmode","none");
     field.setAttribute("data-low-custom-keyboard","true");
     render();
-    document.body.classList.add("low-room-compose-expanded");
+    document.body.classList.remove("low-room-compose-expanded");
     document.body.classList.add("low-room-custom-keyboard-open");
     watchKeyboardSize();
     requestAnimationFrame(syncRoomComposerPosition);
@@ -6840,4 +6849,22 @@ body.low-audio-room-open.low-room-custom-keyboard-open #lowAudioRoomPage .low-ro
 }
 #lowRoomCustomKeyboard .low-kb-prediction-cell:last-child{border-right:0!important}
 #lowRoomCustomKeyboard .low-kb-prediction-cell.emoji-suggestion{font-size:21px!important}
+</style>
+
+<style id="low-room-keyboard-separate-compose-entry">
+/* Eski mesaj kutusu yerinde kalır; yazma alanı klavyenin üstünde gösterilir. */
+body.low-audio-room-open.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{
+  position:relative!important;inset:auto!important;left:auto!important;right:auto!important;bottom:auto!important;
+  width:48%!important;max-width:48%!important;height:44px!important;min-height:44px!important;
+  margin-left:0!important;margin-right:auto!important;transform:none!important;
+}
+body.low-audio-room-open.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose #lowRoomChatInput{
+  color:transparent!important;-webkit-text-fill-color:transparent!important;caret-color:transparent!important;
+}
+#lowRoomCustomKeyboard .low-kb-compose-entry{
+  display:flex;align-items:center;box-sizing:border-box;width:calc(100% - 12px);min-height:43px;
+  margin:0 auto 5px;padding:0 15px;border:1px solid rgba(210,233,223,.2);border-radius:13px;
+  background:rgba(27,42,39,.98);color:#fff;font-size:16px;font-weight:500;text-align:left;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 8px rgba(0,0,0,.18);
+}
 </style>
