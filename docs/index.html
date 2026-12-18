@@ -4960,9 +4960,13 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
     if(el.tagName!=="INPUT")return false;
     return /^(text|search|email|url|tel|password|number)$/i.test(el.type||"text");
   };
-  const rows=()=>{const actionKey=activeField&&activeField.id==="lowRoomChatInput"?"Gönder":"done";return numeric
-    ? [["1","2","3","4","5","6","7","8","9","0"],["@","#","₺","&","-","+","(",")","/","*"],["?123",",",".","'","!","⌫"],["ABC","space",".",actionKey]]
-    : [["q","w","e","r","t","y","u","ı","o","p","ğ","ü"],["a","s","d","f","g","h","j","k","l","ş","i"],["⇧","z","x","c","v","b","n","m","ö","⌫"],["?123",",","space",".",actionKey]];};
+  const rows=()=>{
+    const actionKey=activeField&&activeField.id==="lowRoomChatInput"?"Gönder":"done";
+    if(numeric)return [["1","2","3","4","5","6","7","8","9","0"],["@","#","₺","&","-","+","(",")","/","*"],["?123",",",".","'","!","⌫"],["ABC","space",".",actionKey]];
+    const letters=[["q","w","e","r","t","y","u","ı","o","p","ğ","ü"],["a","s","d","f","g","h","j","k","l","ş","i"],["z","x","c","v","b","n","m","ö"]];
+    const shown=letters.map(row=>row.map(letter=>shifted?letter.toLocaleUpperCase("tr-TR"):letter));
+    return [[...shown[0]],[...shown[1]],["⇧",...shown[2],"⌫"],["?123",",","space",".",actionKey]];
+  };
   function ensure(){
     let kb=document.getElementById("lowRoomCustomKeyboard");
     if(!kb){kb=document.createElement("div");kb.id="lowRoomCustomKeyboard";kb.setAttribute("role","group");kb.setAttribute("aria-label","LOW klavyesi");document.body.appendChild(kb);}
@@ -4977,8 +4981,9 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
         if(["⇧","⌫","?123","ABC","done","Gönder","space","☺"].includes(key))button.classList.add("low-kb-special");
         if(key==="space")button.classList.add("low-kb-space");
         if(key==="done"||key==="Gönder")button.classList.add("low-kb-done");
-        button.textContent=key==="space"?"Boşluk":key==="done"?"Tamam":(shifted&&!numeric&&key.length===1?key.toLocaleUpperCase("tr-TR"):key);
-        if(key==="⇧"&&shifted)button.classList.add("low-kb-shift-active");
+        button.textContent=key==="space"?"Boşluk":key==="done"?"Tamam":key;
+        if(key==="⇧"&&shifted){button.classList.add("low-kb-shift-active");button.setAttribute("aria-pressed","true");}
+        if(key==="⇧")button.setAttribute("aria-label",shifted?"Küçük harfe geç":"Büyük harfe geç");
         button.addEventListener("pointerdown",event=>{event.preventDefault();event.stopPropagation();press(key);},{passive:false});
         line.appendChild(button);
       });
@@ -5093,7 +5098,6 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
     if(key==="ABC"){numeric=false;render();return;}
     if(key==="☺"){showEmojiPicker();return;}
     let value=key==="space"?" ":key;
-    if(shifted&&!numeric&&value.length===1)value=value.toLocaleUpperCase("tr-TR");
     insertAtCursor(field,value,key==="⌫");
   }
   function findField(target){return target&&target.closest?target.closest("input,textarea"):null;}
