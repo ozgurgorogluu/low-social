@@ -4921,25 +4921,25 @@ body.low-audio-room-open .shell{width:100%!important;max-width:none!important;mi
 #lowAudioRoomPage #lowRoomChatInput:focus{caret-color:#ffffff!important;outline:none}
 </style>
 <style id="low-room-keyboard-dismiss-overlay-style">
-/* Klavye açıkken klavyenin üstündeki bütün sayfayı kaplayan dokunma perdesi. */
+/* Perde oda sayfasının içinde kalır: mesajlaşma alanı perdenin üstünde ve okunur olur. */
 #lowRoomKeyboardDismissOverlay{
-  display:none;position:fixed;left:0;right:0;top:0;
+  display:none;position:absolute;left:0;right:0;top:0;
   bottom:var(--low-kb-live-height,300px);
-  z-index:2147483645;
-  background:rgba(0,0,0,.18);
+  z-index:1;
+  background:rgba(0,0,0,.24);
   -webkit-backdrop-filter:blur(.6px);
   backdrop-filter:blur(.6px);
   touch-action:manipulation;
   -webkit-tap-highlight-color:transparent;
 }
 body.low-room-custom-keyboard-open #lowRoomKeyboardDismissOverlay{display:block}
-body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat{
+body.low-room-custom-keyboard-open #lowAudioRoomPage > .low-room-chat{
   position:relative!important;
-  z-index:2147483647!important;
+  z-index:2!important;
 }
-body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-messages{
+body.low-room-custom-keyboard-open #lowAudioRoomPage #lowRoomChatMessages{
   position:relative!important;
-  z-index:2147483647!important;
+  z-index:1!important;
 }
 </style>
 
@@ -5020,7 +5020,8 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
         if(event.stopImmediatePropagation)event.stopImmediatePropagation();
         close();
       },{passive:false});
-      document.body.appendChild(overlay);
+      const roomPage=document.getElementById("lowAudioRoomPage");
+      (roomPage||document.body).appendChild(overlay);
     }
     let kb=document.getElementById("lowRoomCustomKeyboard");
     if(!kb){kb=document.createElement("div");kb.id="lowRoomCustomKeyboard";kb.setAttribute("role","group");kb.setAttribute("aria-label","LOW klavyesi");document.body.appendChild(kb);}
@@ -5318,18 +5319,7 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
 })();
 </script>
 
-<style id="low-room-keyboard-message-content-above-overlay">
-/* Klavye açıkken yalnızca mesajların bulunduğu sohbet alanı gölgelik perdenin üstünde kalır. */
-body.low-audio-room-open.low-room-custom-keyboard-open #lowAudioRoomPage > .low-room-chat{
-  position:fixed!important;
-  z-index:2147483647!important;
-}
-body.low-audio-room-open.low-room-custom-keyboard-open #lowAudioRoomPage #lowRoomChatMessages{
-  position:relative!important;
-  z-index:2147483647!important;
-  isolation:isolate!important;
-}
-</style>
+
 </body></html>
 
 <style id="low-room-composer-no-overlap-final">
