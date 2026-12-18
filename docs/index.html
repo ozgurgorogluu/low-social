@@ -6539,6 +6539,7 @@ body.low-audio-room-open #lowAudioRoomPage > .low-room-chat{
 (function(){
   if(window.__lowRoomMessageCardAlignInstalled) return;
   window.__lowRoomMessageCardAlignInstalled = true;
+  var resizeObserver = new ResizeObserver(function(){ requestAnimationFrame(align); });
   function align(){
     var page=document.getElementById('lowAudioRoomPage');
     if(!page || !document.body.classList.contains('low-audio-room-open')) return;
@@ -6546,6 +6547,10 @@ body.low-audio-room-open #lowAudioRoomPage > .low-room-chat{
     var composer=page.querySelector(':scope > .low-room-chat-compose');
     var card=page.querySelector(':scope > .low-room-chat');
     if(!listeners || !composer || !card) return;
+    resizeObserver.disconnect();
+    resizeObserver.observe(page);
+    resizeObserver.observe(listeners);
+    resizeObserver.observe(composer);
     var lr=listeners.getBoundingClientRect();
     var cr=composer.getBoundingClientRect();
     var vh=window.innerHeight || document.documentElement.clientHeight;
@@ -6556,11 +6561,8 @@ body.low-audio-room-open #lowAudioRoomPage > .low-room-chat{
   document.addEventListener('DOMContentLoaded',schedule);
   window.addEventListener('resize',schedule);
   window.addEventListener('orientationchange',schedule);
-  var bodyObserver=new MutationObserver(schedule);
-  bodyObserver.observe(document.body,{attributes:true,attributeFilter:['class']});
-  var pageObserver=new MutationObserver(schedule);
-  pageObserver.observe(document.body,{childList:true,subtree:true});
-  setInterval(schedule,500);
+  var observer=new MutationObserver(schedule);
+  observer.observe(document.body,{attributes:true,attributeFilter:['class'],childList:true,subtree:true});
   schedule();
 })();
 </script>
