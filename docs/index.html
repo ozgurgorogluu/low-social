@@ -5290,3 +5290,17 @@ body.low-room-member-profile-open{overflow:hidden}
 #lowAudioRoomPage .low-room-chat-compose button{width:43px;height:43px;flex:0 0 43px;display:grid;place-items:center;border:1px solid rgba(218,183,255,.22);background:linear-gradient(145deg,#a66bd2,#70419c);box-shadow:0 4px 13px rgba(120,65,165,.3);font-size:19px;transition:transform .15s,filter .15s}
 #lowAudioRoomPage .low-room-chat-compose button:active{transform:scale(.93);filter:brightness(1.12)}
 </style>
+
+<style>
+/* LOW SPEAKER SEAT FINAL POLISH */
+#lowAudioRoomPage .low-audio-seat-section{margin:16px 0 18px}
+#lowAudioRoomPage .low-audio-seats{padding:16px 9px 17px;gap:14px 7px;border-radius:23px;background:radial-gradient(ellipse at 50% 0%,rgba(77,151,119,.13),transparent 65%),linear-gradient(155deg,#0b1b17,#08120f);border:1px solid rgba(156,213,183,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.025)}
+#lowAudioRoomPage .low-audio-seat{gap:6px;min-height:68px}
+#lowAudioRoomPage .low-audio-seat-circle{width:50px;height:50px;border:1px dashed rgba(151,190,169,.35);background:linear-gradient(145deg,rgba(30,62,49,.55),rgba(13,29,23,.8));color:rgba(174,210,190,.65);font-size:21px;box-shadow:inset 0 1px 5px rgba(0,0,0,.2);transition:transform .18s ease,border-color .18s ease,background .18s ease}
+#lowAudioRoomPage .low-audio-seat:not(.occupied):not(:disabled):active .low-audio-seat-circle{transform:scale(.93);border-style:solid;border-color:#79d8a6;background:#183c2c}
+#lowAudioRoomPage .low-audio-seat.occupied .low-audio-seat-circle{border:2px solid rgba(167,224,193,.55);background:linear-gradient(145deg,#24513d,#10271d);box-shadow:0 3px 12px #0006}
+#lowAudioRoomPage .low-audio-seat-name{max-width:100%;font-size:10px;font-weight:650;letter-spacing:.05px;color:#c7d8cd}
+#lowAudioRoomPage .low-audio-seat.speaking .low-audio-seat-name{color:#8ff0b7}
+#lowAudioRoomPage .low-audio-seat-hint{margin:10px 0 0;color:#92a99a;font-size:10px}
+@media(max-width:360px){#lowAudioRoomPage .low-audio-seat-circle{width:45px;height:45px}#lowAudioRoomPage .low-audio-seats{gap:12px 4px;padding-left:5px;padding-right:5px}}
+</style>
