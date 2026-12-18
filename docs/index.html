@@ -4996,7 +4996,11 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
 #lowRoomCustomKeyboard .low-kb-emoji-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}
 #lowRoomCustomKeyboard .low-kb-emoji-grid button{height:39px;background:#352947;color:#fff;border:0;box-shadow:none;border-radius:8px;font-size:24px;padding:0}
 #lowRoomCustomKeyboard .low-kb-emoji-grid button:active{background:#7555a0;transform:scale(.94)}
-\n#lowAudioRoomPage .low-room-voice-player{display:block;width:min(240px,100%);height:38px;margin:5px 0;color:#fff}\n#lowRoomCustomKeyboard .low-kb-footer-mic{cursor:pointer}\n</style>\n<script id="low-room-custom-keyboard-script">
+
+#lowAudioRoomPage .low-room-voice-player{display:block;width:min(240px,100%);height:38px;margin:5px 0;color:#fff}
+#lowRoomCustomKeyboard .low-kb-footer-mic{cursor:pointer}
+</style>
+<script id="low-room-custom-keyboard-script">
 (function(){
   let shifted=false,numeric=false,activeField=null;
   const eligible=el=>{
