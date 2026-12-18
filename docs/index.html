@@ -5889,52 +5889,53 @@ body.low-room-member-profile-open{overflow:hidden}
 
 
 <style id="low-room-composer-bottom-inside-screen">
-/* 932px ekranda yazma alanı 870–900px bandında: 30px yükseklik, alttan 32px. */
-#lowAudioRoomPage{
+/* Oda açıkken mesaj kutusunu doğrudan telefon ekranına göre konumlandır. */
+body.low-audio-room-open #lowAudioRoomPage{
   position:fixed!important;
   inset:0!important;
   width:100%!important;
   height:100dvh!important;
+  min-height:0!important;
+  max-height:100dvh!important;
   box-sizing:border-box!important;
 }
-#lowAudioRoomPage .low-room-chat-compose{
-  position:absolute!important;
+body.low-audio-room-open #lowAudioRoomPage > .low-room-chat-compose{
+  position:fixed!important;
   top:auto!important;
-  left:0!important;
-  right:0!important;
+  left:10px!important;
+  right:10px!important;
   bottom:32px!important;
   transform:none!important;
-  width:100%!important;
-  max-width:none!important;
+  width:auto!important;
+  max-width:470px!important;
   height:30px!important;
   min-height:30px!important;
-  margin:0!important;
+  max-height:30px!important;
+  margin:0 auto!important;
   padding:2px 8px!important;
   box-sizing:border-box!important;
   display:flex!important;
   align-items:center!important;
   gap:6px!important;
+  border-radius:18px!important;
   z-index:2147483647!important;
 }
-#lowAudioRoomPage .low-room-chat-compose input{
+body.low-audio-room-open #lowAudioRoomPage > .low-room-chat-compose input{
+  display:block!important;
   height:26px!important;
   min-height:0!important;
   padding:0 6px!important;
   font-size:13px!important;
 }
-#lowAudioRoomPage .low-room-chat-compose button{
+body.low-audio-room-open #lowAudioRoomPage > .low-room-chat-compose button{
+  display:grid!important;
   width:26px!important;
   height:26px!important;
+  min-height:26px!important;
   flex:0 0 26px!important;
   font-size:16px!important;
 }
-#lowAudioRoomPage .low-room-compose-pencil{
-  flex:0 0 20px!important;
-  width:20px!important;
-  height:26px!important;
-  font-size:20px!important;
-}
-#lowAudioRoomPage .low-room-chat{
-  padding-bottom:calc(62px + env(safe-area-inset-bottom,0px))!important;
+body.low-audio-room-open #lowAudioRoomPage > .low-room-chat{
+  padding-bottom:62px!important;
 }
 </style>
