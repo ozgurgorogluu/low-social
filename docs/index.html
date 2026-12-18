@@ -5189,4 +5189,40 @@ body.low-room-member-profile-open{overflow:hidden}
 @keyframes lowSeatSpeakingPulse{0%,100%{box-shadow:0 0 0 2px rgba(101,230,168,.16),0 0 0 6px rgba(101,230,168,.06),0 0 16px rgba(69,217,139,.3)!important}50%{box-shadow:0 0 0 3px rgba(101,230,168,.26),0 0 0 8px rgba(101,230,168,.1),0 0 23px rgba(69,217,139,.48)!important}}
 @keyframes lowSeatSpeakingRing{0%{transform:scale(.94);opacity:.8}100%{transform:scale(1.22);opacity:0}}
 @media(prefers-reduced-motion:reduce){#lowAudioRoomPage .low-audio-seat.speaking .low-audio-seat-circle,#lowAudioRoomPage .low-audio-seat.speaking .low-audio-seat-circle:before{animation:none!important}}
+
+/* LOW oda alt kontrol çubuğu */
+#lowAudioRoomPage .low-audio-controls{
+ display:flex!important;align-items:center!important;gap:10px!important;
+ left:14px!important;right:14px!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;
+ padding:8px!important;border-radius:28px!important;
+ background:rgba(10,25,21,.96)!important;border:1px solid rgba(173,226,203,.16)!important;
+ box-shadow:0 12px 34px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.04)!important;
+ backdrop-filter:blur(18px)!important
+}
+#lowAudioRoomPage .low-audio-controls button{
+ min-height:54px!important;display:flex!important;align-items:center!important;justify-content:center!important;
+ gap:9px!important;border:1px solid rgba(193,241,220,.12)!important;border-radius:22px!important;
+ font-size:13px!important;font-weight:800!important;letter-spacing:.1px!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 4px 12px rgba(0,0,0,.2)!important;
+ transition:transform .16s ease,filter .16s ease!important
+}
+#lowAudioRoomPage #lowAudioMicButton{flex:1 1 auto!important;background:linear-gradient(135deg,#27b982,#08765c)!important}
+#lowAudioRoomPage #lowAudioMicButton:before{content:"";width:30px;height:30px;flex:0 0 30px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16);box-shadow:inset 0 1px 2px rgba(255,255,255,.12)}
+#lowAudioRoomPage #lowAudioMicButton:disabled{filter:saturate(.45)!important;opacity:.62!important}
+#lowAudioRoomPage .low-audio-controls .leave{
+ flex:0 0 58px!important;width:58px!important;min-width:58px!important;padding:0!important;
+ font-size:0!important;background:linear-gradient(145deg,#9f354a,#5d1f31)!important;
+ border-color:rgba(255,177,190,.2)!important
+}
+#lowAudioRoomPage .low-audio-controls .leave:before{
+ content:"↗";width:34px;height:34px;display:grid;place-items:center;border-radius:50%;
+ background:rgba(255,255,255,.13);font-size:21px;font-weight:900;transform:rotate(45deg)
+}
+#lowAudioRoomPage .low-audio-controls button:active{transform:scale(.97)!important;filter:brightness(1.12)!important}
+@media(max-width:360px){
+ #lowAudioRoomPage .low-audio-controls{left:9px!important;right:9px!important;gap:7px!important}
+ #lowAudioRoomPage .low-audio-controls button{min-height:50px!important;font-size:12px!important}
+ #lowAudioRoomPage .low-audio-controls .leave{flex-basis:54px!important;width:54px!important;min-width:54px!important}
+}
+@media(prefers-reduced-motion:reduce){#lowAudioRoomPage .low-audio-controls button{transition:none!important}}
 </style>
