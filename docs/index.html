@@ -2227,7 +2227,16 @@ function lowAppendRoomMessage(m){
   const empty=host.querySelector(".low-room-chat-empty");if(empty)empty.remove();
   const row=document.createElement("div");row.className="low-room-chat-message"+(mine?" mine":"");row.dataset.messageId=m.id;
   row.innerHTML=avatar+'<div class="low-room-chat-bubble"><div class="low-room-chat-name">'+lowEscapeRoomText(mine?"Sen":name)+'</div><div class="low-room-chat-text">'+lowEscapeRoomText(m.body)+'</div><div class="low-room-chat-time">'+time+'</div></div>';
-  host.appendChild(row);host.scrollTop=host.scrollHeight;
+  const pageScrollY=window.scrollY||document.documentElement.scrollTop||document.body.scrollTop||0;
+  const pageScrollX=window.scrollX||0;
+  const scrollParents=[];for(let el=host.parentElement;el&&el!==document.body;el=el.parentElement){if(el.scrollTop||el.scrollLeft)scrollParents.push([el,el.scrollTop,el.scrollLeft]);}
+  host.appendChild(row);
+  host.scrollTop=host.scrollHeight;
+  // Yeni mesaj yalnızca sohbet listesini kaydırsın; oda/sayfa konumu sabit kalsın.
+  window.scrollTo(pageScrollX,pageScrollY);
+  document.documentElement.scrollTop=pageScrollY;document.body.scrollTop=pageScrollY;
+  scrollParents.forEach(([el,top,left])=>{el.scrollTop=top;el.scrollLeft=left;});
+  requestAnimationFrame(()=>{window.scrollTo(pageScrollX,pageScrollY);document.documentElement.scrollTop=pageScrollY;document.body.scrollTop=pageScrollY;});
 }
 async function lowSendRoomMessage(event){
   event.preventDefault();
