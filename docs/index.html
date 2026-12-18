@@ -4861,6 +4861,47 @@ body.low-audio-room-open .shell{width:100%!important;max-width:none!important;mi
  #lowAudioRoomPage .low-room-chat-compose{margin-top:4px!important}
 }
 </style>
+
+
+<style id="low-room-keyboard-all-seats-visible">
+/* Klavye açıkken 25 koltuğu kaydırma gerektirmeden ekranda tut. */
+body.low-room-keyboard-open #lowAudioRoomPage .low-audio-seat-section{
+  position:fixed!important;
+  top:calc(6px + env(safe-area-inset-top,0px))!important;
+  left:6px!important;right:6px!important;
+  width:auto!important;max-width:504px!important;
+  height:auto!important;max-height:none!important;
+  margin:0 auto!important;padding:0!important;
+  overflow:visible!important;transform:none!important;
+  z-index:2147482000!important;
+}
+body.low-room-keyboard-open #lowAudioRoomPage .low-audio-seats{
+  display:grid!important;
+  grid-template-columns:repeat(6,minmax(0,1fr))!important;
+  gap:3px 4px!important;
+  padding:5px 4px!important;
+  border-radius:15px!important;
+}
+body.low-room-keyboard-open #lowAudioRoomPage .low-audio-seat{
+  min-height:0!important;height:auto!important;gap:1px!important;
+}
+body.low-room-keyboard-open #lowAudioRoomPage .low-audio-seat-circle{
+  width:clamp(27px,7vw,34px)!important;
+  height:clamp(27px,7vw,34px)!important;
+  flex:0 0 auto!important;font-size:15px!important;
+}
+body.low-room-keyboard-open #lowAudioRoomPage .low-audio-seat-name{
+  font-size:8px!important;line-height:1!important;max-width:100%!important;
+}
+@media(max-height:500px){
+  body.low-room-keyboard-open #lowAudioRoomPage .low-audio-seat-section{top:2px!important}
+  body.low-room-keyboard-open #lowAudioRoomPage .low-audio-seats{gap:1px 3px!important;padding:3px!important}
+  body.low-room-keyboard-open #lowAudioRoomPage .low-audio-seat-circle{
+    width:25px!important;height:25px!important;font-size:13px!important;
+  }
+}
+</style>
+
 </body></html>
 
 <style id="low-room-composer-no-overlap-final">
