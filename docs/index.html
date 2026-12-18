@@ -4577,6 +4577,28 @@ document.addEventListener("DOMContentLoaded",()=>{setTimeout(()=>{lowInitNotific
 }
 #lowAudioRoomPage .low-room-chat-compose{flex-shrink:0!important}
 </style>
+<style id="low-room-chat-fixed-composer">
+/* Mesaj alanı kendi kutusunda kayar; yazma çubuğu altta sabit kalır. */
+#lowAudioRoomPage .low-room-chat{
+  display:flex!important;flex-direction:column!important;
+  flex:1 1 0!important;min-height:0!important;min-width:0!important;
+  height:0!important;max-height:none!important;overflow:hidden!important;
+  box-sizing:border-box!important;
+}
+#lowAudioRoomPage #lowRoomChatMessages{
+  display:flex!important;flex:1 1 0!important;flex-direction:column!important;
+  min-height:0!important;min-width:0!important;height:0!important;
+  max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;
+  overscroll-behavior-y:contain!important;-webkit-overflow-scrolling:touch!important;
+  touch-action:pan-y!important;overflow-anchor:auto!important;
+}
+#lowAudioRoomPage #lowRoomChatMessages>*{flex:0 0 auto!important}
+#lowAudioRoomPage .low-room-chat-compose{
+  display:flex!important;flex:0 0 auto!important;flex-shrink:0!important;
+  position:relative!important;inset:auto!important;margin-top:7px!important;
+}
+</style>
+
 
 </body></html>
 <!-- Route persistence deployment refresh -->
