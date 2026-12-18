@@ -2496,7 +2496,7 @@ function navigate(route,options={}) {
   if (window.lowVisitorsUnreadTimer) { clearInterval(window.lowVisitorsUnreadTimer); window.lowVisitorsUnreadTimer=null; }
   if (route === "me") {
     lowRefreshVisitorsUnread();
-    window.lowVisitorsUnreadTimer=setInterval(()=>{if(document.visibilityState==="visible"&&(history.state||{}).lowRoute==="me")lowRefreshVisitorsUnread();},10000);
+    window.lowVisitorsUnreadTimer=setInterval(()=>{if(document.visibilityState==="visible"&&(history.state||{}).lowRoute==="me")lowRefreshVisitorsUnread();},30000);
   }
   if (route === "rooms") lowLoadRooms();
   if (route === "friends") {
@@ -4977,7 +4977,7 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
     if(!kb){kb=document.createElement("div");kb.id="lowRoomCustomKeyboard";kb.setAttribute("role","group");kb.setAttribute("aria-label","LOW klavyesi");document.body.appendChild(kb);}
     return kb;
   }
-  let previewTimer=null,lastPressAt=0;
+  let previewTimer=null;
   function showKeyPreview(key,button){
     if(!button||key==="space"||key==="⌫"||key==="⇧"||key==="?123"||key==="ABC"||key==="done"||key==="Gönder"||key==="☺")return;
     const kb=ensure(),rect=button.getBoundingClientRect(),kbRect=kb.getBoundingClientRect();
@@ -5002,7 +5002,7 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
         button.textContent=key==="space"?"Boşluk":key==="done"?"Tamam":key;
         if(key==="⇧"&&(shifted||capsLock)){button.classList.add("low-kb-shift-active");button.setAttribute("aria-pressed","true");if(capsLock)button.setAttribute("data-caps-lock","true");}
         if(key==="⇧")button.setAttribute("aria-label",capsLock?"Büyük harf kilidini kapat":shifted?"Büyük harf kilidini aç":"Bir sonraki harfi büyük yap");
-        button.addEventListener("pointerdown",event=>{event.preventDefault();event.stopPropagation();const now=Date.now();if(now-lastPressAt<20)return;lastPressAt=now;showKeyPreview(key,button);press(key);},{passive:false});
+        button.addEventListener("pointerdown",event=>{event.preventDefault();event.stopPropagation();showKeyPreview(key,button);press(key);},{passive:false});
         line.appendChild(button);
       });
       kb.appendChild(line);
