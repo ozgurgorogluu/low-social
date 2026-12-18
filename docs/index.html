@@ -4950,6 +4950,11 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
 #lowRoomCustomKeyboard .low-kb-emoji-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}
 #lowRoomCustomKeyboard .low-kb-emoji-grid button{height:39px;background:#352947;color:#fff;border:0;box-shadow:none;border-radius:8px;font-size:24px;padding:0}
 #lowRoomCustomKeyboard .low-kb-emoji-grid button:active{background:#7555a0;transform:scale(.94)}
+
+#lowRoomCustomKeyboard .low-kb-key-preview{position:absolute;z-index:20;display:none;align-items:center;justify-content:center;width:54px;height:62px;border:1px solid rgba(255,255,255,.34);border-radius:13px;background:linear-gradient(180deg,#fff 0%,#e8e2f2 100%);color:#21152f;font-size:35px;font-weight:650;line-height:1;box-shadow:0 5px 18px rgba(0,0,0,.38);pointer-events:none;transform:translateX(-50%);opacity:0}
+#lowRoomCustomKeyboard .low-kb-key-preview.visible{display:flex;opacity:1;animation:lowKbPreviewIn .09s ease-out}
+@keyframes lowKbPreviewIn{from{transform:translateX(-50%) scale(.86);opacity:.3}to{transform:translateX(-50%) scale(1);opacity:1}}
+#lowRoomCustomKeyboard button{transition:transform .06s ease,background-color .06s ease;touch-action:manipulation}
 </style>
 <script id="low-room-custom-keyboard-script">
 (function(){
@@ -4972,6 +4977,19 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
     if(!kb){kb=document.createElement("div");kb.id="lowRoomCustomKeyboard";kb.setAttribute("role","group");kb.setAttribute("aria-label","LOW klavyesi");document.body.appendChild(kb);}
     return kb;
   }
+  let previewTimer=null,lastPressAt=0;
+  function showKeyPreview(key,button){
+    if(!button||key==="space"||key==="⌫"||key==="⇧"||key==="?123"||key==="ABC"||key==="done"||key==="Gönder"||key==="☺")return;
+    const kb=ensure(),rect=button.getBoundingClientRect(),kbRect=kb.getBoundingClientRect();
+    let preview=kb.querySelector(".low-kb-key-preview");
+    if(!preview){preview=document.createElement("div");preview.className="low-kb-key-preview";kb.appendChild(preview);}
+    preview.textContent=key;
+    preview.style.left=(rect.left+rect.width/2-kbRect.left)+"px";
+    preview.style.bottom=(kbRect.bottom-rect.top+7)+"px";
+    preview.classList.remove("visible");void preview.offsetWidth;preview.classList.add("visible");
+    if(previewTimer)clearTimeout(previewTimer);
+    previewTimer=setTimeout(()=>{preview.classList.remove("visible");previewTimer=null;},2000);
+  }
   function render(){
     const kb=ensure();kb.innerHTML="";
     rows().forEach(row=>{
@@ -4984,7 +5002,7 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
         button.textContent=key==="space"?"Boşluk":key==="done"?"Tamam":key;
         if(key==="⇧"&&(shifted||capsLock)){button.classList.add("low-kb-shift-active");button.setAttribute("aria-pressed","true");if(capsLock)button.setAttribute("data-caps-lock","true");}
         if(key==="⇧")button.setAttribute("aria-label",capsLock?"Büyük harf kilidini kapat":shifted?"Büyük harf kilidini aç":"Bir sonraki harfi büyük yap");
-        button.addEventListener("pointerdown",event=>{event.preventDefault();event.stopPropagation();press(key);},{passive:false});
+        button.addEventListener("pointerdown",event=>{event.preventDefault();event.stopPropagation();const now=Date.now();if(now-lastPressAt<55)return;lastPressAt=now;showKeyPreview(key,button);press(key);},{passive:false});
         line.appendChild(button);
       });
       kb.appendChild(line);
