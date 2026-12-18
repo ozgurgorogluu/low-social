@@ -4933,6 +4933,12 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
 #lowRoomCustomKeyboard .low-kb-footer-mic{font-size:22px;background:linear-gradient(180deg,#a879f0 0%,#7441bc 100%)}
 @media(min-width:600px){#lowRoomCustomKeyboard{padding-left:max(7px,calc((100vw - 680px)/2));padding-right:max(7px,calc((100vw - 680px)/2))}}
 
+#lowRoomCustomKeyboard.emoji-mode .low-kb-row{display:none}
+#lowRoomCustomKeyboard .low-kb-category-strip{display:flex;gap:7px;overflow-x:auto;white-space:nowrap;padding:5px 2px 10px;scrollbar-width:none;position:sticky;top:0;background:#211b32;z-index:3}
+#lowRoomCustomKeyboard .low-kb-category-strip::-webkit-scrollbar{display:none}
+#lowRoomCustomKeyboard .low-kb-category-strip button{flex:0 0 auto;height:34px;padding:0 12px;background:#49385f;color:#fff;border:1px solid rgba(220,200,255,.2);border-radius:18px;font-size:12px;box-shadow:none}
+#lowRoomCustomKeyboard .low-kb-category-strip button:active{background:#8059b4}
+#lowRoomCustomKeyboard.emoji-mode .low-kb-footer-emoji{width:58px;flex-basis:58px;font-size:17px;font-weight:800}
 #lowRoomCustomKeyboard .low-kb-emoji-panel{max-height:min(44vh,340px);overflow-y:auto;overscroll-behavior:contain;padding:7px 5px 12px;margin:0 auto 9px;max-width:760px;background:#211b32;border:1px solid rgba(205,180,255,.25);border-radius:14px;touch-action:pan-y}
 #lowRoomCustomKeyboard .low-kb-emoji-head{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;padding:3px 4px 9px;background:#211b32;color:#fff;z-index:2}
 #lowRoomCustomKeyboard .low-kb-emoji-head strong{font-size:15px}
@@ -4976,9 +4982,9 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
     });
     const footer=document.createElement("div");footer.className="low-kb-footer";
     const emoji=document.createElement("button");emoji.type="button";emoji.className="low-kb-footer-button low-kb-footer-emoji";emoji.textContent="☺";emoji.setAttribute("aria-label","Emojileri aç");
-    emoji.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();showEmojiPicker();});
+    emoji.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();toggleEmojiKeyboard();});
     const mic=document.createElement("button");mic.type="button";mic.className="low-kb-footer-button low-kb-footer-mic";mic.textContent="🎙";mic.setAttribute("aria-label","Mikrofon");mic.title="Mikrofon";
-    mic.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();const target=document.getElementById("lowAudioMicButton")||document.getElementById("chatVoiceButton");if(target)target.click();});
+    mic.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();const target=activeField&&activeField.id==="lowRoomChatInput"?document.getElementById("lowAudioMicButton"):document.getElementById("chatVoiceButton");if(target)target.click();});
     footer.append(emoji,mic);kb.appendChild(footer);
   }
   function open(field){
@@ -5034,16 +5040,26 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
       ["Nesneler ve semboller","⌚ 📱 💻 ⌨️ 🖥️ 🖨️ 🖱️ 🕹️ 💽 💾 💿 📷 📸 📹 🎥 📞 ☎️ 📺 📻 🎙️ 🎧 🎤 🎼 🎵 🎶 🎹 🥁 🎷 🎺 🎸 🪕 🎻 🔔 🔕 📢 📣 🔊 🔉 🔈 🔇 🔒 🔓 🔑 🗝️ 🔨 🪓 ⛏️ ⚒️ 🛠️ 🗡️ ⚔️ 🔫 🛡️ 🔧 🔩 ⚙️ 🧰 🧲 💡 🔦 🕯️ 🪔 🧯 🛒 🎁 🎈 🎉 🎊 🎀 🏆 🥇 🥈 🥉 🏅 🎖️ ⭐ 🌟 ✨ ⚡ 🔥 💥 ☄️ 💫 🌈 ☀️ 🌤️ ⛅ 🌧️ ⛈️ ❄️ ☃️ 💧 🌊"],
       ["Bayraklar","🏳️ 🏴 🏁 🚩 🏳️‍🌈 🏳️‍⚧️ 🇹🇷 🇩🇪 🇬🇧 🇺🇸 🇫🇷 🇮🇹 🇪🇸 🇦🇿"]
     ];
-    groups.forEach(([label,raw])=>{
-      const section=document.createElement("section");section.className="low-kb-emoji-section";
+    const categoryStrip=document.createElement("div");categoryStrip.className="low-kb-category-strip";
+    groups.forEach(([label],index)=>{const chip=document.createElement("button");chip.type="button";chip.textContent=label;chip.addEventListener("click",()=>{const target=panel.querySelector('[data-emoji-category="'+index+'"]');if(target)target.scrollIntoView({behavior:"smooth",block:"start"});});categoryStrip.appendChild(chip);});
+    panel.appendChild(categoryStrip);
+    groups.forEach(([label,raw],groupIndex)=>{
+      const section=document.createElement("section");section.className="low-kb-emoji-section";section.dataset.emojiCategory=String(groupIndex);
       const caption=document.createElement("div");caption.className="low-kb-emoji-caption";caption.textContent=label;section.appendChild(caption);
       const grid=document.createElement("div");grid.className="low-kb-emoji-grid";
       raw.trim().split(/\s+/).forEach(emoji=>{
-        const button=document.createElement("button");button.type="button";button.textContent=emoji;button.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();if(activeField&&document.contains(activeField))insertAtCursor(activeField,emoji,false);panel.remove();});grid.appendChild(button);
+        const button=document.createElement("button");button.type="button";button.textContent=emoji;button.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();if(activeField&&document.contains(activeField))insertAtCursor(activeField,emoji,false);});grid.appendChild(button);
       });
       section.appendChild(grid);panel.appendChild(section);
     });
     kb.insertBefore(panel,kb.firstChild);
+    kb.classList.add("emoji-mode");
+    const toggle=kb.querySelector(".low-kb-footer-emoji");if(toggle){toggle.textContent="ABC";toggle.setAttribute("aria-label","Normal klavyeye dön");}
+  }
+  function toggleEmojiKeyboard(){
+    const kb=ensure();
+    if(kb.classList.contains("emoji-mode")){kb.classList.remove("emoji-mode");const panel=kb.querySelector(".low-kb-emoji-panel");if(panel)panel.remove();const toggle=kb.querySelector(".low-kb-footer-emoji");if(toggle){toggle.textContent="☺";toggle.setAttribute("aria-label","Emojileri aç");}return;}
+    showEmojiPicker();
   }
   function press(key){
     const field=activeField;if(!field||!document.contains(field))return;
