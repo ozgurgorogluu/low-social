@@ -4987,6 +4987,24 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
     mic.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();const target=activeField&&activeField.id==="lowRoomChatInput"?document.getElementById("lowAudioMicButton"):document.getElementById("chatVoiceButton");if(target)target.click();});
     footer.append(emoji,mic);kb.appendChild(footer);
   }
+  let keyboardResizeObserver=null;
+  function syncRoomComposerPosition(){
+    const kb=document.getElementById("lowRoomCustomKeyboard");
+    if(!kb)return;
+    const height=Math.ceil(kb.getBoundingClientRect().height||kb.offsetHeight||300);
+    document.documentElement.style.setProperty("--low-kb-live-height",height+"px");
+  }
+  function watchKeyboardSize(){
+    const kb=ensure();
+    if(typeof ResizeObserver!=="undefined"){
+      if(!keyboardResizeObserver){
+        keyboardResizeObserver=new ResizeObserver(()=>syncRoomComposerPosition());
+      }
+      keyboardResizeObserver.disconnect();
+      keyboardResizeObserver.observe(kb);
+    }
+    syncRoomComposerPosition();
+  }
   function open(field){
     if(!eligible(field))return;
     activeField=field;
@@ -4995,6 +5013,8 @@ body.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{posi
     field.setAttribute("data-low-custom-keyboard","true");
     render();
     document.body.classList.add("low-room-custom-keyboard-open");
+    watchKeyboardSize();
+    requestAnimationFrame(syncRoomComposerPosition);
     try{field.focus({preventScroll:true});}catch(_){field.focus();}
   }
   function close(){
@@ -6278,4 +6298,21 @@ body.low-room-keyboard-open #lowAudioRoomPage .low-room-chat-compose .low-room-s
 }
 body.low-room-keyboard-open #lowAudioRoomPage .low-room-chat-compose .low-room-emoji-toggle{background:#a879d6!important;color:#fff!important}
 body.low-room-keyboard-open #lowAudioRoomPage .low-room-chat-compose .low-room-send-button{background:linear-gradient(145deg,#8b55c6,#69369e)!important}
+</style>
+
+<style id="low-room-chat-keyboard-docked-final">
+/* Oda mesaj yazma satırı, özel klavyenin hemen üstüne sabitlenir. */
+body.low-audio-room-open.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat-compose{
+  position:fixed!important;
+  left:8px!important;right:8px!important;
+  bottom:calc(var(--low-kb-live-height,300px) + 7px + env(safe-area-inset-bottom,0px))!important;
+  z-index:2147483645!important;
+  display:flex!important;flex:0 0 58px!important;
+  width:auto!important;max-width:504px!important;
+  height:58px!important;min-height:58px!important;
+  margin:0 auto!important;transform:none!important;
+}
+body.low-audio-room-open.low-room-custom-keyboard-open #lowAudioRoomPage .low-room-chat{
+  padding-bottom:0!important;
+}
 </style>
