@@ -4724,6 +4724,25 @@ document.addEventListener("DOMContentLoaded",()=>{setTimeout(()=>{lowInitNotific
  },true);
 })();
 </script>
+<style id="low-room-chat-compose-fixed-bottom">
+/* Sesli odadaki mesaj yazma alanını ekranın altına sabitle. */
+#lowAudioRoomPage .low-room-chat{padding-bottom:calc(64px + env(safe-area-inset-bottom))!important}
+#lowAudioRoomPage .low-room-chat-compose{
+ position:fixed!important;
+ left:50%!important;
+ right:auto!important;
+ bottom:0!important;
+ transform:translateX(-50%)!important;
+ width:min(100%,560px)!important;
+ box-sizing:border-box!important;
+ padding:10px 14px calc(10px + env(safe-area-inset-bottom))!important;
+ margin:0!important;
+ background:rgba(21,17,31,.97)!important;
+ border-top:1px solid rgba(255,255,255,.14)!important;
+ z-index:10040!important;
+}
+#lowAudioRoomPage .low-room-chat-compose input{min-width:0!important}
+</style>
 </body></html>
 <!-- Route persistence deployment refresh -->
 
