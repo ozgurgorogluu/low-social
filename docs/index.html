@@ -5006,3 +5006,26 @@ body.low-room-member-profile-open{overflow:hidden}
  #lowAudioRoomPage .low-room-icon-only.exit{animation:none!important;opacity:1!important;transform:translate(-50%,calc(-50% + 120px))!important}
 }
 </style>
+
+<style id="low-room-actions-fixed-separated-final">
+#lowAudioRoomPage .low-room-icon-only.minimize{
+ animation:lowRoomFixedTop .58s ease-out both!important;
+}
+#lowAudioRoomPage .low-room-icon-only.exit{
+ animation:lowRoomFixedBottom .58s ease-out both!important;
+}
+@keyframes lowRoomFixedTop{
+ 0%{opacity:0;transform:translate(-50%,calc(-50% - 120px)) scale(.72)}
+ 100%{opacity:1;transform:translate(-50%,calc(-50% - 120px)) scale(1)}
+}
+@keyframes lowRoomFixedBottom{
+ 0%{opacity:0;transform:translate(-50%,calc(-50% + 120px)) scale(.72)}
+ 100%{opacity:1;transform:translate(-50%,calc(-50% + 120px)) scale(1)}
+}
+#lowAudioRoomPage .low-room-icon-only.minimize:active{transform:translate(-50%,calc(-50% - 120px)) scale(.9)!important}
+#lowAudioRoomPage .low-room-icon-only.exit:active{transform:translate(-50%,calc(-50% + 120px)) scale(.9)!important}
+@media(prefers-reduced-motion:reduce){
+ #lowAudioRoomPage .low-room-icon-only.minimize{animation:none!important;opacity:1!important;transform:translate(-50%,calc(-50% - 120px))!important}
+ #lowAudioRoomPage .low-room-icon-only.exit{animation:none!important;opacity:1!important;transform:translate(-50%,calc(-50% + 120px))!important}
+}
+</style>
