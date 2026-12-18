@@ -6448,34 +6448,3 @@ body.low-audio-room-open.low-room-custom-keyboard-open #lowAudioRoomPage .low-ro
 </style>
 
 
-<style id="low-room-message-area-to-composer-edge">
-/* Mesaj penceresi, dinleyici satırından yazma çubuğunun hemen üst kenarına kadar uzanır. */
-body.low-audio-room-open #lowAudioRoomPage{
-  display:flex!important;flex-direction:column!important;
-  height:100dvh!important;min-height:0!important;max-height:100dvh!important;
-  overflow:hidden!important;box-sizing:border-box!important;
-}
-body.low-audio-room-open #lowAudioRoomPage > .low-audio-room-top,
-body.low-audio-room-open #lowAudioRoomPage > .low-audio-seat-section,
-body.low-audio-room-open #lowAudioRoomPage > .low-audio-listeners{
-  flex:0 0 auto!important;min-height:0!important;
-}
-body.low-audio-room-open #lowAudioRoomPage > .low-room-chat{
-  display:flex!important;flex:1 1 0!important;flex-direction:column!important;
-  min-height:0!important;height:0!important;max-height:none!important;
-  margin:4px 0 0!important;padding:0 2px!important;
-  overflow:hidden!important;box-sizing:border-box!important;
-}
-body.low-audio-room-open #lowAudioRoomPage #lowRoomChatMessages{
-  display:flex!important;flex:1 1 0!important;flex-direction:column!important;
-  min-height:0!important;height:0!important;max-height:none!important;
-  margin:0!important;padding:8px 2px!important;
-  overflow-y:auto!important;overflow-x:hidden!important;
-  -webkit-overflow-scrolling:touch!important;
-}
-body.low-audio-room-open #lowAudioRoomPage > .low-room-chat-compose{
-  flex:0 0 auto!important;flex-shrink:0!important;
-  position:relative!important;inset:auto!important;transform:none!important;
-  margin:0!important;
-}
-</style>
