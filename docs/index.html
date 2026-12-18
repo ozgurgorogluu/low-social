@@ -6566,3 +6566,59 @@ body.low-audio-room-open #lowAudioRoomPage > .low-room-chat{
   schedule();
 })();
 </script>
+
+
+<style id="low-room-chat-clean-message-layout">
+/* Mesajlar: profil fotoğrafının yanında isim, hemen altında sade mesaj metni. */
+#lowAudioRoomPage .low-room-chat-message,
+#lowAudioRoomPage .low-room-chat-message.mine{
+  width:100%!important;
+  max-width:100%!important;
+  align-self:flex-start!important;
+  flex-direction:row!important;
+  align-items:flex-start!important;
+  justify-content:flex-start!important;
+  gap:9px!important;
+  margin:0!important;
+}
+#lowAudioRoomPage .low-room-chat-message>img,
+#lowAudioRoomPage .low-room-chat-message>.fallback{
+  width:34px!important;
+  height:34px!important;
+  flex:0 0 34px!important;
+  margin-top:1px!important;
+}
+#lowAudioRoomPage .low-room-chat-message>.low-room-chat-bubble{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  min-width:0!important;
+  max-width:calc(100% - 43px)!important;
+  padding:0!important;
+  margin:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:inherit!important;
+}
+#lowAudioRoomPage .low-room-chat-message.mine>.low-room-chat-bubble{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+#lowAudioRoomPage .low-room-chat-name{
+  margin:0 0 3px!important;
+  color:#a9e8c8!important;
+  font-size:12px!important;
+  line-height:1.25!important;
+  font-weight:750!important;
+}
+#lowAudioRoomPage .low-room-chat-text{
+  color:#f1f7f3!important;
+  font-size:13px!important;
+  line-height:1.4!important;
+  overflow-wrap:anywhere!important;
+}
+#lowAudioRoomPage .low-room-chat-time{display:none!important}
+</style>
