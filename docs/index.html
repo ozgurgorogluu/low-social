@@ -2393,6 +2393,7 @@ async function lowLoadRoomStaff(){
   ]);
   if(error){console.warn("Oda görevleri yüklenemedi:",error.message);return;}
   lowRoomHostId=room?.host_id||null;lowRoomStaffRows=staff||[];
+  if(lowRoomMembersCache.length)lowRenderRoomMembersRows(lowRoomMembersCache);
   const {data:auth}=await client.auth.getUser();
   const panel=$("lowRoomStaffControls");
   if(!panel)return;
