@@ -2170,10 +2170,15 @@ async function lowOpenAudioRoom(roomId){
     });
     await room.connect(session.serverUrl,session.token);
     if(lowAudioVoiceTimer)clearInterval(lowAudioVoiceTimer);
-    // Ses dalgası yalnızca ActiveSpeakersChanged olayıyla güncellenir.
-    // Room.activeSpeakers bazı SDK sürümlerinde güncel liste sağlamadığından
-    // periyodik sorgu aktif konuşmacıları yanlışlıkla sıfırlayabiliyordu.
-    lowAudioVoiceTimer=null;
+    // LiveKit olayı kaçırılırsa da aktif konuşmacı durumunu güncel tut.
+    // activeSpeakers, LiveKit tarafından ses seviyesine göre hesaplanan katılımcı listesidir.
+    lowAudioVoiceTimer=setInterval(()=>{
+      if(lowAudioRoomInstance!==room||room.state!=="connected")return;
+      const active=Array.isArray(room.activeSpeakers)?room.activeSpeakers:[];
+      lowUpdateSpeakingSeats(active);
+    },250);
+    // Bağlantı kurulduğunda ilk aktif konuşmacı listesini de hemen uygula.
+    lowUpdateSpeakingSeats(Array.isArray(room.activeSpeakers)?room.activeSpeakers:[]);
     await lowRenderSeats();
     const initialMicEnabled=lowActiveAudioRoomHost||member.role==="speaker"||member.seat_index!==null;
     lowMicDesiredState=initialMicEnabled;
