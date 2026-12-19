@@ -2532,7 +2532,7 @@ function lowFilterRoomMembers(){
   });
   lowRenderRoomMembersRows(filtered);
 }
-let lowRoomHostId=null;
+let lowRoomHostId=null,lowRoomViewerId=null;
 let lowRoomStaffRows=[];
 const lowRoomPermissionLabels={mute_mic:"Mikrofon susturma",remove_member:"Üye çıkarma",assign_dj:"DJ atama",lock_room:"Odayı kilitleme",manage_members:"Üyeleri yönetme",manage_events:"Etkinlik oluşturma"};
 async function lowLoadRoomStaff(){
@@ -2544,8 +2544,9 @@ async function lowLoadRoomStaff(){
   ]);
   if(error){console.warn("Oda görevleri yüklenemedi:",error.message);return;}
   lowRoomHostId=room?.host_id||null;lowRoomStaffRows=staff||[];
-  if(lowRoomMembersCache.length)lowRenderRoomMembersRows(lowRoomMembersCache);
   const {data:auth}=await client.auth.getUser();
+  lowRoomViewerId=auth?.user?.id||null;
+  if(lowRoomMembersCache.length)lowRenderRoomMembersRows(lowRoomMembersCache);
   const panel=$("lowRoomStaffControls");
   if(!panel)return;
   const isOwner=!!auth?.user?.id&&auth.user.id===lowRoomHostId;
@@ -2622,8 +2623,8 @@ function lowRenderRoomMembersRows(members){
     else status=memberLastActiveLabel(p.last_seen_at).replace(/^Son görülme /,"")+ (p.last_seen_at?" aktif idi":"");
     const statusClass=online?"online":"offline";
     const safeId=lowEscapeRoomText(m.id);
-    const canRemove=m.id!==lowRoomHostId&&(lowRoomHostId===window.currentUser?.id||staff?.permissions?.remove_member===true);
-    const canMute=m.id!==lowRoomHostId&&(lowRoomHostId===window.currentUser?.id||staff?.permissions?.mute_mic===true);
+    const canRemove=m.id!==lowRoomHostId&&m.id!==lowRoomViewerId&&(lowRoomViewerId===lowRoomHostId||staff?.permissions?.remove_member===true);
+    const canMute=m.id!==lowRoomHostId&&m.id!==lowRoomViewerId&&(lowRoomViewerId===lowRoomHostId||staff?.permissions?.mute_mic===true);
     const actions=(canMute?'<button type="button" class="low-room-member-action" onclick="event.stopPropagation();lowModerateRoomMember(\''+safeId+'\',\'mute_mic\')">Sustur</button>':"")+(canRemove?'<button type="button" class="low-room-member-action remove" onclick="event.stopPropagation();lowModerateRoomMember(\''+safeId+'\',\'remove_member\')">Çıkar</button>':"");
     return '<div class="low-room-member-row-wrap"><button type="button" class="low-room-member-row" data-member-search="'+lowEscapeRoomText([name,p.username,p.gender,p.city,p.country].filter(Boolean).join(" "))+'" data-member-id="'+safeId+'"><span class="low-room-member-avatar">'+avatar+'</span><span class="low-room-member-main"><span class="low-room-member-name">'+lowEscapeRoomText(name)+roomRole+'</span><span class="low-room-member-facts">'+gender+vip+(small?'<span class="low-room-member-subfact">'+lowEscapeRoomText(small)+'</span>':"")+'</span><span class="low-room-member-status '+statusClass+'">'+lowEscapeRoomText(status)+'</span></span></button><span class="low-room-member-actions">'+actions+'</span></div>';
   }).join("");
