@@ -2234,7 +2234,7 @@ async function lowModerateRoomMember(targetUserId,action){
  try{
   const {data,error}=await client.functions.invoke("low-room-moderate",{body:{roomId:lowActiveAudioRoomId,targetUserId,action}});
   if(error)throw error;if(data?.error)throw new Error(data.error);
-  showMessage(action==="mute_mic"?"Üyenin mikrofonu susturuldu.":"Üye odadan çıkarıldı.");
+  showMessage(action==="mute_mic"?"Üyenin mikrofonu susturuldu.":action==="unmute_mic"?"Üyenin mikrofon susturması kaldırıldı.":"Üye odadan çıkarıldı.");
   await lowLoadRoomMembersSheet();await lowRenderSeats();
  }catch(error){showMessage(error.message||"Oda işlemi tamamlanamadı.",true);}
 }
@@ -2582,7 +2582,7 @@ async function lowLoadRoomMembersSheet(){
   if(!lowActiveAudioRoomId)return;
   const list=$("lowRoomMembersList"),count=$("lowRoomMembersCount");
   const {data:rows,error}=await client.from("room_participants")
-    .select("user_id,profiles(id,username,display_name,avatar_url,gender,birthday,country,city,last_seen_at,vip_level)")
+    .select("user_id,mic_enabled,is_muted_by_staff,profiles(id,username,display_name,avatar_url,gender,birthday,country,city,last_seen_at,vip_level)")
     .eq("room_id",lowActiveAudioRoomId).order("joined_at");
   if(error){if(list)list.innerHTML='<p class="low-room-members-empty">Üyeler şu anda yüklenemedi.</p>';console.warn("Oda üyeleri:",error.message);return;}
   const unique=[...new Map((rows||[]).map(m=>[m.user_id,m])).values()];
@@ -2591,7 +2591,7 @@ async function lowLoadRoomMembersSheet(){
   if(activeError)console.warn("Aktif oda üyeleri alınamadı:",activeError.message);
   const activeByUser=new Map();
   (activeRows||[]).forEach(m=>{if(!activeByUser.has(m.user_id)||m.room_id===lowActiveAudioRoomId)activeByUser.set(m.user_id,m.room_id);});
-  lowRoomMembersCache=unique.map(m=>({id:m.user_id,profile:m.profiles||{},activeRoomId:activeByUser.get(m.user_id)||null}));
+  lowRoomMembersCache=unique.map(m=>({id:m.user_id,profile:m.profiles||{},micEnabled:!!m.mic_enabled,isMutedByStaff:!!m.is_muted_by_staff,activeRoomId:activeByUser.get(m.user_id)||null}));
   const activeCount=new Set((activeRows||[]).filter(m=>m.room_id===lowActiveAudioRoomId).map(m=>m.user_id)).size;
   if(count)count.textContent="("+unique.length+" / "+activeCount+" aktif)";
   lowRenderRoomMembersRows(lowRoomMembersCache);
@@ -2621,7 +2621,9 @@ function lowRenderRoomMembersRows(members){
     const safeId=lowEscapeRoomText(m.id);
     const canRemove=m.id!==lowRoomHostId&&m.id!==lowRoomViewerId&&(lowRoomViewerId===lowRoomHostId||staff?.permissions?.remove_member===true);
     const canMute=m.id!==lowRoomHostId&&m.id!==lowRoomViewerId&&(lowRoomViewerId===lowRoomHostId||staff?.permissions?.mute_mic===true);
-    const actions=(canMute?'<button type="button" class="low-room-member-action" onclick="event.stopPropagation();lowModerateRoomMember(\''+safeId+'\',\'mute_mic\')">Sustur</button>':"")+(canRemove?'<button type="button" class="low-room-member-action remove" onclick="event.stopPropagation();lowModerateRoomMember(\''+safeId+'\',\'remove_member\')">Çıkar</button>':"");
+    const micAction=m.isMutedByStaff?"unmute_mic":"mute_mic";
+    const micLabel=m.isMutedByStaff?"Susturmayı kaldır":"Sustur";
+    const actions=(canMute?'<button type="button" class="low-room-member-action" onclick="event.stopPropagation();lowModerateRoomMember(\''+safeId+'\',\''+micAction+'\')">'+micLabel+'</button>':"")+(canRemove?'<button type="button" class="low-room-member-action remove" onclick="event.stopPropagation();lowModerateRoomMember(\''+safeId+'\',\'remove_member\')">Çıkar</button>':"");
     return '<div class="low-room-member-row-wrap"><button type="button" class="low-room-member-row" data-member-search="'+lowEscapeRoomText([name,p.username,p.gender,p.city,p.country].filter(Boolean).join(" "))+'" data-member-id="'+safeId+'"><span class="low-room-member-avatar">'+avatar+'</span><span class="low-room-member-main"><span class="low-room-member-name">'+lowEscapeRoomText(name)+roomRole+'</span><span class="low-room-member-facts">'+gender+vip+(small?'<span class="low-room-member-subfact">'+lowEscapeRoomText(small)+'</span>':"")+'</span><span class="low-room-member-status '+statusClass+'">'+lowEscapeRoomText(status)+'</span></span></button><span class="low-room-member-actions">'+actions+'</span></div>';
   }).join("");
   list.querySelectorAll(".low-room-member-row").forEach(row=>row.addEventListener("click",()=>{const id=row.dataset.memberId;if(id){openMemberProfile(id,{roomSheet:true});}}));
