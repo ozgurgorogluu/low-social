@@ -2017,6 +2017,11 @@ let lowMicToggleQueue=Promise.resolve();
 let lowMicToggleVersion=0;
 let lowMicDesiredState=null;
 let lowMicLastError="";
+let lowPendingMicStream=null;
+let lowOwnedMicStream=null;
+function lowStopMicStream(stream){
+  try{stream?.getTracks?.().forEach(track=>track.stop());}catch(e){}
+}
 let lowAudioRoomCapacity=25;
 let lowAudioVoiceTimer=null;
 let lowAudioSeatPollTimer=null;
@@ -2729,6 +2734,12 @@ async function lowRefreshAudioConnectionForSeat(){
     client.functions.invoke("low-audio-token",{body:{roomId}}),
     previousRoom?previousRoom.disconnect().catch(e=>console.warn("Eski ses bağlantısı kapatılamadı:",e)):Promise.resolve()
   ]);
+  // Önceki odanın mikrofon izini kapat; yeni koltuk için kullanıcı dokunuşunda
+  // alınmış mikrofon akışını koru.
+  if(lowOwnedMicStream&&lowOwnedMicStream!==lowPendingMicStream){
+    lowStopMicStream(lowOwnedMicStream);
+    lowOwnedMicStream=null;
+  }
   const {data:session,error:tokenError}=tokenResult;
   if(tokenError)throw tokenError;
   if(session?.error)throw new Error(session.error);
@@ -2758,7 +2769,21 @@ async function lowRefreshAudioConnectionForSeat(){
   if(lowActiveAudioRoomId!==roomId){await room.disconnect();return;}
   const desiredMicEnabled=!!session.canSpeak;
   lowMicDesiredState=desiredMicEnabled;
-  await lowSetMicEnabled(desiredMicEnabled,room,roomId);
+  if(desiredMicEnabled&&lowPendingMicStream){
+    const capturedTrack=lowPendingMicStream.getAudioTracks?.()[0];
+    if(!capturedTrack||capturedTrack.readyState!=="live"){
+      lowStopMicStream(lowPendingMicStream);lowPendingMicStream=null;
+      throw new Error("Mikrofon izni alındı ancak canlı ses izi bulunamadı. Koltuğa tekrar dokun.");
+    }
+    // getUserMedia koltuk dokunuşunda çağrıldı; iOS Safari'de izin alma işlemi
+    // ağ isteklerinden sonraya kalmasın. Hazır izi doğrudan LiveKit'e yayımla.
+    await room.localParticipant.publishTrack(capturedTrack,{source:LivekitClient.Track.Source.Microphone});
+    lowOwnedMicStream=lowPendingMicStream;
+    lowPendingMicStream=null;
+    await lowSetMicEnabled(true,room,roomId);
+  }else{
+    await lowSetMicEnabled(desiredMicEnabled,room,roomId);
+  }
   $("lowAudioRoomStatus").textContent="Sesli odaya bağlandın";
   $("lowAudioRoomHint").textContent=desiredMicEnabled?"Mikrofonun açık. Diğer katılımcılar seni duyabilir.":"Dinleyici olarak katıldın.";
   if(micButton){micButton.disabled=true;micButton.hidden=true;}
@@ -2769,6 +2794,19 @@ async function lowClaimAudioSeat(seatIndex){
   if(!Number.isInteger(Number(seatIndex))||Number(seatIndex)<1||Number(seatIndex)>25)return;
   lowAudioMicBusy=true;
   try{
+    // Mikrofon iznini koltuğa yapılan gerçek dokunuş sırasında iste.
+    // Safari, izin isteğini uzun ağ işlemlerinden sonra başlatırsa engelleyebilir.
+    if(!navigator.mediaDevices?.getUserMedia)throw new Error("Bu tarayıcı mikrofon erişimini desteklemiyor.");
+    const capturedStream=await navigator.mediaDevices.getUserMedia({
+      audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},
+      video:false
+    });
+    if(!capturedStream.getAudioTracks?.().length){
+      lowStopMicStream(capturedStream);
+      throw new Error("Mikrofon cihazı bulunamadı.");
+    }
+    lowStopMicStream(lowPendingMicStream);
+    lowPendingMicStream=capturedStream;
     const roomId=lowActiveAudioRoomId;
     const {error}=await client.rpc("claim_room_seat",{p_room_id:roomId,p_seat_index:Number(seatIndex)});
     if(error)throw error;
@@ -2777,7 +2815,10 @@ async function lowClaimAudioSeat(seatIndex){
     const refreshResults=await Promise.allSettled([lowRenderSeats(),lowRefreshAudioConnectionForSeat()]);
     const refreshFailure=refreshResults.find(x=>x.status==="rejected");
     if(refreshFailure)throw refreshFailure.reason;
-  }catch(error){showMessage(error.message||"Koltuk alınamadı.",true);}
+  }catch(error){
+    if(lowPendingMicStream){lowStopMicStream(lowPendingMicStream);lowPendingMicStream=null;}
+    showMessage(error.message||"Koltuk alınamadı.",true);
+  }
   finally{lowAudioMicBusy=false;await lowRenderSeats();}
 }
 async function lowToggleAudioMic(){
@@ -2790,6 +2831,9 @@ async function lowToggleAudioMic(){
 async function lowLeaveAudioRoom(){
   // Ekranı bekletmeden odadan çıkar; ağ bağlantısı temizliği arka planda yapılır.
   const room=lowAudioRoomInstance;lowAudioRoomInstance=null;
+  lowStopMicStream(lowPendingMicStream);lowPendingMicStream=null;
+  lowStopMicStream(lowOwnedMicStream);lowOwnedMicStream=null;
+  lowStopLocalVoiceMeter();
   if(lowAudioVoiceTimer){clearInterval(lowAudioVoiceTimer);lowAudioVoiceTimer=null;}
   if(lowAudioSeatPollTimer){clearInterval(lowAudioSeatPollTimer);lowAudioSeatPollTimer=null;}
   lowActiveSpeakerLevels=new Map();
