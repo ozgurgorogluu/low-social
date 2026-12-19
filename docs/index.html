@@ -2096,6 +2096,7 @@ function lowSubscribeSeatUpdates(roomId){
   };
   lowAudioSeatChannel=client.channel("low-room-seats-"+roomId)
     .on("postgres_changes",{event:"*",schema:"public",table:"room_participants",filter:"room_id=eq."+roomId},refreshRoomPeople)
+    .on("broadcast",{event:"seat-changed"},refreshRoomPeople)
     .subscribe(status=>{
       if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){
         console.warn("Oda katılımcı canlı bağlantısı:",status);
@@ -2555,6 +2556,11 @@ async function lowClaimAudioSeat(seatIndex){
     const roomId=lowActiveAudioRoomId;
     const {error}=await client.rpc("claim_room_seat",{p_room_id:roomId,p_seat_index:Number(seatIndex)});
     if(error)throw error;
+    // Koltuk değişimini odadaki diğer cihazlara anında bildir; veritabanı yayını gecikse bile ekranları yenile.
+    if(lowAudioSeatChannel){
+      const broadcastResult=await lowAudioSeatChannel.send({type:"broadcast",event:"seat-changed",payload:{roomId,seatIndex:Number(seatIndex)}});
+      if(broadcastResult?.error)console.warn("Koltuk değişikliği bildirilemedi:",broadcastResult.error);
+    }
     // Ses bağlantısı tamamlanana kadar mikrofon düğmesi devre dışı kalır; böylece
     // bağlantının otomatik açma işlemi kullanıcının kapatma komutunu ezemez.
     const refreshResults=await Promise.allSettled([lowRenderSeats(),lowRefreshAudioConnectionForSeat()]);
