@@ -2257,7 +2257,8 @@ async function lowRenderSeats(){
     const vip=Number(profile.vip_level)>0?'<span class="low-audio-seat-vip">♛ VIP '+Number(profile.vip_level)+'</span>':"";
     if(m){
       const ownSeatAction=mine?' role="button" tabindex="0" onclick="event.stopPropagation();lowOpenSeatOptions()" aria-label="Koltuk seçenekleri" title="Koltuk seçenekleri"':"";
-      return '<div class="low-audio-seat-card low-audio-seat occupied'+(speaking?" speaking":"")+'" data-user-id="'+lowEscapeRoomText(m.user_id)+'" data-mic-on="'+(micIsOn?"true":"false")+'"'+(speaking?' style="--voice-level:'+String(liveLevel)+'"':"")+'><span class="low-audio-seat-circle"'+ownSeatAction+'>'+avatar+vip+'</span><span class="low-audio-seat-name">'+lowEscapeRoomText(mine?"Sen":name)+'</span></div>';
+      const micStatus='<span class="low-audio-seat-mic '+(micIsOn?"is-on":"")+'" aria-label="'+(micIsOn?"Mikrofon açık":"Mikrofon kapalı")+'" title="'+(micIsOn?"Mikrofon açık":"Mikrofon kapalı")+'">'+(micIsOn?"🎙":"🔇")+'</span>';
+      return '<div class="low-audio-seat-card low-audio-seat occupied'+(speaking?" speaking":"")+'" data-user-id="'+lowEscapeRoomText(m.user_id)+'" data-mic-on="'+(micIsOn?"true":"false")+'"'+(speaking?' style="--voice-level:'+String(liveLevel)+'"':"")+'><span class="low-audio-seat-circle"'+ownSeatAction+'>'+avatar+vip+'</span><span class="low-audio-seat-name">'+lowEscapeRoomText(mine?"Sen":name)+'</span>'+micStatus+'</div>';
     }
     return '<button type="button" class="low-audio-seat" onclick="lowClaimAudioSeat('+n+')" aria-label="Boş konuşmacı koltuğu '+n+'"><span class="low-audio-seat-circle">+</span><span class="low-audio-seat-name">'+String(n)+'</span></button>';
   }).join("");
@@ -2640,8 +2641,7 @@ async function lowRefreshAudioConnectionForSeat(){
   const roomId=lowActiveAudioRoomId;
   if(!roomId||!window.LivekitClient)return;
   const previousRoom=lowAudioRoomInstance;
-  // Koltuk değiştirirken kullanıcının mevcut mikrofon tercihini koru.
-  const previousMicEnabled=lowMicDesiredState===null?!!previousRoom?.localParticipant?.isMicrophoneEnabled:!!lowMicDesiredState;
+  // Mikrofon izni yeni koltuk durumuna göre sunucudan yeniden alınır.
   const micButton=$("lowAudioMicButton");
   // Koltuk değişiminde ana mikrofon düğmesini kilitleme; bağlantı yenilenirken
   // kullanıcı tercihi kuyrukta korunur.
