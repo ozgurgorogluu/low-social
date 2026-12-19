@@ -2096,7 +2096,7 @@ function lowSubscribeSeatUpdates(roomId){
     if(String(lowActiveAudioRoomId)!==String(roomId))return;
     lowRenderSeats().catch(error=>console.warn("Oda koltukları yenilenemedi:",error?.message||error));
   };
-  lowAudioSeatChannel=client.channel("low-room-seats-"+roomId,{config:{broadcast:{self:false}}})
+  lowAudioSeatChannel=client.channel("low-room-seats-"+roomId,{config:{private:true,broadcast:{self:false}}})
     .on("postgres_changes",{event:"*",schema:"public",table:"room_participants",filter:"room_id=eq."+roomId},refreshRoomPeople)
     .on("broadcast",{event:"room-state-changed"},refreshRoomPeople)
     .subscribe(status=>{
@@ -2588,11 +2588,6 @@ async function lowClaimAudioSeat(seatIndex){
     const roomId=lowActiveAudioRoomId;
     const {error}=await client.rpc("claim_room_seat",{p_room_id:roomId,p_seat_index:Number(seatIndex)});
     if(error)throw error;
-    // Koltuk değişimini odadaki diğer cihazlara anında bildir; veritabanı yayını gecikse bile ekranları yenile.
-    if(lowAudioSeatChannel){
-      const broadcastResult=await lowAudioSeatChannel.send({type:"broadcast",event:"room-state-changed",payload:{roomId,kind:"seat",seatIndex:Number(seatIndex)}});
-      if(broadcastResult?.error)console.warn("Koltuk değişikliği bildirilemedi:",broadcastResult.error);
-    }
     // Ses bağlantısı tamamlanana kadar mikrofon düğmesi devre dışı kalır; böylece
     // bağlantının otomatik açma işlemi kullanıcının kapatma komutunu ezemez.
     const refreshResults=await Promise.allSettled([lowRenderSeats(),lowRefreshAudioConnectionForSeat()]);
@@ -2614,11 +2609,6 @@ async function lowToggleAudioMic(){
     const actual=!!room.localParticipant.isMicrophoneEnabled;
     const {error:micStateError}=await client.rpc("set_room_mic_status",{p_room_id:lowActiveAudioRoomId,p_enabled:actual});
     if(micStateError)throw micStateError;
-    // Mikrofon durumunu odadaki diğer cihazlara anında duyur.
-    if(lowAudioSeatChannel&&lowActiveAudioRoomId){
-      const notice=await lowAudioSeatChannel.send({type:"broadcast",event:"room-state-changed",payload:{roomId:lowActiveAudioRoomId,kind:"microphone",enabled:actual}});
-      if(notice?.error)console.warn("Mikrofon durumu bildirilemedi:",notice.error);
-    }
     if(button){button.textContent=actual?"🎙 Mikrofonu kapat":"🎙 Mikrofonu aç";}
     const hint=$("lowAudioRoomHint");
     if(hint)hint.textContent=actual?"Mikrofonun açık. Diğer katılımcılar seni duyabilir.":"Mikrofonun kapalı. İstediğinde tekrar açabilirsin.";
