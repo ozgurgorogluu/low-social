@@ -5436,7 +5436,7 @@ body.low-audio-room-open.low-room-custom-keyboard-open #lowAudioRoomPage .low-ro
   return {bubble:bubble,avatar:avatar,badge:badge};
  }
  function latestUnread(){
-  var people=Array.isArray(window.messagePeopleCache)?window.messagePeopleCache:[];
+  var people=Array.isArray(messagePeopleCache)?messagePeopleCache:[];
   return people.filter(function(person){return Number(person.unreadCount)>0&&person.lastMessage;})
    .sort(function(a,b){return new Date(b.lastMessage.created_at||0)-new Date(a.lastMessage.created_at||0);})[0]||null;
  }
@@ -5447,7 +5447,7 @@ body.low-audio-room-open.low-room-custom-keyboard-open #lowAudioRoomPage .low-ro
  }
  window.lowSyncRoomMessageShortcut=function(){
   var els=getElements();if(!els)return;
-  var people=Array.isArray(window.messagePeopleCache)?window.messagePeopleCache:[];
+  var people=Array.isArray(messagePeopleCache)?messagePeopleCache:[];
   var total=people.reduce(function(sum,p){return sum+(Number(p.unreadCount)||0);},0);
   var latest=latestUnread();
   setBadge(els.bubble,total);
