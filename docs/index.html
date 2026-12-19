@@ -7095,6 +7095,23 @@ body.low-audio-room-open.low-room-custom-keyboard-open #lowAudioRoomPage .low-ro
 /* Oda başlığı kayarken seviye rozeti görünür kalır. */
 #lowAudioRoomPage .low-audio-room-name-line .low-audio-room-level-badge{display:inline-grid!important;position:relative!important;z-index:2!important;}
 @keyframes lowRoomTitleMarquee{0%{transform:translateX(0)}100%{transform:translateX(var(--low-marquee-distance,0px))}}
+/* 42px'lik profil/ID kutusunun içinde seviye rozeti sabit kalsın. */
+#lowAudioRoomPage > .low-audio-room-top > .low-audio-room-identity{
+  display:flex!important;align-items:center!important;gap:8px!important;padding:3px 7px!important;
+}
+#lowAudioRoomPage #lowAudioRoomImage,
+#lowAudioRoomPage #lowAudioRoomImageFallback{
+  width:34px!important;height:34px!important;min-width:34px!important;flex:0 0 34px!important;border-radius:11px!important;
+}
+#lowAudioRoomPage .low-audio-room-title-wrap{flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;gap:3px!important}
+#lowAudioRoomPage .low-audio-room-name-line{display:flex!important;align-items:center!important;gap:5px!important;min-width:0!important;overflow:hidden!important}
+#lowAudioRoomPage #lowAudioRoomTitle{min-width:0!important;flex:0 1 auto!important}
+#lowAudioRoomPage .low-audio-room-level-badge{
+  display:inline-grid!important;visibility:visible!important;opacity:1!important;
+  position:relative!important;z-index:3!important;flex:0 0 16px!important;width:16px!important;height:16px!important;
+  min-width:16px!important;min-height:16px!important;border-radius:5px!important;
+}
+#lowAudioRoomPage #lowAudioRoomId{font-size:8px!important;line-height:1!important;padding:2px 6px!important}
 </style>
 <script id="low-room-long-title-marquee-script">
 (function(){
