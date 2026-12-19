@@ -1981,6 +1981,7 @@ let lowAudioRoomInstance=null;
 let lowAudioMicBusy=false;
 let lowAudioRoomCapacity=25;
 let lowAudioVoiceTimer=null;
+let lowAudioSeatPollTimer=null;
 let lowAudioSeatChannel=null;
 let lowRoomChatChannel=null;
 async function lowOpenAudioRoom(roomId){
@@ -2077,9 +2078,23 @@ async function lowOpenAudioRoom(roomId){
 }
 function lowSubscribeSeatUpdates(roomId){
   if(lowAudioSeatChannel){client.removeChannel(lowAudioSeatChannel);lowAudioSeatChannel=null;}
+  if(lowAudioSeatPollTimer){clearInterval(lowAudioSeatPollTimer);lowAudioSeatPollTimer=null;}
+  const refreshRoomPeople=()=>{
+    if(String(lowActiveAudioRoomId)!==String(roomId))return;
+    lowRenderSeats();
+    lowRenderListeners();
+  };
   lowAudioSeatChannel=client.channel("low-room-seats-"+roomId)
-    .on("postgres_changes",{event:"*",schema:"public",table:"room_participants",filter:"room_id=eq."+roomId},()=>{lowRenderSeats();lowRenderListeners();})
-    .subscribe();
+    .on("postgres_changes",{event:"*",schema:"public",table:"room_participants",filter:"room_id=eq."+roomId},refreshRoomPeople)
+    .subscribe(status=>{
+      if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){
+        console.warn("Oda katılımcı canlı bağlantısı:",status);
+      }
+    });
+  // Realtime bildirimi ulaşmazsa diğer üyelerin koltuk ve dinleyici durumu
+  // kısa aralıklarla veritabanından yeniden okunur.
+  refreshRoomPeople();
+  lowAudioSeatPollTimer=setInterval(refreshRoomPeople,2500);
 }
 async function lowRenderSeats(){
   const grid=$("lowAudioSeats");if(!grid||!lowActiveAudioRoomId)return;
@@ -2564,6 +2579,7 @@ async function lowLeaveAudioRoom(){
   // Ekranı bekletmeden odadan çıkar; ağ bağlantısı temizliği arka planda yapılır.
   const room=lowAudioRoomInstance;lowAudioRoomInstance=null;
   if(lowAudioVoiceTimer){clearInterval(lowAudioVoiceTimer);lowAudioVoiceTimer=null;}
+  if(lowAudioSeatPollTimer){clearInterval(lowAudioSeatPollTimer);lowAudioSeatPollTimer=null;}
   lowActiveSpeakerLevels=new Map();
   const leavingRoomId=lowActiveAudioRoomId;
   const wasHost=lowActiveAudioRoomHost;
