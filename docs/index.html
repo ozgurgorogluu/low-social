@@ -2173,12 +2173,29 @@ async function lowOpenAudioRoom(roomId){
     // LiveKit olayı kaçırılırsa da aktif konuşmacı durumunu güncel tut.
     // activeSpeakers, LiveKit tarafından ses seviyesine göre hesaplanan katılımcı listesidir.
     lowAudioVoiceTimer=setInterval(()=>{
-      if(lowAudioRoomInstance!==room||room.state!=="connected")return;
-      const active=Array.isArray(room.activeSpeakers)?room.activeSpeakers:[];
-      lowUpdateSpeakingSeats(active);
-    },250);
-    // Bağlantı kurulduğunda ilk aktif konuşmacı listesini de hemen uygula.
-    lowUpdateSpeakingSeats(Array.isArray(room.activeSpeakers)?room.activeSpeakers:[]);
+      if(lowAudioRoomInstance!==room)return;
+      // LiveKit'in aktif konuşmacı listesine ek olarak her katılımcının
+      // isSpeaking durumunu da oku. Böylece event/list güncellemesi kaçsa bile
+      // koltuk sahibi kendi cihazında ve diğer cihazlarda eşleştirilebilir.
+      const active=Array.isArray(room.activeSpeakers)?[...room.activeSpeakers]:[];
+      const participants=[
+        room.localParticipant,
+        ...Array.from(room.remoteParticipants?.values?.()||[])
+      ].filter(p=>p&&p.isSpeaking);
+      const byIdentity=new Map();
+      [...active,...participants].forEach(p=>{
+        const identity=p.identity||p.participantInfo?.identity;
+        if(identity!=null)byIdentity.set(String(identity),p);
+      });
+      lowUpdateSpeakingSeats([...byIdentity.values()]);
+    },200);
+    // İlk kontrolü bağlantıdan hemen sonra uygula.
+    const initialActive=Array.isArray(room.activeSpeakers)?[...room.activeSpeakers]:[];
+    const initialParticipants=[
+      room.localParticipant,
+      ...Array.from(room.remoteParticipants?.values?.()||[])
+    ].filter(p=>p&&p.isSpeaking);
+    lowUpdateSpeakingSeats([...initialActive,...initialParticipants]);
     await lowRenderSeats();
     const initialMicEnabled=lowActiveAudioRoomHost||member.role==="speaker"||member.seat_index!==null;
     lowMicDesiredState=initialMicEnabled;
