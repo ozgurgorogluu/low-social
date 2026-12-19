@@ -2449,7 +2449,7 @@ async function lowRefreshAudioConnectionForSeat(){
   const room=new LivekitClient.Room({adaptiveStream:true,dynacast:true});
   lowAudioRoomInstance=room;
   room.on(LivekitClient.RoomEvent.TrackSubscribed,(track)=>{
-    if(track.kind===LivekitClient.Room.Track.Kind.Audio){
+    if(track.kind===LivekitClient.Track.Kind.Audio){
       const el=track.attach();el.autoplay=true;$("lowAudioElements")?.appendChild(el);
     }
     lowRenderAudioMembers();
