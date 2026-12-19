@@ -2079,18 +2079,21 @@ async function lowRenderSeats(){
     grid.innerHTML=Array.from({length:25},(_,i)=>'<button type="button" class="low-audio-seat" disabled aria-label="Boş konuşmacı koltuğu '+(i+1)+'"><span class="low-audio-seat-circle">+</span><span class="low-audio-seat-name">'+(i+1)+'</span></button>').join("");
   }
   const renderRoomId=lowActiveAudioRoomId;
-  const {data:room}=await client.from("rooms").select("max_participants").eq("id",renderRoomId).maybeSingle();
-  if(String(lowActiveAudioRoomId)!==String(renderRoomId))return;
   lowAudioRoomCapacity=25;
-  const {data:members,error}=await client.from("room_participants")
-    .select("user_id,role,seat_index,profiles(display_name,username,avatar_url,vip_level)")
-    .eq("room_id",lowActiveAudioRoomId).is("left_at",null).not("seat_index","is",null).order("seat_index");
+  // Kullanılmayan oda sorgusunu kaldır; koltuk ve oturum bilgilerini birlikte al.
+  const [{data:members,error},{data:authData}]=await Promise.all([
+    client.from("room_participants")
+      .select("user_id,role,seat_index,profiles(display_name,username,avatar_url,vip_level)")
+      .eq("room_id",renderRoomId).is("left_at",null).not("seat_index","is",null).order("seat_index"),
+    client.auth.getUser()
+  ]);
+  if(String(lowActiveAudioRoomId)!==String(renderRoomId))return;
   if(error)console.warn("Koltuklar yüklenemedi:",error.message);
   const bySeat={};(members||[]).forEach(m=>{if(m.seat_index)bySeat[m.seat_index]=m;});
   const occupied=Object.keys(bySeat).length;
   const seatCountNode=$("lowAudioSeatCount");if(seatCountNode)seatCountNode.textContent=occupied+"/"+lowAudioRoomCapacity+" dolu";
   lowRenderListeners();
-  const me=await client.auth.getUser();const myId=me.data?.user?.id;
+  const myId=authData?.user?.id;
   grid.innerHTML=Array.from({length:lowAudioRoomCapacity},(_,i)=>{
     const n=i+1,m=bySeat[n],profile=m?.profiles||{},name=profile.display_name||profile.username||(m?.user_id===myId?"Sen":"LOW üyesi");
     const avatar=profile.avatar_url?'<img src="'+lowEscapeRoomText(profile.avatar_url)+'" alt="">':(m?"👤":"+");
@@ -2441,8 +2444,12 @@ async function lowRefreshAudioConnectionForSeat(){
   if(!roomId||!window.LivekitClient)return;
   const previousRoom=lowAudioRoomInstance;
   lowAudioRoomInstance=null;
-  if(previousRoom){try{await previousRoom.disconnect();}catch(e){console.warn("Ses bağlantısı yenilenemedi:",e);}}
-  const {data:session,error:tokenError}=await client.functions.invoke("low-audio-token",{body:{roomId}});
+  // Yeni izin token'ı alınırken eski ses bağlantısını kapat; iki ağ işlemi paralel yürüsün.
+  const [tokenResult]=await Promise.all([
+    client.functions.invoke("low-audio-token",{body:{roomId}}),
+    previousRoom?previousRoom.disconnect().catch(e=>console.warn("Eski ses bağlantısı kapatılamadı:",e)):Promise.resolve()
+  ]);
+  const {data:session,error:tokenError}=tokenResult;
   if(tokenError)throw tokenError;
   if(session?.error)throw new Error(session.error);
   if(!session?.token||!session?.serverUrl||!session.canSpeak)throw new Error("Konuşmacı bağlantısı için izin alınamadı.");
@@ -2482,9 +2489,8 @@ async function lowClaimAudioSeat(seatIndex){
     const roomId=lowActiveAudioRoomId;
     const {error}=await client.rpc("claim_room_seat",{p_room_id:roomId,p_seat_index:Number(seatIndex)});
     if(error)throw error;
-    // Koltuk değişimi oda ekranını veya sohbet bağlantısını yeniden başlatmaz.
-    await lowRenderSeats();
-    await lowRefreshAudioConnectionForSeat();
+    // Görsel koltuk güncellemesi ve ses izni yenilemesi birbirini beklemeden yürüsün.
+    await Promise.all([lowRenderSeats(),lowRefreshAudioConnectionForSeat()]);
   }catch(error){showMessage(error.message||"Koltuk alınamadı.",true);}
 }
 async function lowToggleAudioMic(){
