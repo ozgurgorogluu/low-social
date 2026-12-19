@@ -689,6 +689,10 @@ body.is-authenticated .bottom-nav[hidden],
 @keyframes lowVipWreathGlow{from{opacity:.72;filter:drop-shadow(0 0 2px #e9b94e)}to{opacity:1;filter:drop-shadow(0 0 8px #ffe58b)}}
 @media(prefers-reduced-motion:reduce){.low-vip3-wreath,.low-vip3-wreath:before,.low-vip3-wreath:after{animation:none}}
 
+
+/* Hide all obsolete static crown and non-animated laurel treatments. */
+.low-level3-demo,.low-level3-crown,.low-level3-number,.low-level3-label,.low-level3-seat-crown,.low-level3-seat-tag,.low-lv3-chat-avatar,.lv3-laurel-left,.lv3-laurel-right{display:none!important}
+
 </style>
 <style id="chat-gift-wallet-style">
 #chatView .chat-gift-button{font-size:21px;background:linear-gradient(145deg,#3b2857,#251936);border:1px solid #8b63b9!important}
@@ -1429,6 +1433,8 @@ let presenceChannel = null;
 function setAvatar(url, name, vipLevel = 0) {
   const avatar = $("avatarLetter");
   avatar.classList.toggle("low-vip3-avatar",Number(vipLevel)>=3);
+  avatar.querySelector(".low-vip3-wreath")?.remove();
+  if(Number(vipLevel)>=3)avatar.insertAdjacentHTML("beforeend",'<span class="low-vip3-wreath" aria-label="VIP seviye 3"></span>');
   avatar.dataset.vipLevel=String(Number(vipLevel)||0);
   if (url) {
     avatar.innerHTML = "";
@@ -1483,7 +1489,9 @@ async function showProfile(user) {
   startIncomingCallPolling();
   // Ağır profil galerilerini girişte yükleme; ilgili ekran açılınca getir.
   $("homeAvatar").innerHTML = "";
+  window.lowOwnVipLevel=ownVipLevel;
   $("homeAvatar").classList.toggle("low-vip3-avatar",ownVipLevel>=3);
+  if(ownVipLevel>=3&&!$("homeAvatar").querySelector(".low-vip3-wreath"))$("homeAvatar").insertAdjacentHTML("beforeend",'<span class="low-vip3-wreath" aria-label="VIP seviye 3"></span>');
   if (avatarUrl) { const homeImg = document.createElement("img"); homeImg.src = avatarUrl; homeImg.alt = ""; $("homeAvatar").appendChild(homeImg); }
   else $("homeAvatar").textContent = (displayName || "L").trim().charAt(0).toUpperCase() || "L";
   $("composerAvatar").textContent = (displayName || "L").trim().charAt(0).toUpperCase() || "L";
@@ -1493,6 +1501,7 @@ async function showProfile(user) {
   // Arkadaşlar ve sayaçlar, kendi ekranları açıldığında yüklenir.
   $("meAvatar").innerHTML = "";
   $("meAvatar").classList.toggle("low-vip3-avatar",ownVipLevel>=3);
+  if(ownVipLevel>=3&&!$("meAvatar").querySelector(".low-vip3-wreath"))$("meAvatar").insertAdjacentHTML("beforeend",'<span class="low-vip3-wreath" aria-label="VIP seviye 3"></span>');
   if (avatarUrl) { const meImg = document.createElement("img"); meImg.src = avatarUrl; meImg.alt = "Profil fotoğrafı"; $("meAvatar").appendChild(meImg); }
   else $("meAvatar").textContent = (displayName || "L").trim().charAt(0).toUpperCase() || "L";
   $("profileName").textContent = displayName;
@@ -1772,7 +1781,7 @@ async function openMemberProfile(userId,options={}){
     const previousVerification=$("memberVerification");if(previousVerification)previousVerification.remove();
     identityText.insertBefore(verification,$("profileHint"));
     const presence=$("memberProfilePresence");profileIdentity.after(presence);
-    $("avatarGallery").replaceChildren();setAvatar(person.avatar_url,name);updateMemberProfilePresence(person.last_seen_at);await loadMemberAvatarGallery(userId,person.avatar_url);
+    $("avatarGallery").replaceChildren();setAvatar(person.avatar_url,name,person.vip_level);updateMemberProfilePresence(person.last_seen_at);await loadMemberAvatarGallery(userId,person.avatar_url);
     $("profileBio").textContent=person.bio||"";$("profileBio").style.display=person.bio?"block":"none";
     renderPublicProfile({id:person.id},name,person.bio||"",{gender:person.gender,birthday:person.birthday,country:person.country,city:person.city,nationality:person.country,vip_level:person.vip_level});
     $("publicHeight").textContent="Belirtilmedi";$("publicWeight").textContent="Belirtilmedi";
@@ -2578,7 +2587,7 @@ async function lowRenderSeats(){
     // Aktif konuşmacı seviyesi LiveKit'ten gelir; eski DB mic_enabled değeri
     // ses dalgasının diğer cihazlarda görünmesini engellememeli.
     const speaking=!!m&&liveLevel!==undefined;
-    const vip=Number(profile.vip_level)>0?'<span class="low-audio-seat-vip">♛ VIP '+Number(profile.vip_level)+'</span>':"";
+    const vip=Number(profile.vip_level)>0?'<span class="low-audio-seat-vip">VIP '+Number(profile.vip_level)+'</span>':"";
     const staffRole=lowRoomStaffRows.find(x=>x.user_id===m?.user_id)?.role==="admin"?"Yönetici":"";
     if(m){
       const micControl=mine
@@ -2757,7 +2766,7 @@ async function lowRenderRoomDetailsMembers(){
   const countNode=$("lowRoomDetailsMembers"),host=$("lowRoomDetailsMemberAvatars");
   // Üye sayısı, odaya daha önce katılmış farklı kişileri sayar.
   const [{data:rows,error},{data:approvedRows,error:approvedError},{data:roomInfo}]=await Promise.all([
-    client.from("room_participants").select("user_id,profiles(display_name,username,avatar_url)").eq("room_id",lowActiveAudioRoomId).order("joined_at"),
+    client.from("room_participants").select("user_id,profiles(display_name,username,avatar_url,vip_level)").eq("room_id",lowActiveAudioRoomId).order("joined_at"),
     client.from("room_membership_requests").select("user_id").eq("room_id",lowActiveAudioRoomId).eq("status","approved"),
     client.from("rooms").select("host_id").eq("id",lowActiveAudioRoomId).maybeSingle()
   ]);
@@ -2825,7 +2834,7 @@ function lowCloseListenersSheet(event){
 async function lowRenderListeners(){
   const host=$("lowAudioListeners");if(!host||!lowActiveAudioRoomId)return;
   const {data:rows,error}=await client.from("room_participants")
-    .select("user_id,role,seat_index,profiles(display_name,username,avatar_url)")
+    .select("user_id,role,seat_index,profiles(display_name,username,avatar_url,vip_level)")
     .eq("room_id",lowActiveAudioRoomId).is("left_at",null).order("joined_at");
   if(error){console.warn("Dinleyiciler yüklenemedi:",error.message);return;}
   await lowRenderRoomDetailsMembers();
@@ -2862,7 +2871,7 @@ function lowSubscribeRoomChat(roomId){
     if(!lowActiveAudioRoomId||String(lowActiveAudioRoomId)!==String(roomId))return;
     const host=$("lowRoomChatMessages");if(!host)return;
     const {data,error}=await client.from("room_messages")
-      .select("id,room_id,sender_id,body,created_at,profiles(display_name,username,avatar_url)")
+      .select("id,room_id,sender_id,body,created_at,profiles(display_name,username,avatar_url,vip_level)")
       .eq("room_id",roomId).order("created_at",{ascending:false}).limit(100);
     if(error){console.warn("Oda mesajları yenilenemedi:",error.message);return;}
     (data||[]).reverse().forEach(lowAppendRoomMessage);
@@ -3751,6 +3760,7 @@ function makePersonRow(person, buttonText, onAction, disabled = false, skipProfi
   row.dataset.searchText = [person.id, person.username, person.display_name].filter(Boolean).join(" ");
   const avatar = document.createElement("div");
   avatar.className = "person-avatar";
+  if(Number(person.vip_level)>=3){avatar.classList.add("low-vip3-avatar");avatar.insertAdjacentHTML("beforeend",'<span class="low-vip3-wreath" aria-label="VIP seviye 3"></span>');}
   if (person.avatar_url) {
     const img = document.createElement("img");
     img.src = person.avatar_url; img.alt = ""; avatar.appendChild(img);
@@ -4182,6 +4192,8 @@ async function renderMessage(message){
   const avatar=document.createElement("div");
   avatar.className="chat-message-avatar";
   const avatarUrl=chatAvatarById[message.sender_id]||"";
+  const chatVipLevel=Number((message.sender_id===window.currentUser?.id?window.lowOwnVipLevel:activeChatFriend?.vip_level)||0);
+  if(chatVipLevel>=3){avatar.classList.add("low-vip3-avatar");avatar.insertAdjacentHTML("beforeend",'<span class="low-vip3-wreath" aria-label="VIP seviye 3"></span>');}
   if(avatarUrl){
     const img=document.createElement("img");img.src=avatarUrl;img.alt="";avatar.appendChild(img);
   }else{
