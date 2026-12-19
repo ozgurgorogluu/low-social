@@ -2212,7 +2212,12 @@ async function lowLoadRoomEventsAndRanking(){
   client.auth.getUser()
  ]);
  const eventHost=$("lowRoomEventCreate");
- if(eventHost)eventHost.hidden=!(authResult.data?.user?.id===roomResult.data?.host_id);
+ let canManageEvents=!!authResult.data?.user?.id&&authResult.data.user.id===roomResult.data?.host_id;
+ if(!canManageEvents&&authResult.data?.user?.id){
+  const {data:staff}=await client.from("room_staff").select("role,permissions").eq("room_id",lowActiveAudioRoomId).eq("user_id",authResult.data.user.id).maybeSingle();
+  canManageEvents=staff?.role==="admin"&&staff?.permissions?.manage_members===true;
+ }
+ if(eventHost)eventHost.hidden=!canManageEvents;
  const events=$("lowRoomEventsList");
  if(events){
   if(eventsResult.error)events.textContent="Etkinlikler şu anda yüklenemedi.";
