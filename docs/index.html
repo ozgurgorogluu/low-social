@@ -2158,6 +2158,7 @@ function lowSubscribeRoomGiftFeed(roomId){
    const {data:gifts}=await client.from("gift_catalog").select("id,name,emoji").in("id",ids);
    const byId=new Map((gifts||[]).map(g=>[g.id,g]));
    fresh.forEach(x=>lowShowRoomGiftAnimation(byId.get(x.gift_id)||{name:"Hediye",emoji:"🎁"}));
+   Promise.all([lowRefreshRoomLevel(),lowLoadRoomGiftRankings()]).catch(error=>console.warn("Oda ilerlemesi güncellenemedi:",error));
   }
  };
  refresh();lowRoomGiftPollTimer=setInterval(refresh,3000);
