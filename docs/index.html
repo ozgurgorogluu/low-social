@@ -2016,6 +2016,7 @@ let lowAudioMicBusy=false;
 let lowMicToggleQueue=Promise.resolve();
 let lowMicToggleVersion=0;
 let lowMicDesiredState=null;
+let lowMicCanPublish=false;
 let lowMicLastError="";
 let lowPendingMicStream=null;
 let lowOwnedMicStream=null;
@@ -2053,6 +2054,7 @@ function lowBindMicRoomEvents(room){
 async function lowSetMicEnabled(enabled, room=lowAudioRoomInstance, roomId=lowActiveAudioRoomId){
   if(!room?.localParticipant||!roomId)throw new Error("Mikrofon bağlantısı hazır değil.");
   const desired=!!enabled;
+  if(desired&&!lowMicCanPublish)throw new Error("Mikrofonu açmak için boş olmayan bir konuşmacı koltuğunda olmalısın. Yönetici seni susturduysa önce susturmanın kaldırılması gerekir.");
   const version=++lowMicToggleVersion;
   lowMicDesiredState=desired;
   lowMicLastError="";
@@ -3035,6 +3037,7 @@ async function lowRefreshAudioConnectionForSeat(){
   if(tokenError)throw tokenError;
   if(session?.error)throw new Error(session.error);
   if(!session?.token||!session?.serverUrl)throw new Error("Ses bağlantısı için izin alınamadı.");
+  lowMicCanPublish=!!session.canSpeak;
   const room=new LivekitClient.Room({adaptiveStream:true,dynacast:true});
   lowAudioRoomInstance=room;
   lowBindMicRoomEvents(room);
@@ -3120,7 +3123,7 @@ async function lowLeaveAudioRoom(){
   const wasHost=lowActiveAudioRoomHost;
   const seatChannel=lowAudioSeatChannel;lowAudioSeatChannel=null;
   const chatChannel=lowRoomChatChannel;lowRoomChatChannel=null;
-  lowActiveAudioRoomId=null;lowActiveAudioRoomHost=false;lowAudioRoomMinimized=false;lowMicDesiredState=null;lowMicLastError="";lowMicToggleVersion++;
+  lowActiveAudioRoomId=null;lowActiveAudioRoomHost=false;lowAudioRoomMinimized=false;lowMicDesiredState=null;lowMicCanPublish=false;lowMicLastError="";lowMicToggleVersion++;
   lowCloseRoomActionSheet();
   if($("lowMinimizedRoomDock"))$("lowMinimizedRoomDock").hidden=true;
   const micButton=$("lowAudioMicButton");if(micButton)micButton.disabled=true;
