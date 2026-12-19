@@ -2038,6 +2038,16 @@ async function lowOpenAudioRoom(roomId){
     $("lowAudioRoomTitle").textContent=session.roomTitle||"Sesli oda";
     const room=new LivekitClient.Room({adaptiveStream:true,dynacast:true});
     lowAudioRoomInstance=room;
+    const refreshMicState=()=>{
+      if(lowAudioRoomInstance!==room)return;
+      lowRenderSeats();
+      lowRenderAudioMembers();
+    };
+    // LiveKit mikrofon mute/unmute olayları diğer cihazlarda anında görünür.
+    room.on(LivekitClient.RoomEvent.TrackMuted||"trackMuted",refreshMicState);
+    room.on(LivekitClient.RoomEvent.TrackUnmuted||"trackUnmuted",refreshMicState);
+    room.on(LivekitClient.RoomEvent.LocalTrackPublished||"localTrackPublished",refreshMicState);
+    room.on(LivekitClient.RoomEvent.LocalTrackUnpublished||"localTrackUnpublished",refreshMicState);
     room.on(LivekitClient.RoomEvent.TrackSubscribed,(track,publication,participant)=>{
       if(track.kind===LivekitClient.Track.Kind.Audio){
         const el=track.attach();el.autoplay=true;$("lowAudioElements").appendChild(el);
@@ -2086,7 +2096,7 @@ function lowSubscribeSeatUpdates(roomId){
   };
   lowAudioSeatChannel=client.channel("low-room-seats-"+roomId,{config:{broadcast:{self:false}}})
     .on("postgres_changes",{event:"*",schema:"public",table:"room_participants",filter:"room_id=eq."+roomId},refreshRoomPeople)
-    .on("broadcast",{event:"seat-changed"},refreshRoomPeople)
+    .on("broadcast",{event:"room-state-changed"},refreshRoomPeople)
     .subscribe(status=>{
       if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){
         console.warn("Oda katılımcı canlı bağlantısı:",status);
@@ -2523,6 +2533,15 @@ async function lowRefreshAudioConnectionForSeat(){
   if(!session?.token||!session?.serverUrl||!session.canSpeak)throw new Error("Konuşmacı bağlantısı için izin alınamadı.");
   const room=new LivekitClient.Room({adaptiveStream:true,dynacast:true});
   lowAudioRoomInstance=room;
+  const refreshMicState=()=>{
+    if(lowAudioRoomInstance!==room)return;
+    lowRenderSeats();
+    lowRenderAudioMembers();
+  };
+  room.on(LivekitClient.RoomEvent.TrackMuted||"trackMuted",refreshMicState);
+  room.on(LivekitClient.RoomEvent.TrackUnmuted||"trackUnmuted",refreshMicState);
+  room.on(LivekitClient.RoomEvent.LocalTrackPublished||"localTrackPublished",refreshMicState);
+  room.on(LivekitClient.RoomEvent.LocalTrackUnpublished||"localTrackUnpublished",refreshMicState);
   room.on(LivekitClient.RoomEvent.TrackSubscribed,(track)=>{
     if(track.kind===LivekitClient.Track.Kind.Audio){
       const el=track.attach();el.autoplay=true;$("lowAudioElements")?.appendChild(el);
@@ -2560,7 +2579,7 @@ async function lowClaimAudioSeat(seatIndex){
     if(error)throw error;
     // Koltuk değişimini odadaki diğer cihazlara anında bildir; veritabanı yayını gecikse bile ekranları yenile.
     if(lowAudioSeatChannel){
-      const broadcastResult=await lowAudioSeatChannel.send({type:"broadcast",event:"seat-changed",payload:{roomId,seatIndex:Number(seatIndex)}});
+      const broadcastResult=await lowAudioSeatChannel.send({type:"broadcast",event:"room-state-changed",payload:{roomId,kind:"seat",seatIndex:Number(seatIndex)}});
       if(broadcastResult?.error)console.warn("Koltuk değişikliği bildirilemedi:",broadcastResult.error);
     }
     // Ses bağlantısı tamamlanana kadar mikrofon düğmesi devre dışı kalır; böylece
@@ -2582,6 +2601,11 @@ async function lowToggleAudioMic(){
     const enabled=!room.localParticipant.isMicrophoneEnabled;
     await room.localParticipant.setMicrophoneEnabled(enabled);
     const actual=!!room.localParticipant.isMicrophoneEnabled;
+    // Mikrofon durumunu odadaki diğer cihazlara anında duyur.
+    if(lowAudioSeatChannel&&lowActiveAudioRoomId){
+      const notice=await lowAudioSeatChannel.send({type:"broadcast",event:"room-state-changed",payload:{roomId:lowActiveAudioRoomId,kind:"microphone",enabled:actual}});
+      if(notice?.error)console.warn("Mikrofon durumu bildirilemedi:",notice.error);
+    }
     if(button){button.textContent=actual?"🎙 Mikrofonu kapat":"🎙 Mikrofonu aç";}
     const hint=$("lowAudioRoomHint");
     if(hint)hint.textContent=actual?"Mikrofonun açık. Diğer katılımcılar seni duyabilir.":"Mikrofonun kapalı. İstediğinde tekrar açabilirsin.";
