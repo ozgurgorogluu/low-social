@@ -2556,7 +2556,7 @@ async function lowRenderSeats(){
     // ses dalgasının diğer cihazlarda görünmesini engellememeli.
     const speaking=!!m&&liveLevel!==undefined;
     const vip=Number(profile.vip_level)>0?'<span class="low-audio-seat-vip">♛ VIP '+Number(profile.vip_level)+'</span>':"";
-    const staffRole=m?.user_id===lowRoomHostId?"Oda sahibi":(lowRoomStaffRows.find(x=>x.user_id===m?.user_id)?.role==="admin"?"Yönetici":(lowRoomStaffRows.find(x=>x.user_id===m?.user_id)?.role==="dj"?"DJ":""));
+    const staffRole=lowRoomStaffRows.find(x=>x.user_id===m?.user_id)?.role==="admin"?"Yönetici":"";
     if(m){
       const micControl=mine
         ?(m.is_muted_by_staff
