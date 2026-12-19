@@ -2616,13 +2616,19 @@ async function lowSendRoomMessage(event){
 let lowActiveSpeakerLevels=new Map();
 function lowUpdateSpeakingSeats(speakers){
   const grid=$("lowAudioSeats");
-  // ActiveSpeakersChanged olayı yalnızca aktif konuşmacıları gönderir.
-  // Liste içindeki isSpeaking/audioLevel alanları SDK sürümüne göre farklı
-  // güncellenebildiğinden ikinci bir eşik filtresi uygulama.
+  const room=lowAudioRoomInstance;
   const active=new Map();
   (speakers||[]).forEach(p=>{
     if(!p)return;
-    const identity=p.identity??p.sid;
+    // LiveKit SDK sürümlerinde katılımcı kimliği farklı alanlarda gelebilir.
+    let identity=p.identity||p.participantInfo?.identity||null;
+    if(!identity&&p.sid&&room){
+      if(room.localParticipant?.sid===p.sid)identity=room.localParticipant.identity;
+      else{
+        const match=Array.from(room.remoteParticipants?.values?.()||[]).find(x=>x.sid===p.sid);
+        identity=match?.identity||null;
+      }
+    }
     if(identity==null)return;
     const raw=Number(p.audioLevel);
     active.set(String(identity),Number.isFinite(raw)&&raw>0?Math.max(.12,Math.min(1,raw)):.35);
@@ -2630,7 +2636,7 @@ function lowUpdateSpeakingSeats(speakers){
   lowActiveSpeakerLevels=active;
   if(!grid)return;
   grid.querySelectorAll(".low-audio-seat-card[data-user-id]").forEach(card=>{
-    const level=lowActiveSpeakerLevels.get(String(card.dataset.userId));
+    const level=active.get(String(card.dataset.userId));
     const speaking=level!==undefined;
     card.classList.toggle("speaking",speaking);
     if(speaking)card.style.setProperty("--voice-level",String(level));
