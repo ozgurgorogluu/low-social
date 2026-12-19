@@ -2241,9 +2241,11 @@ async function lowOpenAudioRoom(roomId){
     ].filter(p=>p&&p.isSpeaking);
     lowUpdateSpeakingSeats([...initialActive,...initialParticipants]);
     await lowRenderSeats();
-    const initialMicEnabled=lowActiveAudioRoomHost||member.role==="speaker"||member.seat_index!==null;
-    lowMicDesiredState=initialMicEnabled;
-    await lowSetMicEnabled(initialMicEnabled,room,roomId);
+    // Odaya veya konuşmacı koltuğuna girince mikrofon otomatik açılmaz.
+    // Kullanıcı kendi koltuk mikrofonu düğmesine dokunarak yayını başlatır.
+    const initialMicEnabled=false;
+    lowMicDesiredState=false;
+    await lowSetMicEnabled(false,room,roomId);
     $("lowAudioRoomStatus").textContent="Sesli odaya bağlandın";
     $("lowAudioRoomHint").textContent=initialMicEnabled?"Mikrofonun açık. Diğer katılımcılar seni duyabilir.":"Mikrofonun kapalı. İstediğinde açabilirsin.";
     const canControlMic=lowActiveAudioRoomHost||member.role==="speaker"||!!member.seat_index;
@@ -2897,8 +2899,8 @@ async function lowRefreshAudioConnectionForSeat(){
   });
   await room.connect(session.serverUrl,session.token);
   if(lowActiveAudioRoomId!==roomId){await room.disconnect();return;}
-  const desiredMicEnabled=!!session.canSpeak;
-  lowMicDesiredState=desiredMicEnabled;
+  const desiredMicEnabled=false;
+  lowMicDesiredState=false;
   if(!desiredMicEnabled&&lowPendingMicStream){
     lowStopMicStream(lowPendingMicStream);lowPendingMicStream=null;
   }
@@ -2927,33 +2929,17 @@ async function lowClaimAudioSeat(seatIndex){
   if(!Number.isInteger(Number(seatIndex))||Number(seatIndex)<1||Number(seatIndex)>25)return;
   lowAudioMicBusy=true;
   try{
-    // Mikrofon iznini koltuğa yapılan gerçek dokunuş sırasında iste.
-    // Safari, izin isteğini uzun ağ işlemlerinden sonra başlatırsa engelleyebilir.
-    if(!navigator.mediaDevices?.getUserMedia)throw new Error("Bu tarayıcı mikrofon erişimini desteklemiyor.");
-    const capturedStream=await navigator.mediaDevices.getUserMedia({
-      audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},
-      video:false
-    });
-    if(!capturedStream.getAudioTracks?.().length){
-      lowStopMicStream(capturedStream);
-      throw new Error("Mikrofon cihazı bulunamadı.");
-    }
-    lowStopMicStream(lowPendingMicStream);
-    lowPendingMicStream=capturedStream;
+    // Koltuk almak mikrofonu açmaz; mikrofon izni yalnızca kullanıcı
+    // kendi koltuğundaki mikrofon düğmesine dokunduğunda istenir.
     const roomId=lowActiveAudioRoomId;
     const {error}=await client.rpc("claim_room_seat",{p_room_id:roomId,p_seat_index:Number(seatIndex)});
     if(error)throw error;
-    // Ses bağlantısı tamamlanana kadar mikrofon düğmesi devre dışı kalır; böylece
-    // bağlantının otomatik açma işlemi kullanıcının kapatma komutunu ezemez.
     const refreshResults=await Promise.allSettled([lowRenderSeats(),lowRefreshAudioConnectionForSeat()]);
     const refreshFailure=refreshResults.find(x=>x.status==="rejected");
     if(refreshFailure)throw refreshFailure.reason;
   }catch(error){
-    if(lowPendingMicStream){lowStopMicStream(lowPendingMicStream);lowPendingMicStream=null;}
-    if(lowOwnedMicStream){lowStopMicStream(lowOwnedMicStream);lowOwnedMicStream=null;}
     showMessage(error.message||"Koltuk alınamadı.",true);
-  }
-  finally{lowAudioMicBusy=false;await lowRenderSeats();}
+  }finally{lowAudioMicBusy=false;await lowRenderSeats();}
 }
 async function lowToggleAudioMic(){
   const room=lowAudioRoomInstance;
