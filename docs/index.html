@@ -2478,7 +2478,7 @@ async function lowLoadRoomStaff(){
   const isOwner=!!auth?.user?.id&&auth.user.id===lowRoomHostId;
   panel.hidden=!isOwner;
   if(!isOwner)return;
-  const options=lowRoomMembersCache.filter(m=>m.id!==lowRoomHostId).map(m=>{
+  const options=lowRoomMembersCache.filter(m=>m.id!==lowRoomHostId&&m.activeRoomId===lowActiveAudioRoomId).map(m=>{
     const p=m.profile||{},label=p.display_name||p.username||"LOW üyesi";
     return '<option value="'+lowEscapeRoomText(m.id)+'">'+lowEscapeRoomText(label)+'</option>';
   }).join("");
