@@ -1964,6 +1964,7 @@ async function lowJoinRoom(roomId){
   if(userError||!userData.user){showMessage("Oturum doğrulanamadı.",true);return;}
   const {error}=await client.from("room_participants").insert({room_id:roomId,user_id:userData.user.id,role:"listener"});
   if(error&&error.code!=="23505"){showMessage("Odaya katılınamadı: "+error.message,true);return;}
+  if(!error)await lowPostRoomJoinMessage(roomId,userData.user.id);
   await lowOpenAudioRoom(roomId);
 }
 
@@ -2265,6 +2266,14 @@ async function lowRenderListeners(){
     return '<div class="low-audio-listener">'+avatar+'<span>'+lowEscapeRoomText(name)+'</span></div>';
   }).join("");
 }
+async function lowPostRoomJoinMessage(roomId,userId){
+  const {data,error}=await client.from("room_messages")
+    .insert({room_id:roomId,sender_id:userId,body:"odaya katıldı"})
+    .select("id,room_id,sender_id,body,created_at,profiles(display_name,username,avatar_url)")
+    .single();
+  if(error){console.warn("Odaya katıldı bildirimi gönderilemedi:",error.message);return;}
+  lowAppendRoomMessage({...data,is_join_event:true});
+}
 function lowSubscribeRoomChat(roomId){
   if(lowRoomChatChannel){client.removeChannel(lowRoomChatChannel);lowRoomChatChannel=null;}
   if(window.lowRoomChatPollTimer){clearInterval(window.lowRoomChatPollTimer);window.lowRoomChatPollTimer=null;}
@@ -2273,21 +2282,6 @@ function lowSubscribeRoomChat(roomId){
       const {data,error}=await client.from("room_messages").select("id,room_id,sender_id,body,created_at,profiles(display_name,username,avatar_url)").eq("id",payload.new.id).maybeSingle();
       if(error)console.warn("Oda anlık mesajı alınamadı:",error.message);
       if(data)lowAppendRoomMessage(data);
-    })
-    .on("postgres_changes",{event:"INSERT",schema:"public",table:"room_participants",filter:"room_id=eq."+roomId},async payload=>{
-      const joined=payload.new;
-      if(!joined?.user_id||String(lowActiveAudioRoomId)!==String(roomId))return;
-      const {data,error}=await client.from("room_participants")
-        .select("user_id,profiles(display_name,username,avatar_url)")
-        .eq("room_id",roomId).eq("user_id",joined.user_id).is("left_at",null).maybeSingle();
-      if(error)console.warn("Odaya katılan üye bilgisi alınamadı:",error.message);
-      const profile=data?.profiles||{};
-      lowAppendRoomMessage({
-        id:"join-"+String(joined.id||joined.user_id)+"-"+String(joined.joined_at||Date.now()),
-        room_id:roomId,sender_id:joined.user_id,body:"odaya katıldı",
-        created_at:joined.joined_at||new Date().toISOString(),
-        profiles:profile,is_join_event:true
-      });
     })
     .subscribe(status=>{if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")console.warn("Oda mesajlarının canlı bağlantısı:",status);});
   // Realtime bildirimi kaçarsa diye 3 saniyede bir yeni mesajları da kontrol et.
