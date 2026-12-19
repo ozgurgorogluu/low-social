@@ -241,6 +241,18 @@ body.is-authenticated .bottom-nav[hidden],
 .person-row{cursor:pointer}
 .profile-photo-stage{height:min(43vh,390px);min-height:245px;position:relative;overflow:hidden;border-radius:17px;background:#0b0911;border:1px solid rgba(195,164,255,.18)}
 .profile-main-photo{width:100%;height:100%;border:0;border-radius:0;box-shadow:none;display:grid;place-items:center;font-size:58px}
+/* Gecici Lv.3 profil rozeti demosu */
+.low-level3-demo{position:absolute;z-index:4;left:50%;bottom:18px;transform:translateX(-50%);width:116px;height:104px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;pointer-events:none;filter:drop-shadow(0 0 10px #a855f7aa);animation:lowLevel3Float 2.8s ease-in-out infinite}
+.low-level3-crown{position:absolute;top:-2px;font-size:35px;line-height:1;color:#ffd76b;text-shadow:0 0 7px #ffb52e,0 0 17px #ff9f1a;animation:lowLevel3Crown 2s ease-in-out infinite}
+.low-level3-number{font-size:49px;line-height:1;font-weight:1000;font-style:italic;color:#fff0a5;-webkit-text-stroke:1.5px #a64b00;text-shadow:0 2px 0 #7b2c00,0 0 8px #ffc44d,0 0 18px #ff9b24}
+.low-level3-label{margin-top:2px;padding:3px 17px;border:1px solid #ffdc72;border-radius:20px;background:linear-gradient(100deg,#40106d,#8c38ca,#321052);color:#fff;font-size:13px;font-weight:950;letter-spacing:1px;box-shadow:0 0 10px #d58aff, inset 0 0 8px #ffffff55}
+.low-level3-spark{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff5a8;box-shadow:0 0 8px 3px #ffbd45;animation:lowLevel3Spark 1.5s ease-in-out infinite}
+.low-level3-spark.s1{left:3px;top:44px}.low-level3-spark.s2{right:1px;top:55px;animation-delay:.45s}.low-level3-spark.s3{right:18px;top:15px;animation-delay:.8s}
+@keyframes lowLevel3Float{0%,100%{translate:0 0}50%{translate:0 -5px}}
+@keyframes lowLevel3Crown{0%,100%{filter:brightness(1)}50%{filter:brightness(1.5) drop-shadow(0 0 8px #ffe17b)}}
+@keyframes lowLevel3Spark{0%,100%{opacity:.15;scale:.6}50%{opacity:1;scale:1.6}}
+#profile.viewing-member .low-level3-demo{display:none}
+
 .profile-main-photo img{width:100%;height:100%;object-fit:cover;border-radius:0}
 .profile-pencil{position:absolute;right:12px;top:12px;width:42px;height:42px;border:1px solid #ffffff40;border-radius:13px;background:#100c19cc;color:white;font-size:22px;backdrop-filter:blur(12px)}
 .profile-gallery-wrap{overflow-x:auto;margin:12px 0 14px}
@@ -1252,7 +1264,7 @@ body.is-authenticated .bottom-nav[hidden],
 
 <div id="memberProfileBack" class="member-profile-back" hidden><button type="button" onclick="closeMemberProfile()">‹</button><span>Kişi profili</span></div>
 <div class="card profile-card">
-  <div class="profile-photo-stage"><div class="avatar profile-main-photo" id="avatarLetter">L</div><div class="member-other-photos" id="memberOtherPhotos" aria-label="Diğer profil fotoğrafları"></div><button class="profile-pencil" type="button" onclick="openEditPage()" aria-label="Profili düzenle" title="Profili düzenle">✎</button></div>
+  <div class="profile-photo-stage"><div class="avatar profile-main-photo" id="avatarLetter">L</div><div class="low-level3-demo" aria-label="Örnek seviye 3 rozeti"><span class="low-level3-crown">♛</span><span class="low-level3-number">3</span><span class="low-level3-label">Lv.3</span><i class="low-level3-spark s1"></i><i class="low-level3-spark s2"></i><i class="low-level3-spark s3"></i></div><div class="member-other-photos" id="memberOtherPhotos" aria-label="Diğer profil fotoğrafları"></div><button class="profile-pencil" type="button" onclick="openEditPage()" aria-label="Profili düzenle" title="Profili düzenle">✎</button></div>
   <div class="member-profile-presence" id="memberProfilePresence" hidden></div>
   <div class="profile-gallery-wrap"><div class="profile-gallery" id="avatarGallery"><button class="gallery-add" type="button" onclick="openAlbumPhotoMenu()" aria-label="Fotoğraf ekle">+</button></div></div>
   <div class="profile-identity"><div style="min-width:0"><b id="profileName"></b><div class="handle" id="profileHint">Profilini görüntülemek ve düzenlemek için profil fotoğrafına dokun.</div></div><span class="pill">AKTİF</span></div>
