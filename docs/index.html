@@ -2087,7 +2087,8 @@ async function lowOpenAudioRoom(roomId){
     showMessage(error.message||"Ses odasına bağlanılamadı.",true);
   }
 }
-let lowSeatRenderRequest=0;
+let lowSeatRenderInFlight=false;
+let lowSeatRenderPending=false;
 function lowSubscribeSeatUpdates(roomId){
   if(lowAudioSeatChannel){client.removeChannel(lowAudioSeatChannel);lowAudioSeatChannel=null;}
   if(lowAudioSeatPollTimer){clearInterval(lowAudioSeatPollTimer);lowAudioSeatPollTimer=null;}
@@ -2109,14 +2110,16 @@ function lowSubscribeSeatUpdates(roomId){
   lowAudioSeatPollTimer=setInterval(refreshRoomPeople,1200);
 }
 async function lowRenderSeats(){
-  const requestId=++lowSeatRenderRequest;
-  const grid=$("lowAudioSeats");if(!grid||!lowActiveAudioRoomId)return;
+  if(lowSeatRenderInFlight){lowSeatRenderPending=true;return;}
+  lowSeatRenderInFlight=true;
+  const renderRoomId=lowActiveAudioRoomId;
+  try{
+  const grid=$("lowAudioSeats");if(!grid||!renderRoomId)return;
   // Mevcut koltukları ekranda tut; sadece ilk çizimde yer tutucu göster.
   lowAudioRoomCapacity=25;
   if(!grid.children.length){
     grid.innerHTML=Array.from({length:25},(_,i)=>'<button type="button" class="low-audio-seat" disabled aria-label="Boş konuşmacı koltuğu '+(i+1)+'"><span class="low-audio-seat-circle">+</span><span class="low-audio-seat-name">'+(i+1)+'</span></button>').join("");
   }
-  const renderRoomId=lowActiveAudioRoomId;
   lowAudioRoomCapacity=25;
   // Kullanılmayan oda sorgusunu kaldır; koltuk ve oturum bilgilerini birlikte al.
   // Koltuk durumunu profil JOIN'inden bağımsız oku. Profil ilişkisi/izin hatası,
@@ -2127,14 +2130,14 @@ async function lowRenderSeats(){
       .eq("room_id",renderRoomId).is("left_at",null).not("seat_index","is",null).order("seat_index"),
     client.auth.getUser()
   ]);
-  if(String(lowActiveAudioRoomId)!==String(renderRoomId)||requestId!==lowSeatRenderRequest)return;
+  if(String(lowActiveAudioRoomId)!==String(renderRoomId))return;
   if(error){console.warn("Koltuk verisi okunamadı:",error.message);return;}
   const userIds=[...new Set((members||[]).map(m=>m.user_id).filter(Boolean))];
   let profileMap={};
   if(userIds.length){
     const {data:profiles,error:profileError}=await client.from("profiles")
       .select("id,display_name,username,avatar_url,vip_level").in("id",userIds);
-    if(String(lowActiveAudioRoomId)!==String(renderRoomId)||requestId!==lowSeatRenderRequest)return;
+    if(String(lowActiveAudioRoomId)!==String(renderRoomId))return;
     if(profileError)console.warn("Koltuk profilleri okunamadı:",profileError.message);
     (profiles||[]).forEach(p=>{profileMap[p.id]=p;});
   }
@@ -2159,8 +2162,14 @@ async function lowRenderSeats(){
     }
     return '<button type="button" class="low-audio-seat" onclick="lowClaimAudioSeat('+n+')" aria-label="Boş konuşmacı koltuğu '+n+'"><span class="low-audio-seat-circle">+</span><span class="low-audio-seat-name">'+String(n)+'</span></button>';
   }).join("");
+  }finally{
+    lowSeatRenderInFlight=false;
+    if(lowSeatRenderPending){
+      lowSeatRenderPending=false;
+      if(lowActiveAudioRoomId)Promise.resolve().then(()=>lowRenderSeats());
+    }
+  }
 }
-
 let lowRoomDetailsMembersExpanded=false;
 function lowToggleRoomMembers(){
   lowOpenRoomMembersSheet();
