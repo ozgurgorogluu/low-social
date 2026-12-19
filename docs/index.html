@@ -7112,6 +7112,18 @@ body.low-audio-room-open.low-room-custom-keyboard-open #lowAudioRoomPage .low-ro
   min-width:16px!important;min-height:16px!important;border-radius:5px!important;
 }
 #lowAudioRoomPage #lowAudioRoomId{font-size:8px!important;line-height:1!important;padding:2px 6px!important}
+
+/* Seviye simgesini kayan oda adından bağımsız olarak profil kutusunun sağında göster. */
+#lowAudioRoomPage > .low-audio-room-top > .low-audio-room-identity{position:relative!important;padding-right:30px!important;}
+#lowAudioRoomPage .low-audio-room-name-line{padding-right:0!important;overflow:visible!important;}
+#lowAudioRoomPage .low-audio-room-level-badge#lowAudioRoomLevelBadge{
+  display:grid!important;visibility:visible!important;opacity:1!important;
+  position:absolute!important;right:7px!important;top:50%!important;transform:translateY(-50%)!important;
+  z-index:20!important;width:18px!important;height:18px!important;min-width:18px!important;
+  flex:none!important;border-radius:50%!important;background:linear-gradient(135deg,#39d69a,#148b75)!important;
+  color:#fff!important;font-size:12px!important;line-height:18px!important;text-align:center!important;
+  box-shadow:0 0 0 2px rgba(5,24,22,.9),0 0 10px rgba(57,214,154,.45)!important;
+}
 </style>
 <script id="low-room-long-title-marquee-script">
 (function(){
