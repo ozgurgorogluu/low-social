@@ -2255,6 +2255,13 @@ async function lowRsvpRoomEvent(eventId){
  if(error){showMessage(error.message||"Etkinliğe katılım kaydedilemedi.",true);return;}
  showMessage("Etkinliğe katılımın kaydedildi.");await lowLoadRoomEventsAndRanking();
 }
+function lowResumeRemoteAudioPlayback(){
+ const host=$("lowAudioElements");
+ if(!host)return;
+ host.querySelectorAll("audio").forEach(audio=>{
+  if(audio.paused)audio.play().catch(()=>{});
+ });
+}
 async function lowOpenAudioRoom(roomId){
   const micButton=$("lowAudioMicButton");
   if(micButton)micButton.onclick=lowToggleAudioMic;
@@ -2265,6 +2272,11 @@ async function lowOpenAudioRoom(roomId){
   // Canlı koltuk takibini LiveKit bağlantısını beklemeden başlat.
   lowSubscribeSeatUpdates(roomId);
   navigate("lowAudioRoomPage");
+  const audioPage=$("lowAudioRoomPage");
+  if(audioPage&&!audioPage.dataset.audioUnlockBound){
+    audioPage.dataset.audioUnlockBound="1";
+    audioPage.addEventListener("pointerup",lowResumeRemoteAudioPlayback,{passive:true});
+  }
   // Oda sohbeti ses bağlantısından bağımsız başlatılır; LiveKit bağlanmasa da mesajlar çalışır.
   lowSubscribeRoomChat(roomId);
   lowSubscribeRoomGiftFeed(roomId);
@@ -2322,7 +2334,7 @@ async function lowOpenAudioRoom(roomId){
     lowBindMicRoomEvents(room);
     room.on(LivekitClient.RoomEvent.TrackSubscribed,(track,publication,participant)=>{
       if(track.kind===LivekitClient.Track.Kind.Audio){
-        const el=track.attach();el.autoplay=true;$("lowAudioElements").appendChild(el);
+        const el=track.attach();el.autoplay=true;el.playsInline=true;$("lowAudioElements").appendChild(el);el.play().catch(()=>{});
       }
       lowRenderAudioMembers();
     });
