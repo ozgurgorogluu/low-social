@@ -1979,6 +1979,8 @@ let lowActiveAudioRoomHost=false;
 let lowAudioRoomMinimized=false;
 let lowAudioRoomInstance=null;
 let lowAudioMicBusy=false;
+let lowMicToggleQueue=Promise.resolve();
+let lowMicDesiredState=null;
 let lowAudioRoomCapacity=25;
 let lowAudioVoiceTimer=null;
 let lowAudioSeatPollTimer=null;
@@ -2531,7 +2533,8 @@ async function lowRefreshAudioConnectionForSeat(){
   // Koltuk değiştirirken kullanıcının mevcut mikrofon tercihini koru.
   const preservedMicEnabled=!!previousRoom?.localParticipant?.isMicrophoneEnabled;
   const micButton=$("lowAudioMicButton");
-  if(micButton)micButton.disabled=true;
+  // Koltuk değişiminde ana mikrofon düğmesini kilitleme; bağlantı yenilenirken
+  // kullanıcı tercihi kuyrukta korunur.
   lowAudioRoomInstance=null;
   // Yeni izin token'ı alınırken eski ses bağlantısını kapat; iki ağ işlemi paralel yürüsün.
   const [tokenResult]=await Promise.all([
@@ -2603,26 +2606,46 @@ async function lowClaimAudioSeat(seatIndex){
 async function lowToggleAudioMic(){
   const room=lowAudioRoomInstance;
   if(!room||!room.localParticipant){showMessage("Mikrofon bağlantısı henüz hazır değil.",true);return;}
-  if(lowAudioMicBusy)return;
-  lowAudioMicBusy=true;
+  const participant=room.localParticipant;
+  // Ekranı ve düğmeyi bekletmeden değiştir; hızlı art arda dokunuşları sıraya al.
+  const current=lowMicDesiredState===null?!!participant.isMicrophoneEnabled:lowMicDesiredState;
+  const desired=!current;
+  lowMicDesiredState=desired;
   const button=$("lowAudioMicButton");
-  if(button)button.disabled=true;
-  try{
-    const enabled=!room.localParticipant.isMicrophoneEnabled;
-    await room.localParticipant.setMicrophoneEnabled(enabled);
-    const actual=!!room.localParticipant.isMicrophoneEnabled;
-    if(button)button.textContent=actual?"🎙 Mikrofonu kapat":"🎙 Mikrofonu aç";
-    const hint=$("lowAudioRoomHint");
-    if(hint)hint.textContent=actual?"Mikrofonun açık. Diğer katılımcılar seni duyabilir.":"Mikrofonun kapalı. İstediğinde tekrar açabilirsin.";
-    const {error:micStateError}=await client.rpc("set_room_mic_status",{p_room_id:lowActiveAudioRoomId,p_enabled:actual});
-    if(micStateError)throw micStateError;
-  }catch(error){showMessage("Mikrofon açılamadı: "+(error?.message||error),true);}
-  finally{
-    lowAudioMicBusy=false;
-    if(button)button.disabled=false;
-    await lowRenderSeats();
-    lowRenderAudioMembers();
+  if(button){
+    button.disabled=false;
+    button.textContent=desired?"🎙 Mikrofonu kapat":"🎙 Mikrofonu aç";
+    button.setAttribute("aria-pressed",desired?"true":"false");
   }
+  const hint=$("lowAudioRoomHint");
+  if(hint)hint.textContent=desired?"Mikrofonun açılıyor…":"Mikrofonun kapatılıyor…";
+  const roomId=lowActiveAudioRoomId;
+  const operation=lowMicToggleQueue.then(async()=>{
+    if(lowAudioRoomInstance!==room||lowActiveAudioRoomId!==roomId)return;
+    const target=lowMicDesiredState;
+    await participant.setMicrophoneEnabled(target);
+    const actual=!!participant.isMicrophoneEnabled;
+    if(lowMicDesiredState===target){
+      lowMicDesiredState=null;
+      if(button)button.textContent=actual?"🎙 Mikrofonu kapat":"🎙 Mikrofonu aç";
+      if(hint)hint.textContent=actual?"Mikrofonun açık. Diğer katılımcılar seni duyabilir.":"Mikrofonun kapalı. İstediğinde tekrar açabilirsin.";
+    }
+    const {error}=await client.rpc("set_room_mic_status",{p_room_id:roomId,p_enabled:actual});
+    if(error)console.warn("Mikrofon durumu diğer üyelere aktarılamadı:",error.message);
+    lowRenderSeats();
+    lowRenderAudioMembers();
+  });
+  lowMicToggleQueue=operation.catch(error=>{
+    console.error("LOW mikrofon değiştirilemedi:",error);
+    if(lowAudioRoomInstance===room&&lowMicDesiredState!==null){
+      lowMicDesiredState=null;
+      const actual=!!participant.isMicrophoneEnabled;
+      if(button)button.textContent=actual?"🎙 Mikrofonu kapat":"🎙 Mikrofonu aç";
+      if(hint)hint.textContent=actual?"Mikrofonun açık.":"Mikrofonun kapalı.";
+      showMessage("Mikrofon değiştirilemedi: "+(error?.message||error),true);
+    }
+  });
+  return lowMicToggleQueue;
 }
 async function lowLeaveAudioRoom(){
   // Ekranı bekletmeden odadan çıkar; ağ bağlantısı temizliği arka planda yapılır.
