@@ -1990,6 +1990,8 @@ async function lowOpenAudioRoom(roomId){
   lowAudioRoomMinimized=false;if($("lowMinimizedRoomDock"))$("lowMinimizedRoomDock").hidden=true;lowCloseRoomActionSheet();
   lowRoomDetailsMembersExpanded=false;
   lowActiveAudioRoomId=roomId;
+  // Canlı koltuk takibini LiveKit bağlantısını beklemeden başlat.
+  lowSubscribeSeatUpdates(roomId);
   navigate("lowAudioRoomPage");
   // Oda sohbeti ses bağlantısından bağımsız başlatılır; LiveKit bağlanmasa da mesajlar çalışır.
   lowSubscribeRoomChat(roomId);
@@ -2078,7 +2080,6 @@ async function lowOpenAudioRoom(roomId){
     $("lowAudioMicButton").disabled=!canControlMic;
     $("lowAudioMicButton").textContent=canControlMic?"🎙 Mikrofonu kapat":"🎧 Dinleyici";
     lowRenderAudioMembers();
-    lowSubscribeSeatUpdates(roomId);
     lowRenderListeners();
   }catch(error){
     console.error("LOW audio join:",error);
@@ -2125,23 +2126,17 @@ async function lowRenderSeats(){
   // Koltuk durumunu profil JOIN'inden bağımsız oku. Profil ilişkisi/izin hatası,
   // diğer cihazlarda koltuk sorgusunun tamamını engellememeli.
   const [{data:members,error},{data:authData}]=await Promise.all([
-    client.from("room_participants")
-      .select("user_id,role,seat_index,mic_enabled")
-      .eq("room_id",renderRoomId).is("left_at",null).not("seat_index","is",null).order("seat_index"),
+    client.rpc("get_low_room_seats",{p_room_id:renderRoomId}),
     client.auth.getUser()
   ]);
   if(String(lowActiveAudioRoomId)!==String(renderRoomId))return;
-  if(error){console.warn("Koltuk verisi okunamadı:",error.message);return;}
-  const userIds=[...new Set((members||[]).map(m=>m.user_id).filter(Boolean))];
-  let profileMap={};
-  if(userIds.length){
-    const {data:profiles,error:profileError}=await client.from("profiles")
-      .select("id,display_name,username,avatar_url,vip_level").in("id",userIds);
-    if(String(lowActiveAudioRoomId)!==String(renderRoomId))return;
-    if(profileError)console.warn("Koltuk profilleri okunamadı:",profileError.message);
-    (profiles||[]).forEach(p=>{profileMap[p.id]=p;});
-  }
-  const bySeat={};(members||[]).forEach(m=>{if(m.seat_index)bySeat[m.seat_index]={...m,profiles:profileMap[m.user_id]||null};});
+  if(error){console.warn("Koltuk verisi RPC ile okunamadı:",error.message);return;}
+  const bySeat={};(members||[]).forEach(m=>{
+    if(m.seat_index)bySeat[m.seat_index]={...m,profiles:{
+      id:m.user_id,display_name:m.display_name,username:m.username,
+      avatar_url:m.avatar_url,vip_level:m.vip_level
+    }};
+  });
   const occupied=Object.keys(bySeat).length;
   const seatCountNode=$("lowAudioSeatCount");if(seatCountNode)seatCountNode.textContent=occupied+"/"+lowAudioRoomCapacity+" dolu";
   lowRenderListeners();
