@@ -1978,6 +1978,7 @@ let lowActiveAudioRoomId=null;
 let lowActiveAudioRoomHost=false;
 let lowAudioRoomMinimized=false;
 let lowAudioRoomInstance=null;
+let lowAudioMicBusy=false;
 let lowAudioRoomCapacity=25;
 let lowAudioSeatChannel=null;
 let lowRoomChatChannel=null;
@@ -2106,7 +2107,7 @@ async function lowRenderSeats(){
     const vip=Number(profile.vip_level)>0?'<span class="low-audio-seat-vip">♛ VIP '+Number(profile.vip_level)+'</span>':"";
     if(m){
       const micControl=mine
-        ?'<button type="button" class="low-audio-seat-mic '+(micIsOn?"is-on":"")+'" onclick="event.stopPropagation();lowToggleAudioMic()" aria-label="'+(micIsOn?"Mikrofonu kapat":"Mikrofonu aç")+'" title="'+(micIsOn?"Mikrofonu kapat":"Mikrofonu aç")+'">'+(micIsOn?"🎙":"🔇")+'</button>'
+        ?'<button type="button" class="low-audio-seat-mic '+(micIsOn?"is-on":"")+'" '+(lowAudioMicBusy?"disabled":"")+' onclick="event.stopPropagation();lowToggleAudioMic()" aria-label="'+(micIsOn?"Mikrofonu kapat":"Mikrofonu aç")+'" title="'+(micIsOn?"Mikrofonu kapat":"Mikrofonu aç")+'">'+(micIsOn?"🎙":"🔇")+'</button>'
         :'<span class="low-audio-seat-mic '+(micIsOn?"is-on":"")+'" aria-label="'+(micIsOn?"Mikrofon açık":"Mikrofon kapalı")+'" title="'+(micIsOn?"Mikrofon açık":"Mikrofon kapalı")+'">'+(micIsOn?"🎙":"🔇")+'</span>';
       return '<div class="low-audio-seat-card low-audio-seat occupied'+(speaking?" speaking":"")+'"><span class="low-audio-seat-circle">'+avatar+vip+'</span><span class="low-audio-seat-name">'+lowEscapeRoomText(mine?"Sen":name)+'</span>'+micControl+'</div>';
     }
@@ -2503,16 +2504,18 @@ async function lowRefreshAudioConnectionForSeat(){
 async function lowClaimAudioSeat(seatIndex){
   if(!lowActiveAudioRoomId)return;
   if(!Number.isInteger(Number(seatIndex))||Number(seatIndex)<1||Number(seatIndex)>25)return;
+  lowAudioMicBusy=true;
   try{
     const roomId=lowActiveAudioRoomId;
     const {error}=await client.rpc("claim_room_seat",{p_room_id:roomId,p_seat_index:Number(seatIndex)});
     if(error)throw error;
-    // Koltuk verisini ve ses iznini yenile; işlem bitince mikrofon düğmesini kesin olarak yeniden çiz.
+    // Ses bağlantısı tamamlanana kadar mikrofon düğmesi devre dışı kalır; böylece
+    // bağlantının otomatik açma işlemi kullanıcının kapatma komutunu ezemez.
     const refreshResults=await Promise.allSettled([lowRenderSeats(),lowRefreshAudioConnectionForSeat()]);
-    await lowRenderSeats();
     const refreshFailure=refreshResults.find(x=>x.status==="rejected");
     if(refreshFailure)throw refreshFailure.reason;
   }catch(error){showMessage(error.message||"Koltuk alınamadı.",true);}
+  finally{lowAudioMicBusy=false;await lowRenderSeats();}
 }
 async function lowToggleAudioMic(){
   const room=lowAudioRoomInstance;
