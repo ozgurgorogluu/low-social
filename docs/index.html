@@ -2108,15 +2108,26 @@ async function lowRenderSeats(){
   const renderRoomId=lowActiveAudioRoomId;
   lowAudioRoomCapacity=25;
   // Kullanılmayan oda sorgusunu kaldır; koltuk ve oturum bilgilerini birlikte al.
+  // Koltuk durumunu profil JOIN'inden bağımsız oku. Profil ilişkisi/izin hatası,
+  // diğer cihazlarda koltuk sorgusunun tamamını engellememeli.
   const [{data:members,error},{data:authData}]=await Promise.all([
     client.from("room_participants")
-      .select("user_id,role,seat_index,profiles(display_name,username,avatar_url,vip_level)")
+      .select("user_id,role,seat_index")
       .eq("room_id",renderRoomId).is("left_at",null).not("seat_index","is",null).order("seat_index"),
     client.auth.getUser()
   ]);
   if(String(lowActiveAudioRoomId)!==String(renderRoomId)||requestId!==lowSeatRenderRequest)return;
-  if(error){console.warn("Koltuklar yüklenemedi:",error.message);return;}
-  const bySeat={};(members||[]).forEach(m=>{if(m.seat_index)bySeat[m.seat_index]=m;});
+  if(error){console.warn("Koltuk verisi okunamadı:",error.message);return;}
+  const userIds=[...new Set((members||[]).map(m=>m.user_id).filter(Boolean))];
+  let profileMap={};
+  if(userIds.length){
+    const {data:profiles,error:profileError}=await client.from("profiles")
+      .select("id,display_name,username,avatar_url,vip_level").in("id",userIds);
+    if(String(lowActiveAudioRoomId)!==String(renderRoomId)||requestId!==lowSeatRenderRequest)return;
+    if(profileError)console.warn("Koltuk profilleri okunamadı:",profileError.message);
+    (profiles||[]).forEach(p=>{profileMap[p.id]=p;});
+  }
+  const bySeat={};(members||[]).forEach(m=>{if(m.seat_index)bySeat[m.seat_index]={...m,profiles:profileMap[m.user_id]||null};});
   const occupied=Object.keys(bySeat).length;
   const seatCountNode=$("lowAudioSeatCount");if(seatCountNode)seatCountNode.textContent=occupied+"/"+lowAudioRoomCapacity+" dolu";
   lowRenderListeners();
