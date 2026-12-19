@@ -2960,7 +2960,7 @@ async function lowOpenRoomGiftPanel(){
   try{
     const [{data:auth},{data:gifts,error:gErr},{data:balance,error:bErr},{data:members,error:mErr},{data:split,error:sErr}]=await Promise.all([
       client.auth.getUser(),
-      client.from("gift_catalog").select("id,name,emoji,coin_price").eq("is_active",true).order("sort_order"),
+      client.from("gift_catalog").select("*").eq("is_active",true).order("sort_order"),
       client.rpc("get_my_coin_balance"),
       client.from("room_participants").select("user_id,profiles(display_name,username)").eq("room_id",lowActiveAudioRoomId).is("left_at",null),
       client.from("room_gift_settings").select("recipient_percent,owner_percent,platform_percent").eq("room_id",lowActiveAudioRoomId).maybeSingle()
@@ -2980,11 +2980,13 @@ async function lowSendSelectedRoomGift(){
   if(!lowRoomGiftSplitConfigured){lowRoomGiftStatus("Oda sahibi gelir paylaşım oranlarını henüz ayarlamadı.",true);return;}
   button.disabled=true;lowRoomGiftStatus("Hediye gönderiliyor…");
   try{
-    const {data,error}=await client.rpc("low_send_room_gift",{p_room_id:lowActiveAudioRoomId,p_recipient_id:recipientId,p_gift_id:gift.id,p_quantity:lowRoomGiftQuantity});
-    if(error)throw error;
+    for(let i=0;i<lowRoomGiftQuantity;i++){
+      const {error}=await client.rpc("low_send_room_gift",{p_room_id:lowActiveAudioRoomId,p_recipient_id:recipientId,p_gift_id:gift.id});
+      if(error)throw error;
+    }
     const {data:auth}=await client.auth.getUser();
-    await client.from("room_messages").insert({room_id:lowActiveAudioRoomId,sender_id:auth.user.id,body:"🎁 "+gift.emoji+" "+gift.name+" hediyesi gönderildi"});
-    lowRoomGiftStatus("Hediye gönderildi.");
+    await client.from("room_messages").insert({room_id:lowActiveAudioRoomId,sender_id:auth.user.id,body:"🎁 "+lowRoomGiftQuantity+" × "+gift.emoji+" "+gift.name+" hediyesi gönderildi"});
+    lowRoomGiftStatus(lowRoomGiftQuantity+" hediye gönderildi.");
     lowRefreshRoomLevel();
     showMessage("Hediye başarıyla gönderildi.");
     setTimeout(lowCloseRoomGiftPanel,700);
