@@ -2149,10 +2149,15 @@ async function lowRenderSeats(){
   grid.innerHTML=Array.from({length:lowAudioRoomCapacity},(_,i)=>{
     const n=i+1,m=bySeat[n],profile=m?.profiles||{},name=profile.display_name||profile.username||(m?.user_id===myId?"Sen":"LOW üyesi");
     const avatar=profile.avatar_url?'<img src="'+lowEscapeRoomText(profile.avatar_url)+'" alt="">':(m?"👤":"+");
-    const remoteParticipant=Array.from(lowAudioRoomInstance?.remoteParticipants?.values?.()||[]).find(p=>p.identity===m?.user_id);
+    const remoteParticipant=Array.from(lowAudioRoomInstance?.remoteParticipants?.values?.()||[]).find(p=>String(p.identity)===String(m?.user_id));
     const mine=!!m&&m.user_id===myId;
-    const micIsOn=mine&&lowMicDesiredState!==null?!!lowMicDesiredState:!!m?.mic_enabled;
-    const liveLevel=lowActiveSpeakerLevels.get(String(m?.user_id));const speaking=!!m&&micIsOn&&liveLevel!==undefined;
+    const liveParticipant=mine?lowAudioRoomInstance?.localParticipant:remoteParticipant;
+    // Mikrofonun gerçek LiveKit durumu diğer katılımcılarda DB anketini beklemeden görünür.
+    const micIsOn=mine&&lowMicDesiredState!==null?!!lowMicDesiredState:(liveParticipant?!!liveParticipant.isMicrophoneEnabled:!!m?.mic_enabled);
+    const liveLevel=lowActiveSpeakerLevels.get(String(m?.user_id));
+    // Aktif konuşmacı seviyesi LiveKit'ten gelir; eski DB mic_enabled değeri
+    // ses dalgasının diğer cihazlarda görünmesini engellememeli.
+    const speaking=!!m&&liveLevel!==undefined;
     const vip=Number(profile.vip_level)>0?'<span class="low-audio-seat-vip">♛ VIP '+Number(profile.vip_level)+'</span>':"";
     if(m){
       const micControl=mine
@@ -2512,8 +2517,8 @@ function lowUpdateSpeakingSeats(speakers){
   if(!grid)return;
   grid.querySelectorAll(".low-audio-seat-card[data-user-id]").forEach(card=>{
     const level=lowActiveSpeakerLevels.get(card.dataset.userId);
-    const micOn=card.dataset.micOn==="true";
-    const active=micOn&&level!==undefined;
+    // LiveKit ActiveSpeakersChanged yalnızca gerçekten ses algılanan katılımcıları bildirir.
+    const active=level!==undefined;
     card.classList.toggle("speaking",active);
     if(active)card.style.setProperty("--voice-level",String(level));
     else card.style.removeProperty("--voice-level");
