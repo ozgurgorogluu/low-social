@@ -1421,7 +1421,8 @@ function lowApplyLevel3DemoBadges(){
     const id=el.dataset.userId||el.dataset.personId;
     if(String(id)===String(uid))add(el.querySelector(".low-audio-seat-circle,.person-avatar,img,.fallback")||el);
   });
-  document.querySelectorAll(".low-room-chat-message.mine img,.low-room-chat-message.mine .fallback,.chat-message-row.mine .chat-message-avatar,.me-avatar,.home-avatar").forEach(add);
+  document.querySelectorAll(".low-room-chat-message.mine img").forEach(el=>add(el.parentElement));
+  document.querySelectorAll(".low-room-chat-message.mine .fallback,.chat-message-row.mine .chat-message-avatar,.me-avatar,.home-avatar").forEach(add);
   targets.forEach(el=>{
     if(!el||el.classList.contains("low-level3-global-avatar"))return;
     el.classList.add("low-level3-global-avatar");
