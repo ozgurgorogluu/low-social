@@ -2955,7 +2955,7 @@ function lowCloseRoomGiftPanel(){const panel=$("lowRoomGiftBackdrop");if(panel)p
 function lowRoomGiftStatus(message,isError=false){const el=$("lowRoomGiftStatus");if(el){el.textContent=message||"";el.style.color=isError?"#ff9aa8":"#bda9d8";}}
 async function lowOpenRoomGiftPanel(){
   const panel=$("lowRoomGiftBackdrop");if(!panel||!lowActiveAudioRoomId)return;
-  panel.hidden=false;lowRoomGiftSelectedId=null;lowRoomGiftStatus("");
+  panel.hidden=false;lowRoomGiftSelectedId=null;lowRoomGiftRecipientId=null;lowRoomGiftQuantity=1;if($("lowGiftQuantity"))$("lowGiftQuantity").textContent="1";lowRoomGiftStatus("");
   $("lowRoomGiftCatalog").textContent="Hediyeler yükleniyor…";$("lowRoomGiftSend").disabled=true;$("lowRoomGiftSend").textContent="Hediye seç";
   try{
     const [{data:auth},{data:gifts,error:gErr},{data:balance,error:bErr},{data:members,error:mErr},{data:split,error:sErr}]=await Promise.all([
