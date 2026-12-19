@@ -2071,6 +2071,7 @@ async function lowOpenAudioRoom(roomId){
     lowAudioVoiceTimer=setInterval(()=>{const liveRoom=lowAudioRoomInstance;if(!liveRoom||liveRoom!==room)return;lowUpdateSpeakingSeats(liveRoom.activeSpeakers||[]);},80);
     await lowRenderSeats();
     if(lowActiveAudioRoomHost||member.role==="speaker")await room.localParticipant.setMicrophoneEnabled(true);
+    await client.rpc("set_room_mic_status",{p_room_id:roomId,p_enabled:true});
     $("lowAudioRoomStatus").textContent="Sesli odaya bağlandın";
     $("lowAudioRoomHint").textContent=lowActiveAudioRoomHost?"Mikrofonun açık. Diğer katılımcılar seni duyabilir.":"Dinleyici olarak katıldın. Mikrofonun kapalı.";
     const canControlMic=lowActiveAudioRoomHost||member.role==="speaker"||!!member.seat_index;
@@ -2122,7 +2123,7 @@ async function lowRenderSeats(){
   // diğer cihazlarda koltuk sorgusunun tamamını engellememeli.
   const [{data:members,error},{data:authData}]=await Promise.all([
     client.from("room_participants")
-      .select("user_id,role,seat_index")
+      .select("user_id,role,seat_index,mic_enabled")
       .eq("room_id",renderRoomId).is("left_at",null).not("seat_index","is",null).order("seat_index"),
     client.auth.getUser()
   ]);
@@ -2147,7 +2148,7 @@ async function lowRenderSeats(){
     const avatar=profile.avatar_url?'<img src="'+lowEscapeRoomText(profile.avatar_url)+'" alt="">':(m?"👤":"+");
     const remoteParticipant=Array.from(lowAudioRoomInstance?.remoteParticipants?.values?.()||[]).find(p=>p.identity===m?.user_id);
     const mine=!!m&&m.user_id===myId;
-    const micIsOn=mine?!!lowAudioRoomInstance?.localParticipant?.isMicrophoneEnabled:!!remoteParticipant?.isMicrophoneEnabled;
+    const micIsOn=!!m?.mic_enabled;
     const liveLevel=lowActiveSpeakerLevels.get(String(m?.user_id));const speaking=!!m&&micIsOn&&liveLevel!==undefined;
     const vip=Number(profile.vip_level)>0?'<span class="low-audio-seat-vip">♛ VIP '+Number(profile.vip_level)+'</span>':"";
     if(m){
@@ -2563,6 +2564,7 @@ async function lowRefreshAudioConnectionForSeat(){
   await room.connect(session.serverUrl,session.token);
   if(lowActiveAudioRoomId!==roomId){await room.disconnect();return;}
   await room.localParticipant.setMicrophoneEnabled(true);
+  await client.rpc("set_room_mic_status",{p_room_id:roomId,p_enabled:true});
   $("lowAudioRoomStatus").textContent="Sesli odaya bağlandın";
   $("lowAudioRoomHint").textContent="Mikrofonun açık. Diğer katılımcılar seni duyabilir.";
   $("lowAudioMicButton").disabled=false;
@@ -2601,6 +2603,8 @@ async function lowToggleAudioMic(){
     const enabled=!room.localParticipant.isMicrophoneEnabled;
     await room.localParticipant.setMicrophoneEnabled(enabled);
     const actual=!!room.localParticipant.isMicrophoneEnabled;
+    const {error:micStateError}=await client.rpc("set_room_mic_status",{p_room_id:lowActiveAudioRoomId,p_enabled:actual});
+    if(micStateError)throw micStateError;
     // Mikrofon durumunu odadaki diğer cihazlara anında duyur.
     if(lowAudioSeatChannel&&lowActiveAudioRoomId){
       const notice=await lowAudioSeatChannel.send({type:"broadcast",event:"room-state-changed",payload:{roomId:lowActiveAudioRoomId,kind:"microphone",enabled:actual}});
