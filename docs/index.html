@@ -2607,7 +2607,7 @@ async function lowToggleAudioMic(){
   const room=lowAudioRoomInstance;
   if(!room||!room.localParticipant){showMessage("Mikrofon bağlantısı henüz hazır değil.",true);return;}
   const participant=room.localParticipant;
-  // Ekranı ve düğmeyi bekletmeden değiştir; hızlı art arda dokunuşları sıraya al.
+  // Her dokunuş kendi hedef durumunu saklar; hızlı dokunuşlar sırayla uygulanır.
   const current=lowMicDesiredState===null?!!participant.isMicrophoneEnabled:lowMicDesiredState;
   const desired=!current;
   lowMicDesiredState=desired;
@@ -2618,28 +2618,28 @@ async function lowToggleAudioMic(){
     button.setAttribute("aria-pressed",desired?"true":"false");
   }
   const hint=$("lowAudioRoomHint");
-  if(hint)hint.textContent=desired?"Mikrofonun açılıyor…":"Mikrofonun kapatılıyor…";
+  if(hint)hint.textContent=desired?"Mikrofon açılıyor…":"Mikrofon kapatılıyor…";
   const roomId=lowActiveAudioRoomId;
   const operation=lowMicToggleQueue.then(async()=>{
     if(lowAudioRoomInstance!==room||lowActiveAudioRoomId!==roomId)return;
-    const target=lowMicDesiredState;
-    await participant.setMicrophoneEnabled(target);
+    await participant.setMicrophoneEnabled(desired);
     const actual=!!participant.isMicrophoneEnabled;
-    if(lowMicDesiredState===target){
+    if(lowMicDesiredState===desired){
       lowMicDesiredState=null;
       if(button)button.textContent=actual?"🎙 Mikrofonu kapat":"🎙 Mikrofonu aç";
       if(hint)hint.textContent=actual?"Mikrofonun açık. Diğer katılımcılar seni duyabilir.":"Mikrofonun kapalı. İstediğinde tekrar açabilirsin.";
     }
-    const {error}=await client.rpc("set_room_mic_status",{p_room_id:roomId,p_enabled:actual});
-    if(error)console.warn("Mikrofon durumu diğer üyelere aktarılamadı:",error.message);
+    client.rpc("set_room_mic_status",{p_room_id:roomId,p_enabled:actual})
+      .then(({error})=>{if(error)console.warn("Mikrofon durumu kaydedilemedi:",error.message);})
+      .catch(error=>console.warn("Mikrofon durumu kaydedilemedi:",error));
     lowRenderSeats();
     lowRenderAudioMembers();
   });
   lowMicToggleQueue=operation.catch(error=>{
     console.error("LOW mikrofon değiştirilemedi:",error);
-    if(lowAudioRoomInstance===room&&lowMicDesiredState!==null){
-      lowMicDesiredState=null;
+    if(lowAudioRoomInstance===room){
       const actual=!!participant.isMicrophoneEnabled;
+      lowMicDesiredState=null;
       if(button)button.textContent=actual?"🎙 Mikrofonu kapat":"🎙 Mikrofonu aç";
       if(hint)hint.textContent=actual?"Mikrofonun açık.":"Mikrofonun kapalı.";
       showMessage("Mikrofon değiştirilemedi: "+(error?.message||error),true);
