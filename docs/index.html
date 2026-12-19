@@ -2287,7 +2287,9 @@ async function lowRenderSeats(){
     const speaking=!!m&&liveLevel!==undefined;
     const vip=Number(profile.vip_level)>0?'<span class="low-audio-seat-vip">♛ VIP '+Number(profile.vip_level)+'</span>':"";
     if(m){
-      const micControl="";
+      const micControl=mine
+        ?'<button type="button" class="low-audio-seat-mic'+(micIsOn?" is-on":"")+'" aria-label="'+(micIsOn?"Mikrofonu kapat":"Mikrofonu aç")+'" aria-pressed="'+(micIsOn?"true":"false")+'" onclick="event.stopPropagation();lowToggleAudioMic()">'+(micIsOn?"🎙":"🔇")+'</button>'
+        :'<span class="low-audio-seat-mic'+(micIsOn?" is-on":"")+'" role="img" aria-label="'+(micIsOn?"Mikrofon açık":"Mikrofon kapalı")+'">'+(micIsOn?"🎙":"🔇")+'</span>';
       const seatClass='low-audio-seat-card low-audio-seat occupied'+(speaking?" speaking":"");
       const seatAttrs=' data-user-id="'+lowEscapeRoomText(m.user_id)+'" data-mic-on="'+(micIsOn?"true":"false")+'"'+(speaking?' style="--voice-level:'+String(liveLevel)+'"':"");
       const avatarContent=mine
