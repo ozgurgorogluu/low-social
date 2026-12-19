@@ -2168,42 +2168,28 @@ async function lowSetMicEnabled(enabled, room=lowAudioRoomInstance, roomId=lowAc
 }
 let lowRoomIsFollowing=false,lowRoomFollowerCount=0;
 async function lowLoadRoomFollowState(){
-  const button=$("lowRoomFollowButton"),roomId=lowActiveAudioRoomId;
-  if(!button||!roomId)return;
-  button.disabled=true;
-  try{
-    const {data:authResult}=await client.auth.getUser();
-    const userId=authResult?.user?.id;
-    const [followResult,countResult]=await Promise.all([
-      userId?client.from("room_follows").select("room_id").eq("room_id",roomId).eq("user_id",userId).maybeSingle():Promise.resolve({data:null}),
-      client.from("room_follows").select("room_id",{count:"exact",head:true}).eq("room_id",roomId)
-    ]);
-    if(followResult.error)throw followResult.error;
-    lowRoomIsFollowing=!!followResult.data;
-    lowRoomFollowerCount=Number(countResult.count)||0;
-    button.classList.toggle("is-following",lowRoomIsFollowing);
-    button.setAttribute("aria-pressed",lowRoomIsFollowing?"true":"false");
-    button.textContent=(lowRoomIsFollowing?"✓ Takip ediliyor":"＋ Takip et")+" · "+lowRoomFollowerCount;
-    if($("lowRoomDetailsMembers"))$("lowRoomDetailsMembers").dataset.followers=String(lowRoomFollowerCount);
-  }catch(error){console.warn("Oda takip durumu yüklenemedi:",error?.message||error);}
-  finally{button.disabled=false;}
+ const buttons=[$("lowRoomDetailsFollowButton")].filter(Boolean),roomId=lowActiveAudioRoomId;if(!roomId)return;buttons.forEach(b=>b.disabled=true);
+ try{const {data:authResult}=await client.auth.getUser();const userId=authResult?.user?.id;
+ const [f,cnt]=await Promise.all([userId?client.from("room_follows").select("room_id").eq("room_id",roomId).eq("user_id",userId).maybeSingle():Promise.resolve({data:null}),client.from("room_follows").select("room_id",{count:"exact",head:true}).eq("room_id",roomId)]);
+ if(f.error)throw f.error;lowRoomIsFollowing=!!f.data;lowRoomFollowerCount=Number(cnt.count)||0;
+ buttons.forEach(b=>{b.classList.toggle("is-following",lowRoomIsFollowing);b.setAttribute("aria-pressed",lowRoomIsFollowing?"true":"false");b.textContent=(lowRoomIsFollowing?"✓ Takip ediliyor":"＋ Takip et")+" · "+lowRoomFollowerCount;});
+ if($("lowRoomDetailsMembers"))$("lowRoomDetailsMembers").dataset.followers=String(lowRoomFollowerCount);
+ }catch(e){console.warn("Oda takip durumu yüklenemedi:",e?.message||e);}finally{buttons.forEach(b=>b.disabled=false);}
 }
 async function lowToggleRoomFollow(){
-  const button=$("lowRoomFollowButton");
-  if(!button||!lowActiveAudioRoomId||button.disabled)return;
-  button.disabled=true;
-  try{
-    const {data,error}=await client.rpc("low_toggle_room_follow",{p_room_id:lowActiveAudioRoomId});
-    if(error)throw error;
-    lowRoomIsFollowing=!!data?.following;
-    lowRoomFollowerCount=Number(data?.followers)||Math.max(0,lowRoomFollowerCount+(lowRoomIsFollowing?1:-1));
-    button.classList.toggle("is-following",lowRoomIsFollowing);
-    button.setAttribute("aria-pressed",lowRoomIsFollowing?"true":"false");
-    button.textContent=(lowRoomIsFollowing?"✓ Takip ediliyor":"＋ Takip et")+" · "+lowRoomFollowerCount;
-    showMessage(lowRoomIsFollowing?"Odayı takip etmeye başladın.":"Oda takibinden çıktın.");
-  }catch(error){showMessage(error?.message||"Oda takip işlemi yapılamadı.",true);}
-  finally{button.disabled=false;}
+ const buttons=[$("lowRoomDetailsFollowButton")].filter(Boolean);if(!buttons.length||!lowActiveAudioRoomId||buttons.some(b=>b.disabled))return;buttons.forEach(b=>b.disabled=true);
+ try{const {data,error}=await client.rpc("low_toggle_room_follow",{p_room_id:lowActiveAudioRoomId});if(error)throw error;lowRoomIsFollowing=!!data?.following;lowRoomFollowerCount=Number(data?.followers)||Math.max(0,lowRoomFollowerCount+(lowRoomIsFollowing?1:-1));
+ buttons.forEach(b=>{b.classList.toggle("is-following",lowRoomIsFollowing);b.setAttribute("aria-pressed",lowRoomIsFollowing?"true":"false");b.textContent=(lowRoomIsFollowing?"✓ Takip ediliyor":"＋ Takip et")+" · "+lowRoomFollowerCount;});showMessage(lowRoomIsFollowing?"Odayı takip etmeye başladın.":"Oda takibinden çıktın.");
+ }catch(e){showMessage(e?.message||"Oda takip işlemi yapılamadı.",true);}finally{buttons.forEach(b=>b.disabled=false);}
 }
+async function lowRequestRoomMembership(){const b=$("lowRoomJoinButton"),s=$("lowRoomMembershipStatus");if(!b||!lowActiveAudioRoomId||b.disabled)return;b.disabled=true;
+ try{const {data,error}=await client.rpc("low_request_room_membership",{p_room_id:lowActiveAudioRoomId});if(error)throw error;if(data?.status==="pending"){b.textContent="İstek gönderildi";s.textContent="Oda sahibinin onayı bekleniyor.";}else if(data?.status==="approved"){b.textContent="Üyesin";s.textContent="Üyeliğin onaylandı.";b.disabled=true;}}catch(e){showMessage(e?.message||"Üyelik isteği gönderilemedi.",true);}finally{if(b.textContent!=="Üyesin")b.disabled=false;}}
+async function lowLoadRoomMembershipUI(){const panel=$("lowRoomMembershipRequests"),list=$("lowRoomMembershipRequestsList"),join=$("lowRoomJoinButton"),status=$("lowRoomMembershipStatus");if(!panel||!lowActiveAudioRoomId)return;
+ try{const {data:auth}=await client.auth.getUser();const {data:room,error:re}=await client.from("rooms").select("host_id").eq("id",lowActiveAudioRoomId).maybeSingle();if(re)throw re;const host=room?.host_id===auth?.user?.id;panel.hidden=!host;
+ if(host){const {data:req,error}=await client.from("room_membership_requests").select("id,user_id,created_at").eq("room_id",lowActiveAudioRoomId).eq("status","pending").order("created_at");if(error)throw error;const ids=(req||[]).map(x=>x.user_id);let ps=[];if(ids.length){const p=await client.from("profiles").select("id,display_name,username").in("id",ids);if(p.error)throw p.error;ps=p.data||[];}const map=new Map(ps.map(p=>[p.id,p]));list.innerHTML=(req||[]).length?(req||[]).map(q=>{const p=map.get(q.user_id)||{};return '<div class="low-room-membership-request"><span>'+lowEscapeRoomText(p.display_name||p.username||"LOW üyesi")+'</span><button onclick="lowReviewRoomMembership(\''+q.id+\'\',true)">Kabul et</button><button onclick="lowReviewRoomMembership(\''+q.id+\'\',false)">Reddet</button></div>';}).join(""):"<small>Bekleyen üyelik isteği yok.</small>";}
+ else{const {data:mine,error}=await client.from("room_membership_requests").select("status").eq("room_id",lowActiveAudioRoomId).eq("user_id",auth.user.id).maybeSingle();if(error)throw error;if(mine?.status==="pending"){join.textContent="İstek gönderildi";join.disabled=true;status.textContent="Oda sahibinin onayı bekleniyor.";}else if(mine?.status==="approved"){join.textContent="Üyesin";join.disabled=true;status.textContent="Oda sahibi üyeliğini onayladı.";}else{join.textContent="Üye olmak istiyorum";join.disabled=false;status.textContent="";}}
+ }catch(e){console.warn("Oda üyelik durumu yüklenemedi:",e?.message||e);}}
+async function lowReviewRoomMembership(id,approve){try{const {error}=await client.rpc("low_review_room_membership_request",{p_request_id:id,p_approve:approve});if(error)throw error;showMessage(approve?"Üyelik isteği kabul edildi.":"Üyelik isteği reddedildi.");await lowLoadRoomMembershipUI();}catch(e){showMessage(e?.message||"Üyelik isteği yanıtlanamadı.",true);}}
 let lowRoomGiftPollTimer=null,lowSeenRoomGiftIds=new Set(),lowRoomGiftFeedInitialized=false;
 function lowShowRoomGiftAnimation(gift,recipientId,seatIndex,hitNo=1,hitTotal=1){
  const target=recipientId?document.querySelector('.low-audio-seat[data-user-id="'+CSS.escape(String(recipientId))+'"] .low-audio-seat-circle'):null;
