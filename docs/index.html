@@ -7092,7 +7092,8 @@ body.low-audio-room-open.low-room-custom-keyboard-open #lowAudioRoomPage .low-ro
   overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important;
   will-change:transform!important;animation:lowRoomTitleMarquee var(--low-marquee-duration,5s) ease-in-out infinite alternate!important;
 }
-#lowAudioRoomPage .low-audio-room-name-line:has(#lowAudioRoomTitle.low-room-title-marquee) .low-audio-room-level-badge{display:none!important}
+/* Oda başlığı kayarken seviye rozeti görünür kalır. */
+#lowAudioRoomPage .low-audio-room-name-line .low-audio-room-level-badge{display:inline-grid!important;position:relative!important;z-index:2!important;}
 @keyframes lowRoomTitleMarquee{0%{transform:translateX(0)}100%{transform:translateX(var(--low-marquee-distance,0px))}}
 </style>
 <script id="low-room-long-title-marquee-script">
