@@ -1985,6 +1985,9 @@ async function lowOpenAudioRoom(roomId){
   lowRoomDetailsMembersExpanded=false;
   lowActiveAudioRoomId=roomId;
   navigate("lowAudioRoomPage");
+  // Oda sohbeti ses bağlantısından bağımsız başlatılır; LiveKit bağlanmasa da mesajlar çalışır.
+  lowSubscribeRoomChat(roomId);
+  lowLoadRoomMessages().catch(error=>console.warn("Oda mesajları ilk yükleme:",error));
   const roomHead=await client.from("rooms").select("title,image_url,description,topic,level").eq("id",roomId).maybeSingle();
   const roomTitle=roomHead.data?.title||"Sesli oda";
   const roomImage=roomHead.data?.image_url||"";
@@ -2054,8 +2057,6 @@ async function lowOpenAudioRoom(roomId){
     $("lowAudioMicButton").textContent=lowActiveAudioRoomHost?"🎙 Mikrofonu kapat":"🎧 Dinleyici";
     lowRenderAudioMembers();
     lowSubscribeSeatUpdates(roomId);
-    lowSubscribeRoomChat(roomId);
-    await lowLoadRoomMessages();
     lowRenderListeners();
   }catch(error){
     console.error("LOW audio join:",error);
