@@ -15,7 +15,6 @@ window.lowHomeLaunch = !!(window.navigator.standalone || (window.matchMedia && w
     localStorage.setItem("low_last_route", "home");
   } catch (_) {}
 })();
-document.addEventListener("DOMContentLoaded",lowStartLevel3BadgeObserver,{once:true});
 </script>
 <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.25.0/dist/livekit-client.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
@@ -898,13 +897,6 @@ body.is-authenticated .bottom-nav[hidden],
 .low-room-owner-earning-row b{color:#f4d28a}
 .low-room-owner-earning-row time{grid-column:1/-1;color:#a99bb8;font-size:9px}
 </style>
-<style id="low-level3-global-demo">
-/* Aynı Lv.3 taç/çerçeve rozeti profilin göründüğü alanlarda */
-.low-level3-global-avatar{position:relative!important;overflow:visible!important;isolation:isolate!important;outline:2px solid #e8bd57!important;outline-offset:2px;box-shadow:0 0 0 4px #7136a0,0 0 13px #ffbd4d!important}
-.low-level3-global-avatar:after{content:"♛";position:absolute;z-index:20;left:50%;top:-12px;transform:translateX(-50%);font-size:15px;line-height:1;color:#ffe27b;text-shadow:0 0 5px #ff9f1a,0 0 10px #ffcf54;pointer-events:none;animation:lowLevel3SeatGlow 1.8s ease-in-out infinite}
-.low-level3-global-tag{position:absolute!important;z-index:21!important;left:50%!important;bottom:-8px!important;transform:translateX(-50%)!important;padding:1px 5px!important;border:1px solid #ffe28a!important;border-radius:8px!important;background:linear-gradient(100deg,#40106d,#8c38ca)!important;color:#fff!important;font-size:8px!important;font-weight:950!important;line-height:1.2!important;white-space:nowrap!important;box-shadow:0 0 8px #c46aff!important;pointer-events:none!important}
-.low-room-chat-message .low-level3-global-avatar,.chat-message-row .low-level3-global-avatar{overflow:visible!important}
-</style>
 </head>
 <body><main class="shell">
 
@@ -1411,58 +1403,6 @@ function setMode(next) {
   $("name").required = next === "signup";
 }
 window.currentUser = null;
-
-function lowApplyLevel3DemoBadges(){
-  const uid=window.currentUser?.id;if(!uid)return;
-  const targets=[];
-  const add=(el)=>{if(el&&!targets.includes(el))targets.push(el);};
-  add(document.getElementById("avatarLetter"));
-  document.querySelectorAll(".low-audio-seat[data-user-id],.person-row[data-person-id],.low-audio-listener[data-user-id]").forEach(el=>{
-    const id=el.dataset.userId||el.dataset.personId;
-    if(String(id)===String(uid))add(el.querySelector(".low-audio-seat-circle,.person-avatar,img,.fallback")||el);
-  });
-  document.querySelectorAll(".low-room-chat-message.mine img").forEach(el=>add(el.parentElement));
-  document.querySelectorAll(".low-room-chat-message.mine .fallback,.chat-message-row.mine .chat-message-avatar,.me-avatar,.home-avatar").forEach(add);
-  targets.forEach(el=>{
-    if(!el||el.classList.contains("low-level3-global-avatar"))return;
-    el.classList.add("low-level3-global-avatar");
-    const tag=document.createElement("span");tag.className="low-level3-global-tag";tag.textContent="Lv.3";el.appendChild(tag);
-  });
-}
-let lowLevel3BadgeObserver=null;
-function lowStartLevel3BadgeObserver(){
-  if(lowLevel3BadgeObserver)return;
-  lowLevel3BadgeObserver=new MutationObserver(()=>lowApplyLevel3DemoBadges());
-  lowLevel3BadgeObserver.observe(document.body,{childList:true,subtree:true});
-  lowApplyLevel3DemoBadges();
-}
-
-
-
-function lowApplyLevel3DemoBadges(){
-  const uid=window.currentUser?.id;if(!uid)return;
-  const targets=[];
-  const add=(el)=>{if(el&&!targets.includes(el))targets.push(el);};
-  add(document.getElementById("avatarLetter"));
-  document.querySelectorAll(".low-audio-seat[data-user-id],.person-row[data-person-id],.low-audio-listener[data-user-id]").forEach(el=>{
-    const id=el.dataset.userId||el.dataset.personId;
-    if(String(id)===String(uid))add(el.querySelector(".low-audio-seat-circle,.person-avatar,img,.fallback")||el);
-  });
-  document.querySelectorAll(".low-room-chat-message.mine img,.low-room-chat-message.mine .fallback,.chat-message-row.mine .chat-message-avatar,.me-avatar,.home-avatar").forEach(add);
-  targets.forEach(el=>{
-    if(!el||el.classList.contains("low-level3-global-avatar"))return;
-    el.classList.add("low-level3-global-avatar");
-    const tag=document.createElement("span");tag.className="low-level3-global-tag";tag.textContent="Lv.3";el.appendChild(tag);
-  });
-}
-let lowLevel3BadgeObserver=null;
-function lowStartLevel3BadgeObserver(){
-  if(lowLevel3BadgeObserver)return;
-  lowLevel3BadgeObserver=new MutationObserver(()=>lowApplyLevel3DemoBadges());
-  lowLevel3BadgeObserver.observe(document.body,{childList:true,subtree:true});
-  lowApplyLevel3DemoBadges();
-}
-
 let currentAvatarUrl = "";
 let presenceHeartbeat = null;
 let presenceDisplayTimer = null;
@@ -2870,7 +2810,7 @@ async function lowRenderListeners(){
   host.innerHTML=listeners.map(x=>{
     const p=x.profiles||{},name=p.display_name||p.username||"LOW üyesi";
     const avatar=p.avatar_url?'<img src="'+lowEscapeRoomText(p.avatar_url)+'" alt="">':'<span class="fallback">👤</span>';
-    return '<div class="low-audio-listener" data-user-id="'+lowEscapeRoomText(x.user_id)+'">'+avatar+'<span>'+lowEscapeRoomText(name)+'</span></div>';
+    return '<div class="low-audio-listener">'+avatar+'<span>'+lowEscapeRoomText(name)+'</span></div>';
   }).join("");
 }
 async function lowPostRoomJoinMessage(roomId,userId){
