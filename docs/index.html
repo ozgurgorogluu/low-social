@@ -2164,6 +2164,7 @@ async function lowOpenAudioRoom(roomId){
     room.on(LivekitClient.RoomEvent.ActiveSpeakersChanged,(speakers)=>{lowUpdateSpeakingSeats(speakers);});
     room.on(LivekitClient.RoomEvent.Disconnected,()=>{
       if(lowAudioVoiceTimer){clearInterval(lowAudioVoiceTimer);lowAudioVoiceTimer=null;}
+      lowStopLocalVoiceMeter();
       lowActiveSpeakerLevels=new Map();lowUpdateSpeakingSeats([]);
       $("lowAudioRoomStatus").textContent="Bağlantı kesildi";
       $("lowAudioRoomHint").textContent="Odaya yeniden katılabilirsin.";
@@ -2178,16 +2179,16 @@ async function lowOpenAudioRoom(roomId){
       // isSpeaking durumunu da oku. Böylece event/list güncellemesi kaçsa bile
       // koltuk sahibi kendi cihazında ve diğer cihazlarda eşleştirilebilir.
       const active=Array.isArray(room.activeSpeakers)?[...room.activeSpeakers]:[];
-      const participants=[
-        room.localParticipant,
-        ...Array.from(room.remoteParticipants?.values?.()||[])
-      ].filter(p=>p&&p.isSpeaking);
+      const participants=Array.from(room.remoteParticipants?.values?.()||[]).filter(p=>p&&p.isSpeaking);
       const byIdentity=new Map();
       [...active,...participants].forEach(p=>{
         const identity=p.identity||p.participantInfo?.identity;
         if(identity!=null)byIdentity.set(String(identity),p);
       });
+      const localLevel=lowReadLocalVoiceLevel();
+      if(localLevel>0)byIdentity.set(String(room.localParticipant.identity),{identity:room.localParticipant.identity,audioLevel:localLevel});
       lowUpdateSpeakingSeats([...byIdentity.values()]);
+      lowEnsureLocalVoiceMeter(room).catch(()=>{});
     },200);
     // İlk kontrolü bağlantıdan hemen sonra uygula.
     const initialActive=Array.isArray(room.activeSpeakers)?[...room.activeSpeakers]:[];
@@ -2636,6 +2637,48 @@ async function lowSendRoomMessage(event){
   // iOS Safari focus nedeniyle sabit oda ekranını yukarı kaydırabiliyor.
 }
 let lowActiveSpeakerLevels=new Map();
+let lowLocalVoiceContext=null,lowLocalVoiceAnalyser=null,lowLocalVoiceSource=null,lowLocalVoiceTrack=null;
+function lowStopLocalVoiceMeter(){
+  try{lowLocalVoiceSource?.disconnect();}catch(e){}
+  try{lowLocalVoiceAnalyser?.disconnect?.();}catch(e){}
+  try{lowLocalVoiceContext?.close?.();}catch(e){}
+  lowLocalVoiceContext=null;lowLocalVoiceAnalyser=null;lowLocalVoiceSource=null;lowLocalVoiceTrack=null;
+}
+async function lowEnsureLocalVoiceMeter(room){
+  if(!room||lowAudioRoomInstance!==room||!room.localParticipant?.isMicrophoneEnabled)return;
+  const sourceKind=LivekitClient.Track?.Source?.Microphone||"microphone";
+  const publication=room.localParticipant.getTrackPublication?.(sourceKind)||
+    Array.from(room.localParticipant.audioTrackPublications?.values?.()||[]).find(p=>p.source===sourceKind);
+  const mediaTrack=publication?.track?.mediaStreamTrack;
+  if(!mediaTrack||mediaTrack.readyState!=="live"||!mediaTrack.enabled)return;
+  if(lowLocalVoiceTrack===mediaTrack&&lowLocalVoiceAnalyser){
+    if(lowLocalVoiceContext?.state==="suspended")await lowLocalVoiceContext.resume().catch(()=>{});
+    return;
+  }
+  lowStopLocalVoiceMeter();
+  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+  if(!AudioContextClass)return;
+  try{
+    const context=new AudioContextClass();
+    const analyser=context.createAnalyser();
+    analyser.fftSize=512;
+    analyser.smoothingTimeConstant=.35;
+    const stream=new MediaStream([mediaTrack]);
+    const source=context.createMediaStreamSource(stream);
+    source.connect(analyser);
+    if(context.state==="suspended")await context.resume();
+    lowLocalVoiceContext=context;lowLocalVoiceAnalyser=analyser;
+    lowLocalVoiceSource=source;lowLocalVoiceTrack=mediaTrack;
+  }catch(error){console.warn("Yerel mikrofon ses ölçümü başlatılamadı:",error?.message||error);}
+}
+function lowReadLocalVoiceLevel(){
+  if(!lowLocalVoiceAnalyser||!lowLocalVoiceTrack||lowLocalVoiceTrack.readyState!=="live"||!lowLocalVoiceTrack.enabled)return 0;
+  const samples=new Float32Array(lowLocalVoiceAnalyser.fftSize);
+  lowLocalVoiceAnalyser.getFloatTimeDomainData(samples);
+  let sum=0;for(let i=0;i<samples.length;i++)sum+=samples[i]*samples[i];
+  const rms=Math.sqrt(sum/samples.length);
+  return rms>.018?Math.min(1,Math.max(.12,rms*8)):0;
+}
 function lowUpdateSpeakingSeats(speakers){
   const grid=$("lowAudioSeats");
   const room=lowAudioRoomInstance;
