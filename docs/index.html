@@ -2047,7 +2047,7 @@ async function lowOpenAudioRoom(roomId){
     });
     room.on(LivekitClient.RoomEvent.ParticipantConnected,lowRenderAudioMembers);
     room.on(LivekitClient.RoomEvent.ParticipantDisconnected,lowRenderAudioMembers);
-    room.on(LivekitClient.RoomEvent.ActiveSpeakersChanged,lowRenderAudioMembers);
+    room.on(LivekitClient.RoomEvent.ActiveSpeakersChanged,(speakers)=>{lowUpdateSpeakingSeats(speakers);lowRenderAudioMembers();});
     room.on(LivekitClient.RoomEvent.Disconnected,()=>{
       $("lowAudioRoomStatus").textContent="Bağlantı kesildi";
       $("lowAudioRoomHint").textContent="Odaya yeniden katılabilirsin.";
@@ -2111,7 +2111,7 @@ async function lowRenderSeats(){
       const micControl=mine
         ?'<button type="button" class="low-audio-seat-mic '+(micIsOn?"is-on":"")+'" '+(lowAudioMicBusy?"disabled":"")+' onclick="event.stopPropagation();lowToggleAudioMic()" aria-label="'+(micIsOn?"Mikrofonu kapat":"Mikrofonu aç")+'" title="'+(micIsOn?"Mikrofonu kapat":"Mikrofonu aç")+'">'+(micIsOn?"🎙":"🔇")+'</button>'
         :'<span class="low-audio-seat-mic '+(micIsOn?"is-on":"")+'" aria-label="'+(micIsOn?"Mikrofon açık":"Mikrofon kapalı")+'" title="'+(micIsOn?"Mikrofon açık":"Mikrofon kapalı")+'">'+(micIsOn?"🎙":"🔇")+'</span>';
-      return '<div class="low-audio-seat-card low-audio-seat occupied'+(speaking?" speaking":"")+'"><span class="low-audio-seat-circle">'+avatar+vip+'</span><span class="low-audio-seat-name">'+lowEscapeRoomText(mine?"Sen":name)+'</span>'+micControl+'</div>';
+      return '<div class="low-audio-seat-card low-audio-seat occupied'+(speaking?" speaking":"")+'" data-user-id="'+lowEscapeRoomText(m.user_id)+'"><span class="low-audio-seat-circle">'+avatar+vip+'</span><span class="low-audio-seat-name">'+lowEscapeRoomText(mine?"Sen":name)+'</span>'+micControl+'</div>';
     }
     return '<button type="button" class="low-audio-seat" onclick="lowClaimAudioSeat('+n+')" aria-label="Boş konuşmacı koltuğu '+n+'"><span class="low-audio-seat-circle">+</span><span class="low-audio-seat-name">'+String(n)+'</span></button>';
   }).join("");
@@ -2452,6 +2452,13 @@ async function lowSendRoomMessage(event){
   // Mesaj gönderiminden sonra input'u tekrar focus etme:
   // iOS Safari focus nedeniyle sabit oda ekranını yukarı kaydırabiliyor.
 }
+function lowUpdateSpeakingSeats(speakers){
+  const grid=$("lowAudioSeats");if(!grid)return;
+  const activeIds=new Set((speakers||[]).map(p=>String(p.identity)));
+  grid.querySelectorAll(".low-audio-seat-card[data-user-id]").forEach(card=>{
+    card.classList.toggle("speaking",activeIds.has(card.dataset.userId));
+  });
+}
 function lowRenderAudioMembers(){
   const room=lowAudioRoomInstance;if(!room)return;
   const local=room.localParticipant;
@@ -2487,7 +2494,7 @@ async function lowRefreshAudioConnectionForSeat(){
   });
   room.on(LivekitClient.RoomEvent.ParticipantConnected,lowRenderAudioMembers);
   room.on(LivekitClient.RoomEvent.ParticipantDisconnected,lowRenderAudioMembers);
-  room.on(LivekitClient.RoomEvent.ActiveSpeakersChanged,lowRenderAudioMembers);
+  room.on(LivekitClient.RoomEvent.ActiveSpeakersChanged,(speakers)=>{lowUpdateSpeakingSeats(speakers);lowRenderAudioMembers();});
   room.on(LivekitClient.RoomEvent.Disconnected,()=>{
     if(lowAudioRoomInstance===room){
       $("lowAudioRoomStatus").textContent="Bağlantı kesildi";
