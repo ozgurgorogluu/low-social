@@ -2451,7 +2451,7 @@ function lowFilterRoomMembers(){
 }
 let lowRoomHostId=null;
 let lowRoomStaffRows=[];
-const lowRoomPermissionLabels={mute_mic:"Mikrofon susturma",remove_member:"Üye çıkarma",assign_dj:"DJ atama",lock_room:"Odayı kilitleme",manage_members:"Üyeleri yönetme"};
+const lowRoomPermissionLabels={mute_mic:"Mikrofon susturma",remove_member:"Üye çıkarma",assign_dj:"DJ atama",lock_room:"Odayı kilitleme",manage_members:"Üyeleri yönetme",manage_events:"Etkinlik oluşturma"};
 async function lowLoadRoomStaff(){
   if(!lowActiveAudioRoomId)return;
   const [{data:room},{data:staff,error},{data:split}]=await Promise.all([
