@@ -3104,11 +3104,19 @@ async function lowClaimAudioSeat(seatIndex){
   }finally{lowAudioMicBusy=false;await lowRenderSeats();}
 }
 async function lowToggleAudioMic(){
-  const room=lowAudioRoomInstance;
-  if(!room?.localParticipant){showMessage("Mikrofon bağlantısı henüz hazır değil.",true);return;}
-  const current=lowMicDesiredState===null?!!room.localParticipant.isMicrophoneEnabled:!!lowMicDesiredState;
-  try{await lowSetMicEnabled(!current,room,lowActiveAudioRoomId);}
-  catch(error){console.warn("LOW mikrofon kontrolü:",error);}
+  let room=lowAudioRoomInstance;
+  try{
+    // Sunucu tarafından susturulan üye veya bağlantısı düşen üye,
+    // düğmeye yeniden bastığında güncel konuşma iznini alır.
+    if(!room?.localParticipant||!lowMicCanPublish){
+      await lowRefreshAudioConnectionForSeat();
+      room=lowAudioRoomInstance;
+    }
+    if(!room?.localParticipant){showMessage("Mikrofon bağlantısı henüz hazır değil.",true);return;}
+    if(!lowMicCanPublish){showMessage("Mikrofonu açmak için konuşmacı koltuğuna oturmalısın. Yönetici susturması varsa önce kaldırılmalı.",true);return;}
+    const current=lowMicDesiredState===null?!!room.localParticipant.isMicrophoneEnabled:!!lowMicDesiredState;
+    await lowSetMicEnabled(!current,room,lowActiveAudioRoomId);
+  }catch(error){console.warn("LOW mikrofon kontrolü:",error);showMessage(error.message||"Mikrofon değiştirilemedi.",true);}
 }
 async function lowLeaveAudioRoom(){
   // Ekranı bekletmeden odadan çıkar; ağ bağlantısı temizliği arka planda yapılır.
