@@ -2133,7 +2133,7 @@ async function lowToggleRoomFollow(){
   }catch(error){showMessage(error?.message||"Oda takip işlemi yapılamadı.",true);}
   finally{button.disabled=false;}
 }
-let lowRoomGiftPollTimer=null,lowSeenRoomGiftIds=new Set();
+let lowRoomGiftPollTimer=null,lowSeenRoomGiftIds=new Set(),lowRoomGiftFeedInitialized=false;
 function lowShowRoomGiftAnimation(gift){
  const layer=document.createElement("div");layer.className="low-room-gift-animation";
  layer.innerHTML='<span>'+lowEscapeRoomText(gift.emoji||"🎁")+'</span><b>'+lowEscapeRoomText(gift.name||"Hediye")+'</b><small>Odaya hediye gönderildi</small>';
@@ -2141,11 +2141,16 @@ function lowShowRoomGiftAnimation(gift){
 }
 function lowSubscribeRoomGiftFeed(roomId){
  if(lowRoomGiftPollTimer){clearInterval(lowRoomGiftPollTimer);lowRoomGiftPollTimer=null;}
- lowSeenRoomGiftIds=new Set();
+ lowSeenRoomGiftIds=new Set();lowRoomGiftFeedInitialized=false;
  const refresh=async()=>{
   if(String(lowActiveAudioRoomId)!==String(roomId))return;
   const {data,error}=await client.from("room_gift_transactions").select("id,gift_id,created_at").eq("room_id",roomId).order("created_at",{ascending:false}).limit(12);
   if(error){console.warn("Oda hediye akışı:",error.message);return;}
+  if(!lowRoomGiftFeedInitialized){
+   (data||[]).forEach(x=>lowSeenRoomGiftIds.add(x.id));
+   lowRoomGiftFeedInitialized=true;
+   return;
+  }
   const fresh=(data||[]).reverse().filter(x=>!lowSeenRoomGiftIds.has(x.id));
   fresh.forEach(x=>lowSeenRoomGiftIds.add(x.id));
   if(fresh.length){
