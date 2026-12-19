@@ -2504,8 +2504,9 @@ async function lowClaimAudioSeat(seatIndex){
     const roomId=lowActiveAudioRoomId;
     const {error}=await client.rpc("claim_room_seat",{p_room_id:roomId,p_seat_index:Number(seatIndex)});
     if(error)throw error;
-    // Görsel koltuk güncellemesi ve ses izni yenilemesi birbirini beklemeden yürüsün.
-    await Promise.all([lowRenderSeats(),lowRefreshAudioConnectionForSeat()]);
+    // Önce konuşmacı ses bağlantısını kur; ardından koltukta mikrofon düğmesini çiz.
+    await lowRefreshAudioConnectionForSeat();
+    await lowRenderSeats();
   }catch(error){showMessage(error.message||"Koltuk alınamadı.",true);}
 }
 async function lowToggleAudioMic(){
