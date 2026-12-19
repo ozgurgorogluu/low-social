@@ -625,7 +625,7 @@ body.is-authenticated .bottom-nav[hidden],
   #lowLiveRooms .low-live-room-info b{font-size:10px!important;line-height:15px!important;max-height:30px!important}
   #lowLiveRooms .low-live-room-desc{font-size:8px!important;line-height:12px!important;max-height:12px!important}
 }
-</style>
+.low-room-staff-controls{padding:14px 16px 22px;border-top:1px solid #302744}.low-room-staff-controls h3{margin:0 0 5px;font-size:15px}.low-room-staff-controls p{margin:0 0 12px;color:#aaa2bd;font-size:12px}.low-room-staff-controls>label{display:block;margin:9px 0;font-size:12px}.low-room-staff-controls select{width:100%;margin-top:5px;padding:10px;border-radius:10px;background:#151222;color:white;border:1px solid #39304b}.low-room-staff-permissions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.low-room-staff-permissions label{display:flex;align-items:center;gap:6px;margin:0;font-size:11px}.low-room-staff-permissions input{width:auto}.low-room-staff-save{width:100%;padding:11px;border:0;border-radius:10px;background:#9b5cff;color:white;font-weight:800}.low-room-staff-current{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #302744;font-size:12px}.low-room-staff-current span{color:#aaa2bd}.low-room-staff-current button{margin-left:auto;background:transparent;color:#ff8d9b;border:0}</style>
 <style id="chat-gift-wallet-style">
 #chatView .chat-gift-button{font-size:21px;background:linear-gradient(145deg,#3b2857,#251936);border:1px solid #8b63b9!important}
 .gift-sheet-backdrop{position:fixed;inset:0;z-index:10080;background:rgba(4,3,9,.72);display:flex;align-items:flex-end;justify-content:center;padding:0 0 env(safe-area-inset-bottom)}
@@ -2103,7 +2103,8 @@ async function lowLoadRoomFollowState(){
   if(!button||!roomId)return;
   button.disabled=true;
   try{
-    const userId=window.currentUser?.id;
+    const {data:authResult}=await client.auth.getUser();
+    const userId=authResult?.user?.id;
     const [followResult,countResult]=await Promise.all([
       userId?client.from("room_follows").select("room_id").eq("room_id",roomId).eq("user_id",userId).maybeSingle():Promise.resolve({data:null}),
       client.from("room_follows").select("room_id",{count:"exact",head:true}).eq("room_id",roomId)
@@ -2380,6 +2381,41 @@ function lowFilterRoomMembers(){
   });
   lowRenderRoomMembersRows(filtered);
 }
+let lowRoomHostId=null;
+let lowRoomStaffRows=[];
+const lowRoomPermissionLabels={mute_mic:"Mikrofon susturma",remove_member:"Üye çıkarma",assign_dj:"DJ atama",lock_room:"Odayı kilitleme",manage_members:"Üyeleri yönetme"};
+async function lowLoadRoomStaff(){
+  if(!lowActiveAudioRoomId)return;
+  const [{data:room},{data:staff,error}]=await Promise.all([
+    client.from("rooms").select("host_id").eq("id",lowActiveAudioRoomId).maybeSingle(),
+    client.from("room_staff").select("id,user_id,role,permissions").eq("room_id",lowActiveAudioRoomId)
+  ]);
+  if(error){console.warn("Oda görevleri yüklenemedi:",error.message);return;}
+  lowRoomHostId=room?.host_id||null;lowRoomStaffRows=staff||[];
+  const {data:auth}=await client.auth.getUser();
+  const panel=$("lowRoomStaffControls");
+  if(!panel)return;
+  const isOwner=!!auth?.user?.id&&auth.user.id===lowRoomHostId;
+  panel.hidden=!isOwner;
+  if(!isOwner)return;
+  const options=lowRoomMembersCache.filter(m=>m.id!==lowRoomHostId).map(m=>{
+    const p=m.profile||{},label=p.display_name||p.username||"LOW üyesi";
+    return '<option value="'+lowEscapeRoomText(m.id)+'">'+lowEscapeRoomText(label)+'</option>';
+  }).join("");
+  const current=lowRoomStaffRows.map(st=>{const p=lowRoomMembersCache.find(m=>m.id===st.user_id)?.profile||{};return '<div class="low-room-staff-current"><b>'+lowEscapeRoomText(p.display_name||p.username||"Üye")+'</b><span>'+ (st.role==="admin"?"Yönetici":"DJ")+'</span><button type="button" onclick="lowRemoveRoomStaff(\''+lowEscapeRoomText(st.user_id)+'\')">Kaldır</button></div>';}).join("");
+  panel.innerHTML='<h3>Oda ekibi</h3><p>Yönetici veya DJ ata; izinleri ayrı ayrı belirle.</p><label>Üye<select id="lowStaffUserSelect">'+(options||'<option value="">Atanabilecek üye yok</option>')+'</select></label><label>Görev<select id="lowStaffRoleSelect"><option value="admin">Yönetici</option><option value="dj">DJ</option></select></label><div class="low-room-staff-permissions">'+Object.entries(lowRoomPermissionLabels).map(([key,label])=>'<label><input type="checkbox" data-room-permission="'+key+'"> '+label+'</label>').join("")+'</div><button type="button" class="low-room-staff-save" onclick="lowSaveRoomStaff()">Görevi kaydet</button><div class="low-room-staff-current-list">'+(current||'<small>Henüz yönetici veya DJ atanmadı.</small>')+'</div>';
+}
+async function lowSaveRoomStaff(){
+  const userId=$("lowStaffUserSelect")?.value,role=$("lowStaffRoleSelect")?.value;
+  if(!userId){showMessage("Önce bir üye seç.",true);return;}
+  const permissions={};document.querySelectorAll("[data-room-permission]").forEach(input=>permissions[input.dataset.roomPermission]=!!input.checked);
+  try{const {error}=await client.rpc("low_set_room_staff",{p_room_id:lowActiveAudioRoomId,p_user_id:userId,p_role:role,p_permissions:permissions});if(error)throw error;showMessage("Oda görevi kaydedildi.");await lowLoadRoomStaff();}
+  catch(error){showMessage(error.message||"Görev kaydedilemedi.",true);}
+}
+async function lowRemoveRoomStaff(userId){
+  try{const {error}=await client.rpc("low_set_room_staff",{p_room_id:lowActiveAudioRoomId,p_user_id:userId,p_role:"remove",p_permissions:{}});if(error)throw error;showMessage("Oda görevi kaldırıldı.");await lowLoadRoomStaff();}
+  catch(error){showMessage(error.message||"Görev kaldırılamadı.",true);}
+}
 async function lowLoadRoomMembersSheet(){
   if(!lowActiveAudioRoomId)return;
   const list=$("lowRoomMembersList"),count=$("lowRoomMembersCount");
@@ -2397,6 +2433,7 @@ async function lowLoadRoomMembersSheet(){
   const activeCount=new Set((activeRows||[]).filter(m=>m.room_id===lowActiveAudioRoomId).map(m=>m.user_id)).size;
   if(count)count.textContent="("+unique.length+" / "+activeCount+" aktif)";
   lowRenderRoomMembersRows(lowRoomMembersCache);
+  await lowLoadRoomStaff();
 }
 function lowRenderRoomMembersRows(members){
   const list=$("lowRoomMembersList");
@@ -4898,7 +4935,7 @@ document.addEventListener("DOMContentLoaded",()=>{setTimeout(()=>{lowInitNotific
 
 
 <div class="low-room-crop-backdrop" id="lowRoomCropModal" hidden><div class="low-room-crop-panel" role="dialog" aria-modal="true" aria-label="Oda fotoğrafını kırp"><h3>Fotoğrafı kırp</h3><p>Kare alanı parmağınla sürükleyerek ayarla, yakınlaştırmak için kaydırıcıyı kullan.</p><div class="low-room-crop-stage" id="lowRoomCropStage"><img id="lowRoomCropImage" alt="Kırpılacak fotoğraf"></div><div class="low-room-crop-controls"><span>−</span><input id="lowRoomCropZoom" type="range" min="1" max="3" step=".01" value="1" aria-label="Yakınlaştır"><span>＋</span></div><div class="low-room-crop-actions"><button type="button" class="secondary" onclick="lowCancelRoomCrop()">Vazgeç</button><button type="button" onclick="lowApplyRoomCrop()">Kareyi kaydet</button></div></div></div>
-<div id="lowRoomMembersSheet" class="low-room-members-backdrop" hidden onclick="lowCloseRoomMembersSheet()"><section class="low-room-members-sheet" role="dialog" aria-modal="true" aria-label="Oda üyeleri" onclick="event.stopPropagation()"><div class="low-room-members-grabber"></div><header class="low-room-members-header"><button type="button" class="low-room-members-back" onclick="lowCloseRoomMembersSheet()" aria-label="Geri">‹</button><div class="low-room-members-heading"><b>Üye</b><span id="lowRoomMembersCount">(0 / 0 aktif)</span></div><button type="button" class="low-room-members-search-toggle" onclick="lowToggleRoomMembersSearch()" aria-label="Üye ara" title="Üye ara"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></button></header><div id="lowRoomMembersSearchWrap" class="low-room-members-search-wrap" hidden><input id="lowRoomMembersSearch" type="search" placeholder="Üye ara..." oninput="lowFilterRoomMembers()" autocomplete="off"></div><div id="lowRoomMembersList" class="low-room-members-list"><p class="low-room-members-empty">Üyeler yükleniyor…</p></div></section></div>
+<div id="lowRoomMembersSheet" class="low-room-members-backdrop" hidden onclick="lowCloseRoomMembersSheet()"><section class="low-room-members-sheet" role="dialog" aria-modal="true" aria-label="Oda üyeleri" onclick="event.stopPropagation()"><div class="low-room-members-grabber"></div><header class="low-room-members-header"><button type="button" class="low-room-members-back" onclick="lowCloseRoomMembersSheet()" aria-label="Geri">‹</button><div class="low-room-members-heading"><b>Üye</b><span id="lowRoomMembersCount">(0 / 0 aktif)</span></div><button type="button" class="low-room-members-search-toggle" onclick="lowToggleRoomMembersSearch()" aria-label="Üye ara" title="Üye ara"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></button></header><div id="lowRoomMembersSearchWrap" class="low-room-members-search-wrap" hidden><input id="lowRoomMembersSearch" type="search" placeholder="Üye ara..." oninput="lowFilterRoomMembers()" autocomplete="off"></div><div id="lowRoomMembersList" class="low-room-members-list"><p class="low-room-members-empty">Üyeler yükleniyor…</p></div><div id="lowRoomStaffControls" class="low-room-staff-controls" hidden></div></section></div>
 <script id="low-minimized-room-drag">
 (function(){
   const dock=document.getElementById("lowMinimizedRoomDock");
