@@ -5389,105 +5389,55 @@ body.low-audio-room-open.low-room-custom-keyboard-open #lowAudioRoomPage .low-ro
 
 
 <style id="low-room-unread-shortcut-style">
-#lowAudioRoomPage .low-room-chat-compose .low-room-extra-icon[aria-label="Mesaj balonu"]{position:relative!important;overflow:visible!important}
-#lowAudioRoomPage .low-room-chat-compose .low-room-extra-icon .low-room-unread-shortcut-badge,
-#lowAudioRoomPage .low-room-chat-compose #lowRoomUnreadSenderShortcut .low-room-unread-shortcut-badge{
- position:absolute;right:-5px;top:-6px;min-width:18px;height:18px;padding:0 4px;
- border:2px solid #101018;border-radius:12px;background:#f12645;color:#fff;
- font-size:10px;font-weight:900;line-height:14px;text-align:center;white-space:nowrap;
- box-shadow:0 2px 8px rgba(241,38,69,.4);box-sizing:border-box
+/* Okunmamış mesaj sayısı mesaj balonunun sağ üstünde, kesilmeyen kırmızı dairede görünür. */
+body.low-audio-room-open #lowAudioRoomPage .low-room-chat-compose .low-room-extra-icon[aria-label="Mesaj balonu"]{
+ position:relative!important;overflow:visible!important;isolation:isolate!important;
 }
-#lowAudioRoomPage .low-room-chat-compose #lowRoomUnreadSenderShortcut{
- position:relative!important;display:inline-flex!important;align-items:center!important;
- justify-content:center!important;flex:0 0 38px!important;width:38px!important;height:38px!important;
- margin:0!important;padding:0!important;border:2px solid rgba(255,255,255,.7)!important;
- border-radius:50%!important;overflow:visible!important;background:#241b30!important;
- box-shadow:0 2px 9px rgba(0,0,0,.3)!important;cursor:pointer!important
+body.low-audio-room-open #lowAudioRoomPage .low-room-chat-compose .low-room-extra-icon[aria-label="Mesaj balonu"] .low-room-unread-shortcut-badge{
+ position:absolute!important;display:flex!important;align-items:center!important;justify-content:center!important;
+ z-index:9999!important;right:-7px!important;top:-8px!important;
+ min-width:21px!important;width:auto!important;height:21px!important;padding:0 5px!important;
+ box-sizing:border-box!important;border:2px solid #fff!important;border-radius:999px!important;
+ background:#f0183d!important;color:#fff!important;font-size:11px!important;font-weight:900!important;
+ line-height:17px!important;text-align:center!important;white-space:nowrap!important;
+ box-shadow:0 2px 8px rgba(0,0,0,.5)!important;pointer-events:none!important;
 }
-#lowAudioRoomPage .low-room-chat-compose #lowRoomUnreadSenderShortcut[hidden]{display:none!important}
-#lowAudioRoomPage .low-room-chat-compose #lowRoomUnreadSenderShortcut img{
- width:100%;height:100%;border-radius:50%;object-fit:cover;display:block
-}
-#lowAudioRoomPage .low-room-chat-compose #lowRoomUnreadSenderShortcut .low-room-unread-initial{
- color:#fff;font-size:15px;font-weight:850;line-height:1
-}
+body.low-audio-room-open #lowAudioRoomPage .low-room-chat-compose .low-room-extra-icon[aria-label="Mesaj balonu"] .low-room-unread-shortcut-badge[hidden]{display:none!important}
 </style>
 <script id="low-room-unread-shortcut-script">
 (function(){
  if(window.lowRoomUnreadShortcutReady)return;
  window.lowRoomUnreadShortcutReady=true;
- var dismissedMessageId=null,refreshBusy=false;
- function getElements(){
+ var refreshBusy=false;
+ function sync(){
   var form=document.querySelector('#lowAudioRoomPage .low-room-chat-compose');
-  if(!form)return null;
+  if(!form)return;
   var bubble=form.querySelector('.low-room-extra-icon[aria-label="Mesaj balonu"]');
-  if(!bubble)return null;
-  var avatar=form.querySelector('#lowRoomUnreadSenderShortcut');
-  if(!avatar){
-   avatar=document.createElement('button');avatar.type='button';avatar.id='lowRoomUnreadSenderShortcut';
-   avatar.hidden=true;avatar.setAttribute('aria-label','Okunmamış mesajı aç');
-   bubble.insertAdjacentElement('afterend',avatar);
-   avatar.addEventListener('click',function(event){
-    event.preventDefault();event.stopPropagation();bubble.click();
-   });
-  }
+  if(!bubble)return;
   var badge=bubble.querySelector('.low-room-unread-shortcut-badge');
-  if(!badge){badge=document.createElement('span');badge.className='low-room-unread-shortcut-badge';badge.hidden=true;bubble.appendChild(badge);}
-  return {bubble:bubble,avatar:avatar,badge:badge};
- }
- function latestUnread(){
-  var people=Array.isArray(messagePeopleCache)?messagePeopleCache:[];
-  return people.filter(function(person){return Number(person.unreadCount)>0&&person.lastMessage;})
-   .sort(function(a,b){return new Date(b.lastMessage.created_at||0)-new Date(a.lastMessage.created_at||0);})[0]||null;
- }
- function setBadge(node,count){
-  var badge=node.querySelector('.low-room-unread-shortcut-badge');
-  if(!badge){badge=document.createElement('span');badge.className='low-room-unread-shortcut-badge';node.appendChild(badge);}
-  badge.textContent=count>99?'99+':String(count);badge.hidden=count<=0;
- }
- window.lowSyncRoomMessageShortcut=function(){
-  var els=getElements();if(!els)return;
+  if(!badge){badge=document.createElement('span');badge.className='low-room-unread-shortcut-badge';bubble.appendChild(badge);}
   var people=Array.isArray(messagePeopleCache)?messagePeopleCache:[];
   var total=people.reduce(function(sum,p){return sum+(Number(p.unreadCount)||0);},0);
-  var latest=latestUnread();
-  setBadge(els.bubble,total);
-  var showAvatar=!!latest&&String(latest.lastMessage.id||latest.id||'')!==String(dismissedMessageId||'');
-  els.bubble.hidden=showAvatar;
-  els.avatar.hidden=!showAvatar;
-  if(showAvatar){
-   els.avatar.replaceChildren();
-   if(latest.avatar_url){
-    var img=document.createElement('img');img.src=latest.avatar_url;img.alt='';
-    img.onerror=function(){img.remove();var fallback=document.createElement('span');fallback.className='low-room-unread-initial';fallback.textContent=(latest.display_name||latest.username||'Ü').trim().charAt(0).toLocaleUpperCase('tr-TR');els.avatar.prepend(fallback);};
-    els.avatar.appendChild(img);
-   }else{
-    var initial=document.createElement('span');initial.className='low-room-unread-initial';
-    initial.textContent=(latest.display_name||latest.username||'Ü').trim().charAt(0).toLocaleUpperCase('tr-TR');els.avatar.appendChild(initial);
-   }
-   setBadge(els.avatar,total);
-   els.avatar.setAttribute('aria-label',(latest.display_name||latest.username||'Son mesaj atan kişi')+' tarafından gönderilen okunmamış mesajları aç');
-  }
- };
- window.lowOnRoomMessagesSheetClosed=function(){
-  var latest=latestUnread();
-  if(latest)dismissedMessageId=String(latest.lastMessage.id||latest.id||'');
-  if(window.lowSyncRoomMessageShortcut)window.lowSyncRoomMessageShortcut();
- };
+  badge.textContent=total>99?'99+':String(total);
+  badge.hidden=total<=0;
+  bubble.hidden=false;
+ }
+ window.lowSyncRoomMessageShortcut=sync;
  async function refresh(){
   if(refreshBusy||document.visibilityState==='hidden'||!document.body.classList.contains('low-audio-room-open'))return;
-  if(typeof window.loadMessageInbox!=='function')return;
+  if(typeof window.loadMessageInbox!=='function'){sync();return;}
   refreshBusy=true;
-  try{await window.loadMessageInbox();}catch(e){console.warn('Oda okunmamış mesajları yenilenemedi:',e);}
-  finally{refreshBusy=false;}
+  try{await window.loadMessageInbox();}catch(e){console.warn('Okunmamış mesaj sayısı yenilenemedi:',e);}
+  finally{refreshBusy=false;sync();}
  }
  setInterval(refresh,12000);
  document.addEventListener('visibilitychange',refresh);
  document.addEventListener('click',function(event){
-  if(event.target.closest('#lowAudioRoomPage .low-room-chat-compose .low-room-extra-icon[aria-label="Mesaj balonu"]')||
-     event.target.closest('#lowAudioRoomPage .low-room-chat-compose #lowRoomUnreadSenderShortcut')){
-    dismissedMessageId=null;
-   }
+  if(event.target.closest('#lowAudioRoomPage .low-room-chat-compose .low-room-extra-icon[aria-label="Mesaj balonu"]')){
+   window.setTimeout(sync,250);
+  }
  },true);
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sync);else sync();
 })();
 </script>
 </body></html>
