@@ -2099,7 +2099,7 @@ async function lowSetMicEnabled(enabled, room=lowAudioRoomInstance, roomId=lowAc
     throw error;
   }
 }
-let lowRoomIsFollowing=false;
+let lowRoomIsFollowing=false,lowRoomFollowerCount=0;
 async function lowLoadRoomFollowState(){
   const button=$("lowRoomFollowButton"),roomId=lowActiveAudioRoomId;
   if(!button||!roomId)return;
@@ -2113,10 +2113,11 @@ async function lowLoadRoomFollowState(){
     ]);
     if(followResult.error)throw followResult.error;
     lowRoomIsFollowing=!!followResult.data;
+    lowRoomFollowerCount=Number(countResult.count)||0;
     button.classList.toggle("is-following",lowRoomIsFollowing);
     button.setAttribute("aria-pressed",lowRoomIsFollowing?"true":"false");
-    button.textContent=lowRoomIsFollowing?"✓ Takip ediliyor":"＋ Takip et";
-    if(!countResult.error&&$("lowRoomDetailsMembers"))$("lowRoomDetailsMembers").dataset.followers=String(countResult.count||0);
+    button.textContent=(lowRoomIsFollowing?"✓ Takip ediliyor":"＋ Takip et")+" · "+lowRoomFollowerCount;
+    if($("lowRoomDetailsMembers"))$("lowRoomDetailsMembers").dataset.followers=String(lowRoomFollowerCount);
   }catch(error){console.warn("Oda takip durumu yüklenemedi:",error?.message||error);}
   finally{button.disabled=false;}
 }
@@ -2128,9 +2129,10 @@ async function lowToggleRoomFollow(){
     const {data,error}=await client.rpc("low_toggle_room_follow",{p_room_id:lowActiveAudioRoomId});
     if(error)throw error;
     lowRoomIsFollowing=!!data?.following;
+    lowRoomFollowerCount=Number(data?.follower_count)||Math.max(0,lowRoomFollowerCount+(lowRoomIsFollowing?1:-1));
     button.classList.toggle("is-following",lowRoomIsFollowing);
     button.setAttribute("aria-pressed",lowRoomIsFollowing?"true":"false");
-    button.textContent=lowRoomIsFollowing?"✓ Takip ediliyor":"＋ Takip et";
+    button.textContent=(lowRoomIsFollowing?"✓ Takip ediliyor":"＋ Takip et")+" · "+lowRoomFollowerCount;
     showMessage(lowRoomIsFollowing?"Odayı takip etmeye başladın.":"Oda takibinden çıktın.");
   }catch(error){showMessage(error?.message||"Oda takip işlemi yapılamadı.",true);}
   finally{button.disabled=false;}
