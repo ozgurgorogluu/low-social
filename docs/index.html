@@ -1974,7 +1974,12 @@ function lowOpenRoomActionSheet(){const sheet=$("lowRoomActionSheet");if(sheet){
 function lowCloseRoomActionSheet(){const sheet=$("lowRoomActionSheet");if(sheet)sheet.hidden=true;document.body.classList.remove("low-room-action-open");}
 function lowOpenSeatActionSheet(){
   const sheet=$("lowSeatActionSheet");
-  if(sheet){sheet.hidden=false;document.body.classList.add("low-seat-action-open");}
+  if(sheet){
+    /* Sayfa içindeki stacking context katmanlarından çıkar; doğrudan body üstüne taşı. */
+    if(sheet.parentElement!==document.body)document.body.appendChild(sheet);
+    sheet.hidden=false;
+    document.body.classList.add("low-seat-action-open");
+  }
 }
 function lowCloseSeatActionSheet(){
   const sheet=$("lowSeatActionSheet");
@@ -7619,13 +7624,13 @@ body.low-room-messages-sheet-open #lowAudioRoomPage{z-index:1!important}
 
 /* Koltuk altındaki mikrofon ikonlarını tamamen kaldır. */
 #lowAudioSeats .low-audio-seat-mic{display:none!important}
-/* Koltuk seçenekleri açıldığında mesaj kutusu butonların önüne geçmesin. */
-#lowSeatActionSheet{z-index:2147483000!important}
-body.low-seat-action-open #lowAudioRoomPage .low-room-chat-compose,
-body.low-seat-action-open #lowAudioRoomPage #lowRoomCustomKeyboard{
-  visibility:hidden!important;pointer-events:none!important;
+/* Koltuk menüsü daima ekranın en üstünde; mesaj alanı ve klavye tamamen gizli. */
+#lowSeatActionSheet{position:fixed!important;inset:0!important;z-index:2147483647!important}
+body.low-seat-action-open .low-room-chat-compose,
+body.low-seat-action-open #lowRoomCustomKeyboard{
+  display:none!important;visibility:hidden!important;pointer-events:none!important;
 }
-#lowSeatActionSheet .low-seat-action-sheet{position:relative;z-index:1;margin-bottom:0}
+#lowSeatActionSheet .low-seat-action-sheet{position:relative;z-index:2147483647;margin-bottom:0}
 </style>
 <script id="low-room-messages-sheet-700-script">
 (function(){
