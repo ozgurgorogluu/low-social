@@ -2026,8 +2026,20 @@ async function lowSetMicEnabled(enabled, room=lowAudioRoomInstance, roomId=lowAc
     if(version!==lowMicToggleVersion)return;
     const actual=!!room.localParticipant.isMicrophoneEnabled;
     if(actual!==desired)throw new Error("Mikrofonun durumu doğrulanamadı. Tekrar dene.");
+    // Düğmenin açık görünmesi tek başına sesin LiveKit'e yayımlandığını kanıtlamaz.
+    // Gerçek mikrofon yayını ve tarayıcı medya izini doğrula.
+    if(desired){
+      const micSource=LivekitClient.Track?.Source?.Microphone||"microphone";
+      const publications=room.localParticipant.audioTrackPublications;
+      const publication=room.localParticipant.getTrackPublication?.(micSource)||
+        (publications?Array.from(publications.values()).find(p=>p.source===micSource):null);
+      const mediaTrack=publication?.track?.mediaStreamTrack;
+      if(!publication||!publication.track||!mediaTrack||mediaTrack.readyState!=="live"||mediaTrack.enabled===false){
+        throw new Error("Mikrofon açık görünüyor ancak ses LiveKit'e yayımlanmıyor. Mikrofon yayını kurulamadı; tekrar dene.");
+      }
+    }
     lowMicDesiredState=actual;
-    lowPaintMicState(actual);
+    lowPaintMicState(actual,actual?"Mikrofon açık ve ses yayını doğrulandı.":"Mikrofon kapalı.");
     const {error}=await client.rpc("set_room_mic_status",{p_room_id:roomId,p_enabled:actual});
     if(error)throw error;
     lowPaintMicState(actual);
