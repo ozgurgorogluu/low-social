@@ -5109,6 +5109,7 @@ function lowNotificationTime(value){
 function lowNotificationRoute(item){
  const route=item.target||"me";
  lowToggleNotificationCenter(false);
+ if(route==="lowAudioRoomPage"&&item.reference_id){lowOpenAudioRoom(item.reference_id);return;}
  if(route==="messages")navigate("messages");
  else if(route==="friends")navigate("friends");
  else if(route==="followers")navigate("followers");
