@@ -2047,7 +2047,7 @@ async function lowOpenAudioRoom(roomId){
     });
     room.on(LivekitClient.RoomEvent.ParticipantConnected,lowRenderAudioMembers);
     room.on(LivekitClient.RoomEvent.ParticipantDisconnected,lowRenderAudioMembers);
-    room.on(LivekitClient.RoomEvent.ActiveSpeakersChanged,(speakers)=>{lowUpdateSpeakingSeats(speakers);lowRenderAudioMembers();});
+    room.on(LivekitClient.RoomEvent.ActiveSpeakersChanged,(speakers)=>{lowUpdateSpeakingSeats(speakers);});
     room.on(LivekitClient.RoomEvent.Disconnected,()=>{
       $("lowAudioRoomStatus").textContent="Bağlantı kesildi";
       $("lowAudioRoomHint").textContent="Odaya yeniden katılabilirsin.";
@@ -2105,13 +2105,13 @@ async function lowRenderSeats(){
     const remoteParticipant=Array.from(lowAudioRoomInstance?.remoteParticipants?.values?.()||[]).find(p=>p.identity===m?.user_id);
     const mine=!!m&&m.user_id===myId;
     const micIsOn=mine?!!lowAudioRoomInstance?.localParticipant?.isMicrophoneEnabled:!!remoteParticipant?.isMicrophoneEnabled;
-    const liveLevel=lowActiveSpeakerLevels.get(String(m?.user_id));const speaking=!!m&&micIsOn&&(liveLevel!==undefined||!!(mine?lowAudioRoomInstance?.localParticipant?.isSpeaking:remoteParticipant?.isSpeaking));
+    const liveLevel=lowActiveSpeakerLevels.get(String(m?.user_id));const speaking=!!m&&micIsOn&&liveLevel!==undefined;
     const vip=Number(profile.vip_level)>0?'<span class="low-audio-seat-vip">♛ VIP '+Number(profile.vip_level)+'</span>':"";
     if(m){
       const micControl=mine
         ?'<button type="button" class="low-audio-seat-mic '+(micIsOn?"is-on":"")+'" '+(lowAudioMicBusy?"disabled":"")+' onclick="event.stopPropagation();lowToggleAudioMic()" aria-label="'+(micIsOn?"Mikrofonu kapat":"Mikrofonu aç")+'" title="'+(micIsOn?"Mikrofonu kapat":"Mikrofonu aç")+'">'+(micIsOn?"🎙":"🔇")+'</button>'
         :'<span class="low-audio-seat-mic '+(micIsOn?"is-on":"")+'" aria-label="'+(micIsOn?"Mikrofon açık":"Mikrofon kapalı")+'" title="'+(micIsOn?"Mikrofon açık":"Mikrofon kapalı")+'">'+(micIsOn?"🎙":"🔇")+'</span>';
-      return '<div class="low-audio-seat-card low-audio-seat occupied'+(speaking&&micIsOn?" speaking":"")+'" data-user-id="'+lowEscapeRoomText(m.user_id)+'" data-mic-on="'+(micIsOn?"true":"false")+'"><span class="low-audio-seat-circle">'+avatar+vip+'</span><span class="low-audio-seat-name">'+lowEscapeRoomText(mine?"Sen":name)+'</span>'+micControl+'</div>';
+      return '<div class="low-audio-seat-card low-audio-seat occupied'+(speaking?" speaking":"")+'" data-user-id="'+lowEscapeRoomText(m.user_id)+'" data-mic-on="'+(micIsOn?"true":"false")+'"'+(speaking?' style="--voice-level:'+String(liveLevel)+'"':"")+'><span class="low-audio-seat-circle">'+avatar+vip+'</span><span class="low-audio-seat-name">'+lowEscapeRoomText(mine?"Sen":name)+'</span>'+micControl+'</div>';
     }
     return '<button type="button" class="low-audio-seat" onclick="lowClaimAudioSeat('+n+')" aria-label="Boş konuşmacı koltuğu '+n+'"><span class="low-audio-seat-circle">+</span><span class="low-audio-seat-name">'+String(n)+'</span></button>';
   }).join("");
@@ -2455,13 +2455,14 @@ async function lowSendRoomMessage(event){
 let lowActiveSpeakerLevels=new Map();
 function lowUpdateSpeakingSeats(speakers){
   const grid=$("lowAudioSeats");
-  lowActiveSpeakerLevels=new Map((speakers||[]).filter(p=>p&&p.isMicrophoneEnabled!==false&&Number(p.audioLevel||0)>.005).map(p=>[String(p.identity),Math.max(0,Math.min(1,Number(p.audioLevel)||0))]));
+  lowActiveSpeakerLevels=new Map((speakers||[]).filter(p=>p&&p.isMicrophoneEnabled!==false&&Number(p.audioLevel||0)>.003).map(p=>[String(p.identity),Math.max(0,Math.min(1,Number(p.audioLevel)||0))]));
   if(!grid)return;
   grid.querySelectorAll(".low-audio-seat-card[data-user-id]").forEach(card=>{
     const level=lowActiveSpeakerLevels.get(card.dataset.userId);
     const micOn=card.dataset.micOn==="true";
-    card.classList.toggle("speaking",micOn&&level!==undefined);
-    if(micOn&&level!==undefined)card.style.setProperty("--voice-level",String(level));
+    const active=micOn&&level!==undefined;
+    card.classList.toggle("speaking",active);
+    if(active)card.style.setProperty("--voice-level",String(level));
     else card.style.removeProperty("--voice-level");
   });
 }
