@@ -2301,9 +2301,7 @@ async function lowOpenAudioRoom(roomId){
   if(detailImage){detailImage.src=roomImage;detailImage.hidden=!roomImage;}
   if(detailFallback)detailFallback.hidden=!!roomImage;
   await lowRenderRoomDetailsMembers();
-  lowLoadRoomEventsAndRanking().catch(error=>console.warn("Oda etkinlikleri/sıralaması:",error));
-  await lowLoadRoomEvents();
-  await lowLoadRoomGiftRankings();
+  await lowLoadRoomEventsAndRanking().catch(error=>console.warn("Oda etkinlikleri/sıralaması:",error));
   if(imageNode){imageNode.src=roomImage;imageNode.hidden=!roomImage;}
   if(fallbackNode)fallbackNode.hidden=!!roomImage;
   lowRenderSeats();
