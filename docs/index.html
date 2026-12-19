@@ -1960,13 +1960,14 @@ function lowEscapeRoomText(value){
   return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 }
 async function lowJoinRoom(roomId){
-  if(!window.currentUser){showMessage("Katılmak için önce giriş yapmalısın.",true);return;}
   const {data:userData,error:userError}=await client.auth.getUser();
-  if(userError||!userData.user){showMessage("Oturum doğrulanamadı.",true);return;}
-  const {error}=await client.from("room_participants").insert({room_id:roomId,user_id:userData.user.id,role:"listener"});
-  if(error&&error.code!=="23505"){showMessage("Odaya katılınamadı: "+error.message,true);return;}
-  if(!error)await lowPostRoomJoinMessage(roomId,userData.user.id);
-  await lowOpenAudioRoom(roomId);
+  if(userError||!userData.user){showMessage("Oturum doğrulanamadı. Katılmak için giriş yapmalısın.",true);return;}
+  try{
+    const {data:joinResult,error}=await client.rpc("low_join_room",{p_room_id:roomId});
+    if(error)throw error;
+    if(!joinResult?.already_member)await lowPostRoomJoinMessage(roomId,userData.user.id);
+    await lowOpenAudioRoom(roomId);
+  }catch(error){showMessage("Odaya katılınamadı: "+(error.message||"Bir hata oluştu."),true);}
 }
 
 function lowToggleRoomDetails(show){const overlay=$("lowRoomDetailsOverlay");if(!overlay)return;overlay.hidden=!show;document.body.style.overflow=show?"hidden":"";}
