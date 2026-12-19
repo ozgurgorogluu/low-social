@@ -2955,6 +2955,7 @@ async function lowSendSelectedRoomGift(){
     showMessage("Hediye başarıyla gönderildi.");
     setTimeout(lowCloseRoomGiftPanel,700);
     const {data:balance}=await client.rpc("get_my_coin_balance");$("lowRoomGiftBalance").textContent=Number(balance||0).toLocaleString("tr-TR")+" ALTIN";
+    await Promise.all([lowRefreshRoomLevel(),lowLoadRoomGiftRankings()]);
   }catch(error){lowRoomGiftStatus(error.message||"Hediye gönderilemedi.",true);button.disabled=false;}
 }
 async function lowSendRoomMessage(event){
