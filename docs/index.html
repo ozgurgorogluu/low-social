@@ -2545,6 +2545,7 @@ async function lowLoadRoomStaff(){
   const {data:auth}=await client.auth.getUser();
   lowRoomViewerId=auth?.user?.id||null;
   if(lowRoomMembersCache.length)lowRenderRoomMembersRows(lowRoomMembersCache);
+  lowRenderSeats().catch(()=>{});
   const panel=$("lowRoomStaffControls");
   if(!panel)return;
   const isOwner=!!auth?.user?.id&&auth.user.id===lowRoomHostId;
