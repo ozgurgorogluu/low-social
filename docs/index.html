@@ -2150,7 +2150,7 @@ async function lowRenderSeats(){
     const avatar=profile.avatar_url?'<img src="'+lowEscapeRoomText(profile.avatar_url)+'" alt="">':(m?"👤":"+");
     const remoteParticipant=Array.from(lowAudioRoomInstance?.remoteParticipants?.values?.()||[]).find(p=>p.identity===m?.user_id);
     const mine=!!m&&m.user_id===myId;
-    const micIsOn=!!m?.mic_enabled;
+    const micIsOn=mine&&lowMicDesiredState!==null?!!lowMicDesiredState:!!m?.mic_enabled;
     const liveLevel=lowActiveSpeakerLevels.get(String(m?.user_id));const speaking=!!m&&micIsOn&&liveLevel!==undefined;
     const vip=Number(profile.vip_level)>0?'<span class="low-audio-seat-vip">♛ VIP '+Number(profile.vip_level)+'</span>':"";
     if(m){
@@ -2607,10 +2607,10 @@ async function lowToggleAudioMic(){
   const room=lowAudioRoomInstance;
   if(!room||!room.localParticipant){showMessage("Mikrofon bağlantısı henüz hazır değil.",true);return;}
   const participant=room.localParticipant;
-  // Her dokunuş kendi hedef durumunu saklar; hızlı dokunuşlar sırayla uygulanır.
-  const current=lowMicDesiredState===null?!!participant.isMicrophoneEnabled:lowMicDesiredState;
+  const current=lowMicDesiredState===null?!!participant.isMicrophoneEnabled:!!lowMicDesiredState;
   const desired=!current;
   lowMicDesiredState=desired;
+  const roomId=lowActiveAudioRoomId;
   const button=$("lowAudioMicButton");
   if(button){
     button.disabled=false;
@@ -2619,20 +2619,41 @@ async function lowToggleAudioMic(){
   }
   const hint=$("lowAudioRoomHint");
   if(hint)hint.textContent=desired?"Mikrofon açılıyor…":"Mikrofon kapatılıyor…";
-  const roomId=lowActiveAudioRoomId;
+  // Koltuk altındaki simgeyi sunucu cevabını beklemeden anında güncelle.
+  const seatMic=document.querySelector(".low-audio-seat-card[data-user-id] .low-audio-seat-mic");
+  if(seatMic){
+    seatMic.textContent=desired?"🎙":"🔇";
+    seatMic.classList.toggle("is-on",desired);
+    seatMic.setAttribute("aria-label",desired?"Mikrofonu kapat":"Mikrofonu aç");
+    seatMic.setAttribute("title",desired?"Mikrofonu kapat":"Mikrofonu aç");
+  }
+  lowRenderSeats();
   const operation=lowMicToggleQueue.then(async()=>{
     if(lowAudioRoomInstance!==room||lowActiveAudioRoomId!==roomId)return;
-    await participant.setMicrophoneEnabled(desired);
+    // Yayınlanmış mikrofon parçası varsa doğrudan mute/unmute et; yeniden cihaz
+    // açma ve yayın oluşturma yoluna girmeden mevcut parçayı kullan.
+    const publication=participant.getTrackPublication?.(LivekitClient.Track.Source.Microphone);
+    const localTrack=publication?.track;
+    if(localTrack){
+      if(desired)await localTrack.unmute();
+      else await localTrack.mute();
+    }else{
+      await participant.setMicrophoneEnabled(desired);
+    }
     const actual=!!participant.isMicrophoneEnabled;
     if(lowMicDesiredState===desired){
-      lowMicDesiredState=null;
+      lowMicDesiredState=actual;
       if(button)button.textContent=actual?"🎙 Mikrofonu kapat":"🎙 Mikrofonu aç";
       if(hint)hint.textContent=actual?"Mikrofonun açık. Diğer katılımcılar seni duyabilir.":"Mikrofonun kapalı. İstediğinde tekrar açabilirsin.";
     }
+    // Veritabanı güncellemesi ses açma/kapatma işlemini bekletmesin.
     client.rpc("set_room_mic_status",{p_room_id:roomId,p_enabled:actual})
-      .then(({error})=>{if(error)console.warn("Mikrofon durumu kaydedilemedi:",error.message);})
+      .then(({error})=>{
+        if(error)console.warn("Mikrofon durumu kaydedilemedi:",error.message);
+        else if(lowMicDesiredState===actual)lowMicDesiredState=null;
+        lowRenderSeats();
+      })
       .catch(error=>console.warn("Mikrofon durumu kaydedilemedi:",error));
-    lowRenderSeats();
     lowRenderAudioMembers();
   });
   lowMicToggleQueue=operation.catch(error=>{
@@ -2642,6 +2663,7 @@ async function lowToggleAudioMic(){
       lowMicDesiredState=null;
       if(button)button.textContent=actual?"🎙 Mikrofonu kapat":"🎙 Mikrofonu aç";
       if(hint)hint.textContent=actual?"Mikrofonun açık.":"Mikrofonun kapalı.";
+      lowRenderSeats();
       showMessage("Mikrofon değiştirilemedi: "+(error?.message||error),true);
     }
   });
