@@ -2436,6 +2436,7 @@ async function lowLoadRoomStaff(){
   }).join("");
   const current=lowRoomStaffRows.map(st=>{const p=lowRoomMembersCache.find(m=>m.id===st.user_id)?.profile||{};return '<div class="low-room-staff-current"><b>'+lowEscapeRoomText(p.display_name||p.username||"Üye")+'</b><span>'+ (st.role==="admin"?"Yönetici":"DJ")+'</span><button type="button" onclick="lowRemoveRoomStaff(\''+lowEscapeRoomText(st.user_id)+'\')">Kaldır</button></div>';}).join("");
   panel.innerHTML='<h3>Oda ekibi</h3><p>Yönetici veya DJ ata; izinleri ayrı ayrı belirle.</p><label>Üye<select id="lowStaffUserSelect" onchange="lowLoadSelectedStaffPermissions()">'+(options||'<option value="">Atanabilecek üye yok</option>')+'</select></label><label>Görev<select id="lowStaffRoleSelect"><option value="admin">Yönetici</option><option value="dj">DJ</option></select></label><div class="low-room-staff-permissions">'+Object.entries(lowRoomPermissionLabels).map(([key,label])=>'<label><input type="checkbox" data-room-permission="'+key+'"> '+label+'</label>').join("")+'</div><button type="button" class="low-room-staff-save" onclick="lowSaveRoomStaff()">Görevi kaydet</button><div class="low-room-staff-current-list">'+(current||'<small>Henüz yönetici veya DJ atanmadı.</small>')+'</div><div class="low-room-gift-split-settings"><h3>Hediye gelir paylaşımı</h3><p>Oranları sen belirle. Toplam yüzde 100 olmalı; ayarlanana kadar hediye gönderimi kapalı kalır.</p><label>Hediye alan üye (%)<input id="lowGiftRecipientPct" type="number" min="0" max="100" step="0.01" value="'+(split?.recipient_percent??'')+'"></label><label>Oda sahibi (%)<input id="lowGiftOwnerPct" type="number" min="0" max="100" step="0.01" value="'+(split?.owner_percent??'')+'"></label><label>LOW platformu (%)<input id="lowGiftPlatformPct" type="number" min="0" max="100" step="0.01" value="'+(split?.platform_percent??'')+'"></label><button type="button" class="low-room-staff-save" onclick="lowSaveRoomGiftSplit()">Gelir oranlarını kaydet</button></div>';
+  lowRenderSeats().catch(()=>{});
 }
 async function lowSaveRoomGiftSplit(){
  const recipient=Number($("lowGiftRecipientPct")?.value),owner=Number($("lowGiftOwnerPct")?.value),platform=Number($("lowGiftPlatformPct")?.value);
@@ -2746,7 +2747,7 @@ function lowInsertRoomEmoji(emoji){
   input.focus({preventScroll:true});
   if(picker)picker.hidden=true;
 }
-let lowRoomGiftCache=[],lowRoomGiftSelectedId=null;
+let lowRoomGiftCache=[],lowRoomGiftSelectedId=null,lowRoomGiftSplitConfigured=false;
 function lowCloseRoomGiftPanel(){const panel=$("lowRoomGiftBackdrop");if(panel)panel.hidden=true;}
 function lowRoomGiftStatus(message,isError=false){const el=$("lowRoomGiftStatus");if(el){el.textContent=message||"";el.style.color=isError?"#ff9aa8":"#bda9d8";}}
 async function lowOpenRoomGiftPanel(){
@@ -2754,25 +2755,29 @@ async function lowOpenRoomGiftPanel(){
   panel.hidden=false;lowRoomGiftSelectedId=null;lowRoomGiftStatus("");
   $("lowRoomGiftCatalog").textContent="Hediyeler yükleniyor…";$("lowRoomGiftSend").disabled=true;$("lowRoomGiftSend").textContent="Hediye seç";
   try{
-    const [{data:auth},{data:gifts,error:gErr},{data:balance,error:bErr},{data:members,error:mErr}]=await Promise.all([
+    const [{data:auth},{data:gifts,error:gErr},{data:balance,error:bErr},{data:members,error:mErr},{data:split,error:sErr}]=await Promise.all([
       client.auth.getUser(),
       client.from("gift_catalog").select("id,name,emoji,coin_price").eq("is_active",true).order("sort_order"),
       client.rpc("get_my_coin_balance"),
-      client.from("room_participants").select("user_id,profiles(display_name,username)").eq("room_id",lowActiveAudioRoomId).is("left_at",null)
+      client.from("room_participants").select("user_id,profiles(display_name,username)").eq("room_id",lowActiveAudioRoomId).is("left_at",null),
+      client.from("room_gift_settings").select("recipient_percent,owner_percent,platform_percent").eq("room_id",lowActiveAudioRoomId).maybeSingle()
     ]);
     if(!auth?.user)throw new Error("Hediye göndermek için giriş yapmalısın.");
-    if(gErr)throw gErr;if(bErr)throw bErr;if(mErr)throw mErr;
+    if(gErr)throw gErr;if(bErr)throw bErr;if(mErr)throw mErr;if(sErr)throw sErr;
+    lowRoomGiftSplitConfigured=!!split&&split.recipient_percent!==null&&split.owner_percent!==null&&split.platform_percent!==null;
+    if(!lowRoomGiftSplitConfigured)lowRoomGiftStatus("Oda sahibi gelir paylaşım oranlarını ayarlayana kadar hediye gönderilemez.");
     $("lowRoomGiftBalance").textContent=Number(balance||0).toLocaleString("tr-TR")+" ALTIN";
     const select=$("lowRoomGiftRecipient");select.innerHTML=(members||[]).filter(m=>m.user_id!==auth.user.id).map(m=>{const p=m.profiles||{};return '<option value="'+lowEscapeRoomText(m.user_id)+'">'+lowEscapeRoomText(p.display_name||p.username||"LOW üyesi")+'</option>';}).join("");
     if(!select.options.length)select.innerHTML='<option value="">Hediye gönderebileceğin başka üye yok</option>';
     lowRoomGiftCache=gifts||[];const grid=$("lowRoomGiftCatalog");grid.innerHTML="";
     if(!lowRoomGiftCache.length)grid.textContent="Şu anda hediye bulunmuyor.";
-    lowRoomGiftCache.forEach(g=>{const b=document.createElement("button");b.type="button";b.className="low-room-gift-choice";b.innerHTML='<span>'+lowEscapeRoomText(g.emoji)+'</span><b>'+lowEscapeRoomText(g.name)+'</b><small>'+Number(g.coin_price).toLocaleString("tr-TR")+' ALTIN</small>';b.onclick=()=>{lowRoomGiftSelectedId=g.id;grid.querySelectorAll("button").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");$("lowRoomGiftSend").disabled=false;$("lowRoomGiftSend").textContent=g.name+" gönder · "+Number(g.coin_price).toLocaleString("tr-TR")+" ALTIN";};grid.appendChild(b);});
+    lowRoomGiftCache.forEach(g=>{const b=document.createElement("button");b.type="button";b.className="low-room-gift-choice";b.innerHTML='<span>'+lowEscapeRoomText(g.emoji)+'</span><b>'+lowEscapeRoomText(g.name)+'</b><small>'+Number(g.coin_price).toLocaleString("tr-TR")+' ALTIN</small>';b.onclick=()=>{lowRoomGiftSelectedId=g.id;grid.querySelectorAll("button").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");$("lowRoomGiftSend").disabled=!lowRoomGiftSplitConfigured;$("lowRoomGiftSend").textContent=lowRoomGiftSplitConfigured?g.name+" gönder · "+Number(g.coin_price).toLocaleString("tr-TR")+" ALTIN":"Gelir paylaşımı bekleniyor";};grid.appendChild(b);});
   }catch(error){lowRoomGiftStatus(error.message||"Hediyeler yüklenemedi.",true);}
 }
 async function lowSendSelectedRoomGift(){
   const recipientId=$("lowRoomGiftRecipient")?.value,gift=lowRoomGiftCache.find(g=>g.id===lowRoomGiftSelectedId),button=$("lowRoomGiftSend");
   if(!gift||!recipientId)return;
+  if(!lowRoomGiftSplitConfigured){lowRoomGiftStatus("Oda sahibi gelir paylaşım oranlarını henüz ayarlamadı.",true);return;}
   button.disabled=true;lowRoomGiftStatus("Hediye gönderiliyor…");
   try{
     const {data,error}=await client.rpc("low_send_room_gift",{p_room_id:lowActiveAudioRoomId,p_recipient_id:recipientId,p_gift_id:gift.id});
