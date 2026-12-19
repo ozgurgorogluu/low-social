@@ -2072,13 +2072,15 @@ async function lowOpenAudioRoom(roomId){
     if(lowAudioVoiceTimer)clearInterval(lowAudioVoiceTimer);
     lowAudioVoiceTimer=setInterval(()=>{const liveRoom=lowAudioRoomInstance;if(!liveRoom||liveRoom!==room)return;lowUpdateSpeakingSeats(liveRoom.activeSpeakers||[]);},80);
     await lowRenderSeats();
-    if(lowActiveAudioRoomHost||member.role==="speaker")await room.localParticipant.setMicrophoneEnabled(true);
-    await client.rpc("set_room_mic_status",{p_room_id:roomId,p_enabled:true});
+    const initialMicEnabled=lowActiveAudioRoomHost||member.role==="speaker";
+    await room.localParticipant.setMicrophoneEnabled(initialMicEnabled);
+    const {error:initialMicSaveError}=await client.rpc("set_room_mic_status",{p_room_id:roomId,p_enabled:initialMicEnabled});
+    if(initialMicSaveError)console.warn("İlk mikrofon durumu kaydedilemedi:",initialMicSaveError.message);
     $("lowAudioRoomStatus").textContent="Sesli odaya bağlandın";
-    $("lowAudioRoomHint").textContent=lowActiveAudioRoomHost?"Mikrofonun açık. Diğer katılımcılar seni duyabilir.":"Dinleyici olarak katıldın. Mikrofonun kapalı.";
+    $("lowAudioRoomHint").textContent=initialMicEnabled?"Mikrofonun açık. Diğer katılımcılar seni duyabilir.":"Mikrofonun kapalı. İstediğinde açabilirsin.";
     const canControlMic=lowActiveAudioRoomHost||member.role==="speaker"||!!member.seat_index;
     $("lowAudioMicButton").disabled=!canControlMic;
-    $("lowAudioMicButton").textContent=canControlMic?"🎙 Mikrofonu kapat":"🎧 Dinleyici";
+    $("lowAudioMicButton").textContent=canControlMic?(initialMicEnabled?"🎙 Mikrofonu kapat":"🎙 Mikrofonu aç"):"🎧 Dinleyici";
     lowRenderAudioMembers();
     lowRenderListeners();
   }catch(error){
@@ -2526,6 +2528,10 @@ async function lowRefreshAudioConnectionForSeat(){
   const roomId=lowActiveAudioRoomId;
   if(!roomId||!window.LivekitClient)return;
   const previousRoom=lowAudioRoomInstance;
+  // Koltuk değiştirirken kullanıcının mevcut mikrofon tercihini koru.
+  const preservedMicEnabled=!!previousRoom?.localParticipant?.isMicrophoneEnabled;
+  const micButton=$("lowAudioMicButton");
+  if(micButton)micButton.disabled=true;
   lowAudioRoomInstance=null;
   // Yeni izin token'ı alınırken eski ses bağlantısını kapat; iki ağ işlemi paralel yürüsün.
   const [tokenResult]=await Promise.all([
@@ -2567,12 +2573,15 @@ async function lowRefreshAudioConnectionForSeat(){
   });
   await room.connect(session.serverUrl,session.token);
   if(lowActiveAudioRoomId!==roomId){await room.disconnect();return;}
-  await room.localParticipant.setMicrophoneEnabled(true);
-  await client.rpc("set_room_mic_status",{p_room_id:roomId,p_enabled:true});
+  await room.localParticipant.setMicrophoneEnabled(preservedMicEnabled);
+  const {error:micSaveError}=await client.rpc("set_room_mic_status",{p_room_id:roomId,p_enabled:preservedMicEnabled});
+  if(micSaveError)console.warn("Mikrofon durumu kaydedilemedi:",micSaveError.message);
   $("lowAudioRoomStatus").textContent="Sesli odaya bağlandın";
-  $("lowAudioRoomHint").textContent="Mikrofonun açık. Diğer katılımcılar seni duyabilir.";
-  $("lowAudioMicButton").disabled=false;
-  $("lowAudioMicButton").textContent="🎙 Mikrofonu kapat";
+  $("lowAudioRoomHint").textContent=preservedMicEnabled?"Mikrofonun açık. Diğer katılımcılar seni duyabilir.":"Mikrofonun kapalı. İstediğinde açabilirsin.";
+  if(micButton){
+    micButton.disabled=false;
+    micButton.textContent=preservedMicEnabled?"🎙 Mikrofonu kapat":"🎙 Mikrofonu aç";
+  }
   lowRenderAudioMembers();
 }
 async function lowClaimAudioSeat(seatIndex){
@@ -2602,11 +2611,11 @@ async function lowToggleAudioMic(){
     const enabled=!room.localParticipant.isMicrophoneEnabled;
     await room.localParticipant.setMicrophoneEnabled(enabled);
     const actual=!!room.localParticipant.isMicrophoneEnabled;
-    const {error:micStateError}=await client.rpc("set_room_mic_status",{p_room_id:lowActiveAudioRoomId,p_enabled:actual});
-    if(micStateError)throw micStateError;
-    if(button){button.textContent=actual?"🎙 Mikrofonu kapat":"🎙 Mikrofonu aç";}
+    if(button)button.textContent=actual?"🎙 Mikrofonu kapat":"🎙 Mikrofonu aç";
     const hint=$("lowAudioRoomHint");
     if(hint)hint.textContent=actual?"Mikrofonun açık. Diğer katılımcılar seni duyabilir.":"Mikrofonun kapalı. İstediğinde tekrar açabilirsin.";
+    const {error:micStateError}=await client.rpc("set_room_mic_status",{p_room_id:lowActiveAudioRoomId,p_enabled:actual});
+    if(micStateError)throw micStateError;
   }catch(error){showMessage("Mikrofon açılamadı: "+(error?.message||error),true);}
   finally{
     lowAudioMicBusy=false;
