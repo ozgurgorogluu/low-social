@@ -2624,8 +2624,8 @@ function lowRenderRoomMembersRows(members){
     else status=memberLastActiveLabel(p.last_seen_at).replace(/^Son görülme /,"")+ (p.last_seen_at?" aktif idi":"");
     const statusClass=online?"online":"offline";
     const safeId=lowEscapeRoomText(m.id);
-    const canRemove=m.id!==lowRoomHostId&&m.id!==lowRoomViewerId&&(lowRoomViewerId===lowRoomHostId||staff?.permissions?.remove_member===true);
-    const canMute=m.id!==lowRoomHostId&&m.id!==lowRoomViewerId&&(lowRoomViewerId===lowRoomHostId||staff?.permissions?.mute_mic===true);
+    const canRemove=m.id!==lowRoomHostId&&m.id!==lowRoomViewerId&&(lowRoomViewerId===lowRoomHostId||staff?.permissions?.remove_member===true||staff?.permissions?.manage_members===true);
+    const canMute=m.id!==lowRoomHostId&&m.id!==lowRoomViewerId&&(lowRoomViewerId===lowRoomHostId||staff?.permissions?.mute_mic===true||staff?.permissions?.manage_members===true);
     const micAction=m.isMutedByStaff?"unmute_mic":"mute_mic";
     const micLabel=m.isMutedByStaff?"Susturmayı kaldır":"Sustur";
     const actions=(canMute?'<button type="button" class="low-room-member-action" onclick="event.stopPropagation();lowModerateRoomMember(\''+safeId+'\',\''+micAction+'\')">'+micLabel+'</button>':"")+(canRemove?'<button type="button" class="low-room-member-action remove" onclick="event.stopPropagation();lowModerateRoomMember(\''+safeId+'\',\'remove_member\')">Çıkar</button>':"");
