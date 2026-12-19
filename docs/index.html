@@ -2318,7 +2318,7 @@ async function lowOpenAudioRoom(roomId){
     if(!window.LivekitClient)throw new Error("Ses kütüphanesi yüklenemedi. Sayfayı yenile.");
     const {data:authData,error:authError}=await client.auth.getUser();
     if(authError||!authData.user)throw new Error("Oturum doğrulanamadı.");
-    const {data:member,error:memberError}=await client.from("room_participants").select("role,seat_index").eq("room_id",roomId).eq("user_id",authData.user.id).is("left_at",null).maybeSingle();
+    const {data:member,error:memberError}=await client.from("room_participants").select("role,seat_index,is_muted_by_staff").eq("room_id",roomId).eq("user_id",authData.user.id).is("left_at",null).maybeSingle();
     if(memberError||!member)throw new Error("Oda katılımın bulunamadı.");
     lowActiveAudioRoomHost=member.role==="host";
     const {data:roomInfo}=await client.from("rooms").select("max_participants").eq("id",roomId).maybeSingle();
@@ -2331,7 +2331,7 @@ async function lowOpenAudioRoom(roomId){
     if(tokenError)throw tokenError;
     if(session?.error)throw new Error(session.error);
     if(!session?.token||!session?.serverUrl)throw new Error("Ses sunucusu ayarları eksik.");
-    if((member.role==="host"||member.role==="speaker"||member.seat_index!==null)&&session.canSpeak!==true)throw new Error("Koltuktasın ancak ses sunucusu yayın izni vermedi. Odadan çıkıp tekrar gir.");
+    if((member.role==="host"||member.role==="speaker"||member.seat_index!==null)&&session.canSpeak!==true&&!member.is_muted_by_staff)throw new Error("Koltuktasın ancak ses sunucusu yayın izni vermedi. Odadan çıkıp tekrar gir.");
     $("lowAudioRoomTitle").textContent=session.roomTitle||"Sesli oda";
     const room=new LivekitClient.Room({adaptiveStream:true,dynacast:true});
     lowAudioRoomInstance=room;
