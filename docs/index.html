@@ -476,7 +476,7 @@ body.is-authenticated .bottom-nav[hidden],
 .low-room-chat-message img,.low-room-chat-message .fallback{width:28px;height:28px;border-radius:50%;object-fit:cover;background:#49305f;display:grid;place-items:center;flex:none}
 .low-room-chat-bubble{padding:8px 11px;border-radius:13px;background:#261b35;min-width:0}
 .low-room-chat-message.mine .low-room-chat-bubble{background:#553078}
-.low-room-chat-message.mine .low-lv3-chat-avatar{position:relative;display:block;width:34px;height:40px;flex:none;margin-top:1px}.low-room-chat-message.mine .low-lv3-chat-avatar img,.low-room-chat-message.mine .low-lv3-chat-avatar .fallback{width:28px;height:28px;border:1.5px solid #ffd66d;box-shadow:0 0 0 2px #7540a5,0 0 10px #e6ad45;border-radius:50%;object-fit:cover}.low-room-chat-message.mine .low-lv3-chat-avatar b{position:absolute;inset:0;display:block;pointer-events:none}.low-room-chat-message.mine .low-lv3-chat-avatar .lv3-laurel-left,.low-room-chat-message.mine .low-lv3-chat-avatar .lv3-laurel-right{position:absolute;top:-5px;width:19px;height:34px;display:flex;align-items:center;justify-content:center;color:#f6d36d;font-family:Georgia,serif;font-size:30px;line-height:1;text-shadow:0 0 3px #ffcf54,0 1px 3px #6b3b0a;filter:drop-shadow(0 0 2px #e6ad45)}.low-room-chat-message.mine .low-lv3-chat-avatar .lv3-laurel-left{left:-7px;transform:rotate(-35deg) scaleX(-1)}.low-room-chat-message.mine .low-lv3-chat-avatar .lv3-laurel-right{right:-7px;transform:rotate(35deg)}.low-room-chat-message.mine .low-lv3-chat-avatar i{position:absolute;right:0;bottom:0;padding:1px 4px;border:1px solid #ffe28a;border-radius:7px;background:linear-gradient(100deg,#40106d,#8c38ca);color:#fff;font-size:8px;font-style:normal;font-weight:900;line-height:1.1}
+.low-room-chat-message.mine .low-lv3-chat-avatar{position:relative;display:block;width:34px;height:40px;flex:none;margin-top:1px}.low-room-chat-message.mine .low-lv3-chat-avatar img,.low-room-chat-message.mine .low-lv3-chat-avatar .fallback{width:28px;height:28px;border:1.5px solid #ffd66d;box-shadow:0 0 0 2px #7540a5,0 0 10px #e6ad45;border-radius:50%;object-fit:cover}.low-room-chat-message.mine .low-lv3-chat-avatar b{position:absolute;inset:-4px -5px 3px;border:0;border-radius:50%;pointer-events:none;filter:drop-shadow(0 0 3px #ffca55)}.low-room-chat-message.mine .low-lv3-chat-avatar b:before,.low-room-chat-message.mine .low-lv3-chat-avatar b:after{content:"";position:absolute;top:3px;width:10px;height:29px;border:2px solid #e8bd54;border-top-color:transparent;border-bottom-color:transparent}.low-room-chat-message.mine .low-lv3-chat-avatar b:before{left:0;border-right:0;border-radius:90% 0 0 90%;transform:rotate(-17deg);background:repeating-radial-gradient(ellipse at 100% 12%,#f6d77a 0 2px,transparent 2.5px 7px)}.low-room-chat-message.mine .low-lv3-chat-avatar b:after{right:0;border-left:0;border-radius:0 90% 90% 0;transform:rotate(17deg);background:repeating-radial-gradient(ellipse at 0 12%,#f6d77a 0 2px,transparent 2.5px 7px)}.low-room-chat-message.mine .low-lv3-chat-avatar i{position:absolute;right:0;bottom:0;padding:1px 4px;border:1px solid #ffe28a;border-radius:7px;background:linear-gradient(100deg,#40106d,#8c38ca);color:#fff;font-size:8px;font-style:normal;font-weight:900;line-height:1.1}
 .low-room-chat-name{font-size:10px;font-weight:800;color:#d8b8ff;margin-bottom:3px}
 .low-room-chat-text{font-size:12px;color:#fff;line-height:1.4;overflow-wrap:anywhere;white-space:pre-wrap}
 .low-room-chat-time{font-size:9px;color:#b8a9c8;margin-top:4px;text-align:right}
@@ -671,41 +671,7 @@ body.is-authenticated .bottom-nav[hidden],
 .low-gift-send:disabled{opacity:.45}
 .low-gift-loading{color:#aaa;font-size:11px}
 @media(max-width:370px){.low-gift-footer{gap:4px}.low-gift-discount,.low-gift-aristocracy{padding:10px 7px;font-size:11px}.low-gift-quantity{gap:4px;padding:7px 5px}.low-gift-send{padding:10px 9px}.low-gift-grid .low-room-gift-choice>span{font-size:37px}}
-.low-signal-tools-backdrop{position:fixed;inset:0;z-index:121000;display:flex;align-items:flex-end;justify-content:center;background:#0005}.low-signal-tools-backdrop[hidden]{display:none!important}.low-signal-tools-sheet{width:min(100%,470px);max-height:76dvh;overflow-y:auto;padding:12px 22px calc(22px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0;background:#fff;color:#111;box-shadow:0 -8px 36px #0003}.low-signal-tools-grabber{width:42px;height:4px;border-radius:8px;background:#ddd;margin:0 auto 23px}.low-signal-tools-sheet h2{font-size:19px;font-weight:900;margin:0 0 25px;color:#111}.low-signal-games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin-bottom:62px}.low-signal-games button,.low-signal-tools-grid button{border:0;background:transparent;color:#555;display:flex;flex-direction:column;align-items:center;gap:12px;padding:0;min-width:0}.low-signal-game-art{width:min(100%,116px);aspect-ratio:1.2;display:grid;place-items:center;position:relative;border-radius:28px;font-size:43px;color:#fff;box-shadow:inset 0 2px 8px #fff8,0 5px 12px #0001}.low-signal-game-art i{position:absolute;right:9px;bottom:5px;font-style:normal;font-size:23px}.low-signal-game-art.bag{background:linear-gradient(135deg,#ff80d5,#e80079)}.low-signal-game-art.adventure{background:linear-gradient(135deg,#df8bff,#6940ed)}.low-signal-game-art.party{background:linear-gradient(135deg,#64d7ff,#2378ed)}.low-signal-games b,.low-signal-tools-grid b{font-size:14px;font-weight:850;text-align:center;line-height:1.25}.low-signal-tools-subtitle{margin-bottom:28px!important}.low-signal-tools-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 12px}.low-signal-tools-grid button>span{width:min(100%,86px);aspect-ratio:1;border-radius:50%;background:#fafafa;display:grid;place-items:center;color:#080808;font-size:39px;font-weight:800}.low-signal-tools-grid b{min-height:34px}@media(max-width:370px){.low-signal-tools-sheet{padding-left:14px;padding-right:14px}.low-signal-games{gap:8px}.low-signal-games b,.low-signal-tools-grid b{font-size:12px}.low-signal-tools-grid{gap:22px 6px}}.low-gift-member-avatar{position:relative;overflow:visible!important}.low-gift-member-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}.low-gift-seat-number{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 4px;border-radius:11px;background:#9864f5;border:1.5px solid #090716;color:#fff;font-size:10px;font-style:normal;font-weight:900;display:grid;place-items:center;line-height:1}.low-room-gift-fly{position:fixed;z-index:130000;pointer-events:none;font-size:54px;line-height:1;filter:drop-shadow(0 5px 12px #000b);transform:translate(-50%,-50%)}.low-room-gift-target-burst{position:absolute;inset:-8px;display:grid;place-items:center;pointer-events:none;font-size:45px;animation:lowGiftTargetBurst 1.35s ease-out forwards;filter:drop-shadow(0 0 12px #ff8be8)}@keyframes lowGiftTargetBurst{0%{opacity:0;transform:scale(.3)}25%{opacity:1;transform:scale(1.25)}75%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.55) translateY(-14px)}}.low-room-gift-toast{position:fixed;z-index:130001;left:50%;bottom:calc(95px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:7px 13px;border-radius:20px;background:#21152feF;border:1px solid #a477df;color:#fff;font-size:12px;font-weight:800;pointer-events:none;white-space:nowrap;animation:lowGiftToast 1.7s ease both}@keyframes lowGiftToast{0%{opacity:0;transform:translate(-50%,10px)}15%,75%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-8px)}}.low-room-gift-impact{position:fixed;z-index:130002;left:50%;top:50%;display:flex;align-items:center;gap:2px;pointer-events:none;white-space:nowrap;transform:translate(-50%,-50%);animation:lowGiftImpact .43s cubic-bezier(.15,.8,.25,1) both;filter:drop-shadow(0 2px 5px #000b)}.low-room-gift-impact-emoji{font-size:35px;line-height:1}.low-room-gift-impact b{font-size:17px;font-weight:1000;color:#fff;text-shadow:0 1px 3px #000,0 0 7px #ff4db8}@keyframes lowGiftImpact{0%{opacity:0;transform:translate(-50%,-30%) scale(.45)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.25)}75%{opacity:1;transform:translate(-50%,-58%) scale(1)}100%{opacity:0;transform:translate(-50%,-90%) scale(.8)}}
-/* Level 3 VIP: hareketli defne çelengi - tüm avatar boyutlarında */
-.low-vip3-avatar{position:relative!important;isolation:isolate;overflow:visible!important}
-.low-vip3-avatar>img,.low-vip3-avatar> .avatar-img{position:relative;z-index:1}
-.low-vip3-wreath{position:absolute;z-index:8;inset:-8px;border-radius:50%;pointer-events:none;
- background:conic-gradient(from 0deg,transparent 0 7%,#f8df8a 8%,#fff4bf 10%,#b77a25 12%,transparent 14% 20%,#f8df8a 22%,#fff4bf 24%,#b77a25 26%,transparent 28% 42%,#f8df8a 44%,#fff4bf 46%,#b77a25 48%,transparent 50% 64%,#f8df8a 66%,#fff4bf 68%,#b77a25 70%,transparent 72% 86%,#f8df8a 88%,#fff4bf 90%,#b77a25 92%,transparent 94%);
- -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));
- mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));
- filter:drop-shadow(0 0 3px #ffd66d);animation:lowVipWreathSpin 7s linear infinite,lowVipWreathGlow 1.8s ease-in-out infinite alternate}
-.low-vip3-wreath:before,.low-vip3-wreath:after{content:"";position:absolute;inset:2px;border-radius:50%;border:2px dotted rgba(255,224,132,.95);animation:lowVipWreathSpin 9s linear infinite reverse}
-.low-vip3-wreath:after{inset:-3px;border:1px solid rgba(255,232,164,.65);animation-duration:5s}
-.low-room-chat-message .low-vip3-avatar{display:inline-grid;place-items:center;position:relative;width:38px;height:38px;flex:0 0 38px;margin:2px 5px 2px 2px}
-.low-room-chat-message .low-vip3-avatar>img{width:100%;height:100%;object-fit:cover;border-radius:50%}
-#lowAudioRoomPage .low-audio-seat-circle .low-vip3-wreath{inset:-7px}
-@keyframes lowVipWreathSpin{to{transform:rotate(360deg)}}
-@keyframes lowVipWreathGlow{from{opacity:.72;filter:drop-shadow(0 0 2px #e9b94e)}to{opacity:1;filter:drop-shadow(0 0 8px #ffe58b)}}
-@media(prefers-reduced-motion:reduce){.low-vip3-wreath,.low-vip3-wreath:before,.low-vip3-wreath:after{animation:none}}
-
-
-/* Visibility fix: never clip the VIP frame inside circular avatar masks. */
-.low-vip3-avatar{overflow:visible!important;position:relative!important;isolation:isolate}
-.low-vip3-wreath{display:block!important;position:absolute!important;z-index:20!important;inset:-9px!important;border-radius:50%;pointer-events:none;
- background:repeating-conic-gradient(from 0deg,#ffe9a0 0deg 5deg,#a96b1c 5deg 8deg,transparent 8deg 15deg);
- -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));
- mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));
- filter:drop-shadow(0 0 5px #f5c85f);animation:lowVipWreathSpin 8s linear infinite,lowVipWreathGlow 1.5s ease-in-out infinite alternate}
-.low-vip3-wreath:before,.low-vip3-wreath:after{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px dotted #ffe5a0;animation:lowVipWreathSpin 6s linear infinite reverse}
-#lowAudioRoomPage .low-audio-seat-circle.low-vip3-avatar{overflow:visible!important}
-#lowAudioRoomPage .low-audio-seat-circle.low-vip3-avatar img{position:relative;z-index:1}
-.low-room-chat-message .low-vip3-avatar{overflow:visible!important}
-
-/* Hide all obsolete static crown and non-animated laurel treatments. */
-.low-level3-demo,.low-level3-crown,.low-level3-number,.low-level3-label,.low-level3-seat-crown,.low-level3-seat-tag,.low-lv3-chat-avatar,.lv3-laurel-left,.lv3-laurel-right{display:none!important}
-
-</style>
+.low-signal-tools-backdrop{position:fixed;inset:0;z-index:121000;display:flex;align-items:flex-end;justify-content:center;background:#0005}.low-signal-tools-backdrop[hidden]{display:none!important}.low-signal-tools-sheet{width:min(100%,470px);max-height:76dvh;overflow-y:auto;padding:12px 22px calc(22px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0;background:#fff;color:#111;box-shadow:0 -8px 36px #0003}.low-signal-tools-grabber{width:42px;height:4px;border-radius:8px;background:#ddd;margin:0 auto 23px}.low-signal-tools-sheet h2{font-size:19px;font-weight:900;margin:0 0 25px;color:#111}.low-signal-games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin-bottom:62px}.low-signal-games button,.low-signal-tools-grid button{border:0;background:transparent;color:#555;display:flex;flex-direction:column;align-items:center;gap:12px;padding:0;min-width:0}.low-signal-game-art{width:min(100%,116px);aspect-ratio:1.2;display:grid;place-items:center;position:relative;border-radius:28px;font-size:43px;color:#fff;box-shadow:inset 0 2px 8px #fff8,0 5px 12px #0001}.low-signal-game-art i{position:absolute;right:9px;bottom:5px;font-style:normal;font-size:23px}.low-signal-game-art.bag{background:linear-gradient(135deg,#ff80d5,#e80079)}.low-signal-game-art.adventure{background:linear-gradient(135deg,#df8bff,#6940ed)}.low-signal-game-art.party{background:linear-gradient(135deg,#64d7ff,#2378ed)}.low-signal-games b,.low-signal-tools-grid b{font-size:14px;font-weight:850;text-align:center;line-height:1.25}.low-signal-tools-subtitle{margin-bottom:28px!important}.low-signal-tools-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 12px}.low-signal-tools-grid button>span{width:min(100%,86px);aspect-ratio:1;border-radius:50%;background:#fafafa;display:grid;place-items:center;color:#080808;font-size:39px;font-weight:800}.low-signal-tools-grid b{min-height:34px}@media(max-width:370px){.low-signal-tools-sheet{padding-left:14px;padding-right:14px}.low-signal-games{gap:8px}.low-signal-games b,.low-signal-tools-grid b{font-size:12px}.low-signal-tools-grid{gap:22px 6px}}.low-gift-member-avatar{position:relative;overflow:visible!important}.low-gift-member-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}.low-gift-seat-number{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 4px;border-radius:11px;background:#9864f5;border:1.5px solid #090716;color:#fff;font-size:10px;font-style:normal;font-weight:900;display:grid;place-items:center;line-height:1}.low-room-gift-fly{position:fixed;z-index:130000;pointer-events:none;font-size:54px;line-height:1;filter:drop-shadow(0 5px 12px #000b);transform:translate(-50%,-50%)}.low-room-gift-target-burst{position:absolute;inset:-8px;display:grid;place-items:center;pointer-events:none;font-size:45px;animation:lowGiftTargetBurst 1.35s ease-out forwards;filter:drop-shadow(0 0 12px #ff8be8)}@keyframes lowGiftTargetBurst{0%{opacity:0;transform:scale(.3)}25%{opacity:1;transform:scale(1.25)}75%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.55) translateY(-14px)}}.low-room-gift-toast{position:fixed;z-index:130001;left:50%;bottom:calc(95px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:7px 13px;border-radius:20px;background:#21152feF;border:1px solid #a477df;color:#fff;font-size:12px;font-weight:800;pointer-events:none;white-space:nowrap;animation:lowGiftToast 1.7s ease both}@keyframes lowGiftToast{0%{opacity:0;transform:translate(-50%,10px)}15%,75%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-8px)}}.low-room-gift-impact{position:fixed;z-index:130002;left:50%;top:50%;display:flex;align-items:center;gap:2px;pointer-events:none;white-space:nowrap;transform:translate(-50%,-50%);animation:lowGiftImpact .43s cubic-bezier(.15,.8,.25,1) both;filter:drop-shadow(0 2px 5px #000b)}.low-room-gift-impact-emoji{font-size:35px;line-height:1}.low-room-gift-impact b{font-size:17px;font-weight:1000;color:#fff;text-shadow:0 1px 3px #000,0 0 7px #ff4db8}@keyframes lowGiftImpact{0%{opacity:0;transform:translate(-50%,-30%) scale(.45)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.25)}75%{opacity:1;transform:translate(-50%,-58%) scale(1)}100%{opacity:0;transform:translate(-50%,-90%) scale(.8)}}</style>
 <style id="chat-gift-wallet-style">
 #chatView .chat-gift-button{font-size:21px;background:linear-gradient(145deg,#3b2857,#251936);border:1px solid #8b63b9!important}
 .gift-sheet-backdrop{position:fixed;inset:0;z-index:10080;background:rgba(4,3,9,.72);display:flex;align-items:flex-end;justify-content:center;padding:0 0 env(safe-area-inset-bottom)}
@@ -1442,14 +1408,10 @@ let currentAvatarUrl = "";
 let presenceHeartbeat = null;
 let presenceDisplayTimer = null;
 let presenceChannel = null;
-function setAvatar(url, name, vipLevel = 0) {
+function setAvatar(url, name) {
   const avatar = $("avatarLetter");
-  const level3 = Number(vipLevel) >= 3;
-  avatar.classList.toggle("low-vip3-avatar",level3);
-  avatar.dataset.vipLevel=String(Number(vipLevel)||0);
-  avatar.querySelector(".low-vip3-wreath")?.remove();
-  avatar.querySelector("img")?.remove();
   if (url) {
+    avatar.innerHTML = "";
     const img = document.createElement("img");
     img.className = "avatar-img";
     img.alt = "Profil fotoğrafı";
@@ -1458,7 +1420,6 @@ function setAvatar(url, name, vipLevel = 0) {
   } else {
     avatar.textContent = (name || "L").trim().charAt(0).toUpperCase() || "L";
   }
-  if(level3)avatar.insertAdjacentHTML("beforeend",'<span class="low-vip3-wreath" aria-label="VIP seviye 3"></span>');
 }
 async function showProfile(user) {
   if (window.lowHomeLaunch) { showAuth(); return; }
@@ -1477,10 +1438,9 @@ async function showProfile(user) {
   let displayName = metadata.display_name || user.email?.split("@")[0] || "LOW Üyesi";
   let bio = metadata.bio || "";
   let avatarUrl = metadata.avatar_url || "";
-  let ownVipLevel=Number(metadata.vip_level)||0;
   try {
     const { data, error } = await client.from("profiles")
-      .select("display_name,bio,avatar_url,gender,birthday,country,city,last_seen_at,vip_level")
+      .select("display_name,bio,avatar_url,gender,birthday,country,city,last_seen_at")
       .eq("id", user.id)
       .maybeSingle();
     if (error) throw error;
@@ -1488,7 +1448,6 @@ async function showProfile(user) {
       displayName = data.display_name || displayName;
       bio = data.bio || bio;
       avatarUrl = data.avatar_url || avatarUrl;
-      ownVipLevel=Number(data.vip_level)||0;
     }
   } catch (error) {
     console.warn("Profil bilgileri yüklenemedi:", error.message);
@@ -1502,19 +1461,14 @@ async function showProfile(user) {
   startIncomingCallPolling();
   // Ağır profil galerilerini girişte yükleme; ilgili ekran açılınca getir.
   $("homeAvatar").innerHTML = "";
-  window.lowOwnVipLevel=ownVipLevel;
-  $("homeAvatar").classList.toggle("low-vip3-avatar",ownVipLevel>=3);
   if (avatarUrl) { const homeImg = document.createElement("img"); homeImg.src = avatarUrl; homeImg.alt = ""; $("homeAvatar").appendChild(homeImg); }
   else $("homeAvatar").textContent = (displayName || "L").trim().charAt(0).toUpperCase() || "L";
-  if(ownVipLevel>=3)$("homeAvatar").insertAdjacentHTML("beforeend",'<span class="low-vip3-wreath" aria-label="VIP seviye 3"></span>');
   $("composerAvatar").textContent = (displayName || "L").trim().charAt(0).toUpperCase() || "L";
   $("meName").textContent = displayName;
   $("meHandle").textContent = "Profilini görüntülemek ve düzenlemek için profil fotoğrafına dokun.";
   ["meFollowingCount","meFriendsCount","meFollowersCount","meFavoritesCount"].forEach(id=>{if($(id))$(id).textContent="0";});
   // Arkadaşlar ve sayaçlar, kendi ekranları açıldığında yüklenir.
   $("meAvatar").innerHTML = "";
-  $("meAvatar").classList.toggle("low-vip3-avatar",ownVipLevel>=3);
-
   if (avatarUrl) { const meImg = document.createElement("img"); meImg.src = avatarUrl; meImg.alt = "Profil fotoğrafı"; $("meAvatar").appendChild(meImg); }
   else $("meAvatar").textContent = (displayName || "L").trim().charAt(0).toUpperCase() || "L";
   $("profileName").textContent = displayName;
@@ -1533,7 +1487,7 @@ async function showProfile(user) {
   $("editCity").value=extra.city||"";
   $("profileBio").textContent = bio;
   $("profileBio").style.display = bio ? "block" : "none";
-  setAvatar(avatarUrl, displayName, ownVipLevel);
+  setAvatar(avatarUrl, displayName);
   renderPublicProfile(user,displayName,bio,extra);
 
   // Yönlendirmeyi temel profil verileri hazırlandıktan sonra uygula; galeriler
@@ -1794,7 +1748,7 @@ async function openMemberProfile(userId,options={}){
     const previousVerification=$("memberVerification");if(previousVerification)previousVerification.remove();
     identityText.insertBefore(verification,$("profileHint"));
     const presence=$("memberProfilePresence");profileIdentity.after(presence);
-    $("avatarGallery").replaceChildren();setAvatar(person.avatar_url,name,person.vip_level);updateMemberProfilePresence(person.last_seen_at);await loadMemberAvatarGallery(userId,person.avatar_url);
+    $("avatarGallery").replaceChildren();setAvatar(person.avatar_url,name);updateMemberProfilePresence(person.last_seen_at);await loadMemberAvatarGallery(userId,person.avatar_url);
     $("profileBio").textContent=person.bio||"";$("profileBio").style.display=person.bio?"block":"none";
     renderPublicProfile({id:person.id},name,person.bio||"",{gender:person.gender,birthday:person.birthday,country:person.country,city:person.city,nationality:person.country,vip_level:person.vip_level});
     $("publicHeight").textContent="Belirtilmedi";$("publicWeight").textContent="Belirtilmedi";
@@ -2600,7 +2554,7 @@ async function lowRenderSeats(){
     // Aktif konuşmacı seviyesi LiveKit'ten gelir; eski DB mic_enabled değeri
     // ses dalgasının diğer cihazlarda görünmesini engellememeli.
     const speaking=!!m&&liveLevel!==undefined;
-    const vip=Number(profile.vip_level)>0?'<span class="low-audio-seat-vip">VIP '+Number(profile.vip_level)+'</span>':"";
+    const vip=Number(profile.vip_level)>0?'<span class="low-audio-seat-vip">♛ VIP '+Number(profile.vip_level)+'</span>':"";
     const staffRole=lowRoomStaffRows.find(x=>x.user_id===m?.user_id)?.role==="admin"?"Yönetici":"";
     if(m){
       const micControl=mine
@@ -2610,10 +2564,10 @@ async function lowRenderSeats(){
         :'<span class="low-audio-seat-mic'+(micIsOn?" is-on":"")+'" role="img" aria-label="'+(m.is_muted_by_staff?"Yönetici tarafından susturuldu":micIsOn?"Mikrofon açık":"Mikrofon kapalı")+'">'+(micIsOn?"🎙":"🔇")+'</span>';
       const seatClass='low-audio-seat-card low-audio-seat occupied'+(speaking?" speaking":"");
       const seatAttrs=' data-user-id="'+lowEscapeRoomText(m.user_id)+'" data-mic-on="'+(micIsOn?"true":"false")+'"'+(speaking?' style="--voice-level:'+String(liveLevel)+'"':"");
-      const level3Demo=Number(profile.vip_level)>=3?'<span class="low-vip3-wreath" aria-label="VIP seviye 3"></span>':"";
+      const level3Demo=mine?'<span class="low-level3-seat-crown">♛</span><span class="low-level3-seat-tag">3</span>':"";
       const avatarContent=mine
-        ?'<button type="button" class="low-seat-avatar-trigger" onclick="lowOpenSeatActionSheet()" aria-label="Koltuk seçenekleri"><span class="low-audio-seat-circle">'+avatar+vip+level3Demo+'</span></button>'
-        :'<span class="low-audio-seat-circle">'+avatar+vip+level3Demo+'</span>';
+        ?'<button type="button" class="low-seat-avatar-trigger low-level3-seat" onclick="lowOpenSeatActionSheet()" aria-label="Koltuk seçenekleri, örnek seviye 3"><span class="low-audio-seat-circle">'+avatar+vip+level3Demo+'</span></button>'
+        :'<span class="low-audio-seat-circle">'+avatar+vip+'</span>';
       const seatContent=avatarContent+'<span class="low-audio-seat-name">'+lowEscapeRoomText(mine?"Sen":name)+'</span>'+(staffRole?'<span class="low-audio-seat-role">'+lowEscapeRoomText(staffRole)+'</span>':"")+micControl;
       return '<div class="'+seatClass+'"'+seatAttrs+'>'+seatContent+'</div>';
     }
@@ -2779,7 +2733,7 @@ async function lowRenderRoomDetailsMembers(){
   const countNode=$("lowRoomDetailsMembers"),host=$("lowRoomDetailsMemberAvatars");
   // Üye sayısı, odaya daha önce katılmış farklı kişileri sayar.
   const [{data:rows,error},{data:approvedRows,error:approvedError},{data:roomInfo}]=await Promise.all([
-    client.from("room_participants").select("user_id,profiles(display_name,username,avatar_url,vip_level)").eq("room_id",lowActiveAudioRoomId).order("joined_at"),
+    client.from("room_participants").select("user_id,profiles(display_name,username,avatar_url)").eq("room_id",lowActiveAudioRoomId).order("joined_at"),
     client.from("room_membership_requests").select("user_id").eq("room_id",lowActiveAudioRoomId).eq("status","approved"),
     client.from("rooms").select("host_id").eq("id",lowActiveAudioRoomId).maybeSingle()
   ]);
@@ -2847,7 +2801,7 @@ function lowCloseListenersSheet(event){
 async function lowRenderListeners(){
   const host=$("lowAudioListeners");if(!host||!lowActiveAudioRoomId)return;
   const {data:rows,error}=await client.from("room_participants")
-    .select("user_id,role,seat_index,profiles(display_name,username,avatar_url,vip_level)")
+    .select("user_id,role,seat_index,profiles(display_name,username,avatar_url)")
     .eq("room_id",lowActiveAudioRoomId).is("left_at",null).order("joined_at");
   if(error){console.warn("Dinleyiciler yüklenemedi:",error.message);return;}
   await lowRenderRoomDetailsMembers();
@@ -2863,7 +2817,7 @@ async function lowRenderListeners(){
 async function lowPostRoomJoinMessage(roomId,userId){
   const {data,error}=await client.from("room_messages")
     .insert({room_id:roomId,sender_id:userId,body:"odaya katıldı"})
-    .select("id,room_id,sender_id,body,created_at,profiles(display_name,username,avatar_url,vip_level)")
+    .select("id,room_id,sender_id,body,created_at,profiles(display_name,username,avatar_url)")
     .single();
   if(error){console.warn("Odaya katıldı bildirimi gönderilemedi:",error.message);return;}
   lowAppendRoomMessage({...data,is_join_event:true});
@@ -2873,7 +2827,7 @@ function lowSubscribeRoomChat(roomId){
   if(window.lowRoomChatPollTimer){clearInterval(window.lowRoomChatPollTimer);window.lowRoomChatPollTimer=null;}
   lowRoomChatChannel=client.channel("low-room-chat-"+roomId)
     .on("postgres_changes",{event:"INSERT",schema:"public",table:"room_messages",filter:"room_id=eq."+roomId},async payload=>{
-      const {data,error}=await client.from("room_messages").select("id,room_id,sender_id,body,created_at,profiles(display_name,username,avatar_url,vip_level)").eq("id",payload.new.id).maybeSingle();
+      const {data,error}=await client.from("room_messages").select("id,room_id,sender_id,body,created_at,profiles(display_name,username,avatar_url)").eq("id",payload.new.id).maybeSingle();
       if(error)console.warn("Oda anlık mesajı alınamadı:",error.message);
       if(data)lowAppendRoomMessage(data);
     })
@@ -2884,7 +2838,7 @@ function lowSubscribeRoomChat(roomId){
     if(!lowActiveAudioRoomId||String(lowActiveAudioRoomId)!==String(roomId))return;
     const host=$("lowRoomChatMessages");if(!host)return;
     const {data,error}=await client.from("room_messages")
-      .select("id,room_id,sender_id,body,created_at,profiles(display_name,username,avatar_url,vip_level)")
+      .select("id,room_id,sender_id,body,created_at,profiles(display_name,username,avatar_url)")
       .eq("room_id",roomId).order("created_at",{ascending:false}).limit(100);
     if(error){console.warn("Oda mesajları yenilenemedi:",error.message);return;}
     (data||[]).reverse().forEach(lowAppendRoomMessage);
@@ -2906,11 +2860,10 @@ function lowAppendRoomMessage(m){
   const name=p.display_name||p.username||"LOW üyesi";
   const mine=m.sender_id===window.currentUser?.id;
   const avatar=p.avatar_url?'<img src="'+lowEscapeRoomText(p.avatar_url)+'" alt="">':'<span class="fallback">👤</span>';
-  const vip3=Number(p.vip_level)>=3;
   const time=m.created_at?new Date(m.created_at).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"}):"";
   const empty=host.querySelector(".low-room-chat-empty");if(empty)empty.remove();
   const row=document.createElement("div");row.className="low-room-chat-message"+(mine?" mine":"")+(m.is_join_event?" low-room-chat-join":"")+(String(m.body||"").startsWith("🎁")?" low-room-chat-gift":"");row.dataset.messageId=m.id;
-  row.innerHTML=(vip3?'<span class="low-vip3-avatar">'+avatar+'<span class="low-vip3-wreath" aria-label="VIP seviye 3"></span></span>':avatar)+'<div class="low-room-chat-bubble"><div class="low-room-chat-name">'+lowEscapeRoomText(mine?"Sen":name)+'</div><div class="low-room-chat-text">'+lowEscapeRoomText(m.body)+'</div><div class="low-room-chat-time">'+time+'</div></div>';
+  row.innerHTML=(mine?'<span class="low-lv3-chat-avatar">'+avatar+'<b aria-hidden="true"></b><i>3</i></span>':avatar)+'<div class="low-room-chat-bubble"><div class="low-room-chat-name">'+lowEscapeRoomText(mine?"Sen":name)+'</div><div class="low-room-chat-text">'+lowEscapeRoomText(m.body)+'</div><div class="low-room-chat-time">'+time+'</div></div>';
   const pageScrollY=window.scrollY||document.documentElement.scrollTop||document.body.scrollTop||0;
   const pageScrollX=window.scrollX||0;
   const scrollParents=[];for(let el=host.parentElement;el&&el!==document.body;el=el.parentElement){if(el.scrollTop||el.scrollLeft)scrollParents.push([el,el.scrollTop,el.scrollLeft]);}
@@ -3773,7 +3726,6 @@ function makePersonRow(person, buttonText, onAction, disabled = false, skipProfi
   row.dataset.searchText = [person.id, person.username, person.display_name].filter(Boolean).join(" ");
   const avatar = document.createElement("div");
   avatar.className = "person-avatar";
-  if(Number(person.vip_level)>=3){avatar.classList.add("low-vip3-avatar");avatar.insertAdjacentHTML("beforeend",'<span class="low-vip3-wreath" aria-label="VIP seviye 3"></span>');}
   if (person.avatar_url) {
     const img = document.createElement("img");
     img.src = person.avatar_url; img.alt = ""; avatar.appendChild(img);
@@ -4205,8 +4157,6 @@ async function renderMessage(message){
   const avatar=document.createElement("div");
   avatar.className="chat-message-avatar";
   const avatarUrl=chatAvatarById[message.sender_id]||"";
-  const chatVipLevel=Number((message.sender_id===window.currentUser?.id?window.lowOwnVipLevel:activeChatFriend?.vip_level)||0);
-  if(chatVipLevel>=3){avatar.classList.add("low-vip3-avatar");avatar.insertAdjacentHTML("beforeend",'<span class="low-vip3-wreath" aria-label="VIP seviye 3"></span>');}
   if(avatarUrl){
     const img=document.createElement("img");img.src=avatarUrl;img.alt="";avatar.appendChild(img);
   }else{
