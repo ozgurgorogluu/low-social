@@ -2254,7 +2254,7 @@ async function lowRenderSeats(){
     const speaking=!!m&&liveLevel!==undefined;
     const vip=Number(profile.vip_level)>0?'<span class="low-audio-seat-vip">♛ VIP '+Number(profile.vip_level)+'</span>':"";
     if(m){
-      const micControl='<span class="low-audio-seat-mic '+(micIsOn?"is-on":"")+'" aria-label="'+(micIsOn?"Mikrofon açık":"Mikrofon kapalı")+'" title="'+(micIsOn?"Mikrofon açık":"Mikrofon kapalı")+'">'+(micIsOn?"🎙":"🔇")+'</span>';
+      const micControl="";
       const seatClass='low-audio-seat-card low-audio-seat occupied'+(speaking?" speaking":"");
       const seatAttrs=' data-user-id="'+lowEscapeRoomText(m.user_id)+'" data-mic-on="'+(micIsOn?"true":"false")+'"'+(speaking?' style="--voice-level:'+String(liveLevel)+'"':"");
       const avatarContent=mine
@@ -7616,6 +7616,16 @@ body.low-room-messages-sheet-open #lowAudioRoomPage{z-index:1!important}
   position:fixed;inset:0;z-index:10059;background:transparent;
   touch-action:manipulation;
 }
+
+/* Koltuk altındaki mikrofon ikonlarını tamamen kaldır. */
+#lowAudioSeats .low-audio-seat-mic{display:none!important}
+/* Koltuk seçenekleri açıldığında mesaj kutusu butonların önüne geçmesin. */
+#lowSeatActionSheet{z-index:2147483000!important}
+body.low-seat-action-open #lowAudioRoomPage .low-room-chat-compose,
+body.low-seat-action-open #lowAudioRoomPage #lowRoomCustomKeyboard{
+  visibility:hidden!important;pointer-events:none!important;
+}
+#lowSeatActionSheet .low-seat-action-sheet{position:relative;z-index:1;margin-bottom:0}
 </style>
 <script id="low-room-messages-sheet-700-script">
 (function(){
