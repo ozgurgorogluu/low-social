@@ -2099,6 +2099,7 @@ async function lowOpenAudioRoom(roomId){
     if(tokenError)throw tokenError;
     if(session?.error)throw new Error(session.error);
     if(!session?.token||!session?.serverUrl)throw new Error("Ses sunucusu ayarları eksik.");
+    if((member.role==="host"||member.role==="speaker"||member.seat_index!==null)&&session.canSpeak!==true)throw new Error("Koltuktasın ancak ses sunucusu yayın izni vermedi. Odadan çıkıp tekrar gir.");
     $("lowAudioRoomTitle").textContent=session.roomTitle||"Sesli oda";
     const room=new LivekitClient.Room({adaptiveStream:true,dynacast:true});
     lowAudioRoomInstance=room;
@@ -2128,7 +2129,7 @@ async function lowOpenAudioRoom(roomId){
     // periyodik sorgu aktif konuşmacıları yanlışlıkla sıfırlayabiliyordu.
     lowAudioVoiceTimer=null;
     await lowRenderSeats();
-    const initialMicEnabled=lowActiveAudioRoomHost||member.role==="speaker";
+    const initialMicEnabled=lowActiveAudioRoomHost||member.role==="speaker"||member.seat_index!==null;
     lowMicDesiredState=initialMicEnabled;
     await lowSetMicEnabled(initialMicEnabled,room,roomId);
     $("lowAudioRoomStatus").textContent="Sesli odaya bağlandın";
