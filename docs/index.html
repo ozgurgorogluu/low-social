@@ -2769,6 +2769,9 @@ async function lowRefreshAudioConnectionForSeat(){
   if(lowActiveAudioRoomId!==roomId){await room.disconnect();return;}
   const desiredMicEnabled=!!session.canSpeak;
   lowMicDesiredState=desiredMicEnabled;
+  if(!desiredMicEnabled&&lowPendingMicStream){
+    lowStopMicStream(lowPendingMicStream);lowPendingMicStream=null;
+  }
   if(desiredMicEnabled&&lowPendingMicStream){
     const capturedTrack=lowPendingMicStream.getAudioTracks?.()[0];
     if(!capturedTrack||capturedTrack.readyState!=="live"){
@@ -2817,6 +2820,7 @@ async function lowClaimAudioSeat(seatIndex){
     if(refreshFailure)throw refreshFailure.reason;
   }catch(error){
     if(lowPendingMicStream){lowStopMicStream(lowPendingMicStream);lowPendingMicStream=null;}
+    if(lowOwnedMicStream){lowStopMicStream(lowOwnedMicStream);lowOwnedMicStream=null;}
     showMessage(error.message||"Koltuk alınamadı.",true);
   }
   finally{lowAudioMicBusy=false;await lowRenderSeats();}
