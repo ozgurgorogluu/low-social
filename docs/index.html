@@ -2079,10 +2079,20 @@ async function lowOpenAudioRoom(roomId){
 function lowSubscribeSeatUpdates(roomId){
   if(lowAudioSeatChannel){client.removeChannel(lowAudioSeatChannel);lowAudioSeatChannel=null;}
   if(lowAudioSeatPollTimer){clearInterval(lowAudioSeatPollTimer);lowAudioSeatPollTimer=null;}
-  const refreshRoomPeople=()=>{
+  let refreshRunning=false,refreshPending=false;
+  const refreshRoomPeople=async()=>{
     if(String(lowActiveAudioRoomId)!==String(roomId))return;
-    lowRenderSeats();
-    lowRenderListeners();
+    if(refreshRunning){refreshPending=true;return;}
+    refreshRunning=true;
+    try{
+      do{
+        refreshPending=false;
+        if(String(lowActiveAudioRoomId)!==String(roomId))break;
+        // Koltuk sorgularını sıraya al: eski ve yavaş bir sorgu yeni görünümü ezmesin.
+        await lowRenderSeats();
+      }while(refreshPending&&String(lowActiveAudioRoomId)===String(roomId));
+    }catch(error){console.warn("Oda katılımcıları yenilenemedi:",error?.message||error);}
+    finally{refreshRunning=false;}
   };
   lowAudioSeatChannel=client.channel("low-room-seats-"+roomId)
     .on("postgres_changes",{event:"*",schema:"public",table:"room_participants",filter:"room_id=eq."+roomId},refreshRoomPeople)
@@ -2090,11 +2100,11 @@ function lowSubscribeSeatUpdates(roomId){
       if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){
         console.warn("Oda katılımcı canlı bağlantısı:",status);
       }
+      if(status==="SUBSCRIBED")refreshRoomPeople();
     });
-  // Realtime bildirimi ulaşmazsa diğer üyelerin koltuk ve dinleyici durumu
-  // kısa aralıklarla veritabanından yeniden okunur.
+  // Her cihaz oda durumunu bağımsız ve düzenli aralıklarla kontrol eder.
   refreshRoomPeople();
-  lowAudioSeatPollTimer=setInterval(refreshRoomPeople,2500);
+  lowAudioSeatPollTimer=setInterval(refreshRoomPeople,1000);
 }
 async function lowRenderSeats(){
   const grid=$("lowAudioSeats");if(!grid||!lowActiveAudioRoomId)return;
