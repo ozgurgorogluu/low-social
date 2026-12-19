@@ -2129,7 +2129,7 @@ async function lowToggleRoomFollow(){
     const {data,error}=await client.rpc("low_toggle_room_follow",{p_room_id:lowActiveAudioRoomId});
     if(error)throw error;
     lowRoomIsFollowing=!!data?.following;
-    lowRoomFollowerCount=Number(data?.follower_count)||Math.max(0,lowRoomFollowerCount+(lowRoomIsFollowing?1:-1));
+    lowRoomFollowerCount=Number(data?.followers)||Math.max(0,lowRoomFollowerCount+(lowRoomIsFollowing?1:-1));
     button.classList.toggle("is-following",lowRoomIsFollowing);
     button.setAttribute("aria-pressed",lowRoomIsFollowing?"true":"false");
     button.textContent=(lowRoomIsFollowing?"✓ Takip ediliyor":"＋ Takip et")+" · "+lowRoomFollowerCount;
