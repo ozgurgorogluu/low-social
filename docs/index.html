@@ -7265,3 +7265,62 @@ body.low-audio-room-open #lowAudioRoomPage .low-room-chat-compose .low-room-extr
   font-size:19px!important;line-height:1!important;
 }
 </style>
+
+
+<style id="low-room-messages-sheet-700">
+/* Oda sohbet balonundan açılan ana Mesajlar paneli */
+body.low-room-messages-sheet-open #messagesPage{
+  display:block!important;position:fixed!important;
+  left:0!important;right:0!important;top:auto!important;bottom:0!important;
+  width:100%!important;height:700px!important;max-height:90dvh!important;
+  min-height:0!important;margin:0!important;padding:14px 14px 28px!important;
+  overflow-y:auto!important;overscroll-behavior:contain!important;
+  z-index:10060!important;border-radius:22px 22px 0 0!important;
+  background:var(--bg,#100b18)!important;
+  box-shadow:0 -12px 40px rgba(0,0,0,.38)!important;
+}
+body.low-room-messages-sheet-open #messagesPage.active{display:block!important}
+body.low-room-messages-sheet-open #lowAudioRoomPage{z-index:1!important}
+</style>
+<script id="low-room-messages-sheet-700-script">
+(function(){
+  if(window.lowRoomMessagesSheetReady)return;
+  window.lowRoomMessagesSheetReady=true;
+  function openSheet(){
+    var page=document.getElementById('messagesPage');
+    if(!page)return;
+    document.body.classList.add('low-room-messages-sheet-open');
+    page.classList.add('active');
+    page.style.setProperty('display','block','important');
+    page.removeAttribute('aria-hidden');
+    var panel=document.getElementById('messagesPanel');
+    if(panel)panel.classList.add('open');
+    window.messagesPanelOpen=true;
+    if(!window.activeConversationId){
+      var view=document.getElementById('chatView');
+      var inbox=document.getElementById('messagesInbox');
+      if(view)view.hidden=true;
+      if(inbox)inbox.hidden=false;
+      if(typeof window.loadMessageInbox==='function')window.loadMessageInbox();
+    }
+  }
+  function closeSheet(){
+    var page=document.getElementById('messagesPage');
+    document.body.classList.remove('low-room-messages-sheet-open');
+    if(page){
+      page.classList.remove('active');
+      page.style.setProperty('display','none','important');
+      page.setAttribute('aria-hidden','true');
+    }
+  }
+  document.addEventListener('click',function(event){
+    var bubble=event.target.closest('#lowAudioRoomPage .low-room-chat-compose .low-room-extra-icon[aria-label="Mesaj balonu"]');
+    if(bubble){event.preventDefault();event.stopPropagation();openSheet();return;}
+    var back=event.target.closest('#messagesPage .messages-page-head button[aria-label="Geri"]');
+    if(back&&document.body.classList.contains('low-room-messages-sheet-open')){
+      event.preventDefault();event.stopPropagation();closeSheet();
+    }
+  },true);
+  window.lowCloseRoomMessagesSheet=closeSheet;
+})();
+</script>
