@@ -1983,6 +1983,8 @@ let lowAudioRoomCapacity=25;
 let lowAudioSeatChannel=null;
 let lowRoomChatChannel=null;
 async function lowOpenAudioRoom(roomId){
+  const micButton=$("lowAudioMicButton");
+  if(micButton)micButton.onclick=lowToggleAudioMic;
   lowAudioRoomMinimized=false;if($("lowMinimizedRoomDock"))$("lowMinimizedRoomDock").hidden=true;lowCloseRoomActionSheet();
   lowRoomDetailsMembersExpanded=false;
   lowActiveAudioRoomId=roomId;
@@ -2519,17 +2521,25 @@ async function lowClaimAudioSeat(seatIndex){
 }
 async function lowToggleAudioMic(){
   const room=lowAudioRoomInstance;
-  if(!room){showMessage("Mikrofon bağlantısı henüz hazır değil.",true);return;}
-  const enabled=!room.localParticipant.isMicrophoneEnabled;
+  if(!room||!room.localParticipant){showMessage("Mikrofon bağlantısı henüz hazır değil.",true);return;}
+  if(lowAudioMicBusy)return;
+  lowAudioMicBusy=true;
+  const button=$("lowAudioMicButton");
+  if(button)button.disabled=true;
   try{
+    const enabled=!room.localParticipant.isMicrophoneEnabled;
     await room.localParticipant.setMicrophoneEnabled(enabled);
-    const label=enabled?"🎙 Mikrofonu kapat":"🎙 Mikrofonu aç";
-    const button=$("lowAudioMicButton");
-    if(button){button.disabled=false;button.textContent=label;}
-    $("lowAudioRoomHint").textContent=enabled?"Mikrofonun açık. Diğer katılımcılar seni duyabilir.":"Mikrofonun kapalı. İstediğinde tekrar açabilirsin.";
-    lowRenderSeats();
+    const actual=!!room.localParticipant.isMicrophoneEnabled;
+    if(button){button.textContent=actual?"🎙 Mikrofonu kapat":"🎙 Mikrofonu aç";}
+    const hint=$("lowAudioRoomHint");
+    if(hint)hint.textContent=actual?"Mikrofonun açık. Diğer katılımcılar seni duyabilir.":"Mikrofonun kapalı. İstediğinde tekrar açabilirsin.";
+  }catch(error){showMessage("Mikrofon açılamadı: "+(error?.message||error),true);}
+  finally{
+    lowAudioMicBusy=false;
+    if(button)button.disabled=false;
+    await lowRenderSeats();
     lowRenderAudioMembers();
-  }catch(error){showMessage("Mikrofon açılamadı: "+error.message,true);}
+  }
 }
 async function lowLeaveAudioRoom(){
   // Ekranı bekletmeden odadan çıkar; ağ bağlantısı temizliği arka planda yapılır.
