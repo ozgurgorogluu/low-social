@@ -2287,7 +2287,7 @@ async function lowOpenAudioRoom(roomId){
   lowLoadRoomMessages().catch(error=>console.warn("Oda mesajları ilk yükleme:",error));
   const roomHead=await client.from("rooms").select("title,image_url,description,topic,level,xp").eq("id",roomId).maybeSingle();
   lowLoadRoomFollowState();
-  lowLoadRoomStaff().catch(error=>console.warn("Oda ekibi yüklenemedi:",error));
+  lowLoadRoomMembersSheet().catch(error=>console.warn("Oda üyeleri ve ekip yetkileri yüklenemedi:",error));
   const roomTitle=roomHead.data?.title||"Sesli oda";
   const roomImage=roomHead.data?.image_url||"";
   const roomDescription=roomHead.data?.description||roomHead.data?.topic||"Bu oda için henüz tanıtım eklenmemiş.";
