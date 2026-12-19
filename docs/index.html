@@ -2513,11 +2513,17 @@ async function lowSendRoomMessage(event){
 let lowActiveSpeakerLevels=new Map();
 function lowUpdateSpeakingSeats(speakers){
   const grid=$("lowAudioSeats");
-  lowActiveSpeakerLevels=new Map((speakers||[]).filter(p=>p&&p.isMicrophoneEnabled!==false&&Number(p.audioLevel||0)>.003).map(p=>[String(p.identity),Math.max(0,Math.min(1,Number(p.audioLevel)||0))]));
+  // ActiveSpeakersChanged listesi zaten konuşan katılımcıları verir.
+  // Bazı LiveKit sürümlerinde isMicrophoneEnabled alanı anlık güncellenmediği
+  // için bu alanla filtrelemek ses dalgasını yanlışlıkla tamamen gizleyebilir.
+  lowActiveSpeakerLevels=new Map((speakers||[]).filter(p=>{
+    if(!p||!p.identity)return false;
+    const level=Number(p.audioLevel)||0;
+    return p.isSpeaking===true||level>.003;
+  }).map(p=>[String(p.identity),Math.max(.12,Math.min(1,Number(p.audioLevel)||.2))]));
   if(!grid)return;
   grid.querySelectorAll(".low-audio-seat-card[data-user-id]").forEach(card=>{
-    const level=lowActiveSpeakerLevels.get(card.dataset.userId);
-    // LiveKit ActiveSpeakersChanged yalnızca gerçekten ses algılanan katılımcıları bildirir.
+    const level=lowActiveSpeakerLevels.get(String(card.dataset.userId));
     const active=level!==undefined;
     card.classList.toggle("speaking",active);
     if(active)card.style.setProperty("--voice-level",String(level));
