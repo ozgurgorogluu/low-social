@@ -2251,56 +2251,7 @@ async function lowRespondRoomEvent(eventId,response){
  catch(error){showMessage(error.message||"Etkinlik yanıtı kaydedilemedi.",true);}
 }
 async function lowLoadRoomEventsAndRanking(){
- if(!lowActiveAudioRoomId)return;
- const [eventsResult,rankingResult,roomResult,authResult]=await Promise.all([
-  client.from("room_events").select("id,title,description,starts_at,created_by").eq("room_id",lowActiveAudioRoomId).gte("starts_at",new Date().toISOString()).order("starts_at").limit(12),
-  client.rpc("low_room_gift_leaderboard",{p_room_id:lowActiveAudioRoomId,p_limit:10}),
-  client.from("rooms").select("host_id").eq("id",lowActiveAudioRoomId).maybeSingle(),
-  client.auth.getUser()
- ]);
- const eventHost=$("lowRoomEventCreate");
- let canManageEvents=!!authResult.data?.user?.id&&authResult.data.user.id===roomResult.data?.host_id;
- if(!canManageEvents&&authResult.data?.user?.id){
-  const {data:staff}=await client.from("room_staff").select("role,permissions").eq("room_id",lowActiveAudioRoomId).eq("user_id",authResult.data.user.id).maybeSingle();
-  canManageEvents=staff?.role==="admin"&&staff?.permissions?.manage_members===true;
- }
- if(eventHost)eventHost.hidden=!canManageEvents;
- const events=$("lowRoomEventsList");
- if(events){
-  if(eventsResult.error)events.textContent="Etkinlikler şu anda yüklenemedi.";
-  else if(!eventsResult.data?.length)events.textContent="Henüz planlanmış etkinlik yok.";
-  else{
-   const ids=eventsResult.data.map(e=>e.id);
-   const {data:rsvps}=await client.from("room_event_rsvps").select("event_id,user_id").in("event_id",ids);
-   const joined=new Set((rsvps||[]).filter(r=>r.user_id===authResult.data?.user?.id).map(r=>r.event_id));
-   events.innerHTML=eventsResult.data.map(e=>'<article class="low-room-event-item"><b>'+lowEscapeRoomText(e.title)+'</b><small>'+new Date(e.starts_at).toLocaleString("tr-TR")+'</small>'+(e.description?'<p>'+lowEscapeRoomText(e.description)+'</p>':"")+'<button type="button" onclick="lowRsvpRoomEvent(\''+e.id+'\')">'+(joined.has(e.id)?"Katılımın kaydedildi":"Katılacağım")+'</button></article>').join("");
-  }
- }
- const ranking=$("lowRoomGiftRanking");
- if(ranking){
-  if(rankingResult.error)ranking.textContent="Sıralama şu anda yüklenemedi.";
-  else if(!rankingResult.data?.length)ranking.textContent="Henüz hediye sıralaması oluşmadı.";
-  else{
-   const ids=rankingResult.data.map(r=>r.user_id);
-   const {data:profiles}=await client.from("profiles").select("id,display_name,username,avatar_url").in("id",ids);
-   const byId=new Map((profiles||[]).map(p=>[p.id,p]));
-   ranking.innerHTML=rankingResult.data.map((r,i)=>{const p=byId.get(r.user_id)||{};return '<div class="low-room-ranking-row"><span class="low-room-ranking-place">'+(i+1)+'</span><b>'+lowEscapeRoomText(p.display_name||p.username||"LOW üyesi")+'</b><span>'+Number(r.total_coins).toLocaleString("tr-TR")+' ALTIN</span></div>';}).join("");
-  }
- }
-}
-async function lowCreateRoomEvent(){
- const title=$("lowRoomEventTitle")?.value.trim(),description=$("lowRoomEventDescription")?.value.trim()||"",raw=$("lowRoomEventDate")?.value;
- if(!title||!raw){showMessage("Etkinlik adı ve tarihi gerekli.",true);return;}
- const startsAt=new Date(raw);
- if(Number.isNaN(startsAt.getTime())){showMessage("Geçerli bir etkinlik tarihi seç.",true);return;}
- try{const {error}=await client.rpc("low_create_room_event",{p_room_id:lowActiveAudioRoomId,p_title:title,p_description:description,p_starts_at:startsAt.toISOString()});if(error)throw error;$("lowRoomEventTitle").value="";$("lowRoomEventDescription").value="";$("lowRoomEventDate").value="";showMessage("Etkinlik oluşturuldu.");await lowLoadRoomEventsAndRanking();}
- catch(error){showMessage(error.message||"Etkinlik oluşturulamadı.",true);}
-}
-async function lowRsvpRoomEvent(eventId){
- const {data:auth}=await client.auth.getUser();if(!auth?.user){showMessage("Katılmak için giriş yapmalısın.",true);return;}
- const {error}=await client.from("room_event_rsvps").upsert({event_id:eventId,user_id:auth.user.id,status:"going"});
- if(error){showMessage(error.message||"Etkinliğe katılım kaydedilemedi.",true);return;}
- showMessage("Etkinliğe katılımın kaydedildi.");await lowLoadRoomEventsAndRanking();
+ await Promise.all([lowLoadRoomEvents(),lowLoadRoomGiftRankings()]);
 }
 function lowResumeRemoteAudioPlayback(){
  const host=$("lowAudioElements");
