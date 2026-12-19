@@ -1029,7 +1029,7 @@ body.is-authenticated .bottom-nav[hidden],
   </form>
 </section>
 <section id="lowAudioRoomPage" class="screen standalone-page low-audio-room-page">
-  <header class="low-audio-room-top"><button type="button" class="low-audio-room-identity" onclick="lowToggleRoomDetails(true)" aria-label="Oda bilgilerini aç"><img id="lowAudioRoomImage" alt="" src="" hidden><span id="lowAudioRoomImageFallback">🎙</span><div class="low-audio-room-title-wrap"><div class="low-audio-room-name-line"><b id="lowAudioRoomTitle">Oda</b><span class="low-audio-room-level-badge" id="lowAudioRoomLevelBadge" aria-label="Geçici oda seviyesi rozeti" title="Geçici rozet">✦</span></div><small id="lowAudioRoomId">ID: yükleniyor…</small></div></button><div class="low-audio-room-header-actions"><button type="button" class="low-audio-room-info" onclick="lowToggleRoomDetails(true)" aria-label="Oda tanıtımını göster" title="Oda tanıtımı"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="info-ring" d="M24 5.5a18.5 18.5 0 1 0 0 37 18.5 18.5 0 0 0 0-37Z"/><path class="info-stem" d="M24 21v12"/><path class="info-dot" d="M24 14.5v.2"/><path class="info-spark" d="m39 7 1.5 3.5L44 12l-3.5 1.5L39 17l-1.5-3.5L34 12l3.5-1.5L39 7Z"/></svg></button><button type="button" class="low-audio-room-close low-audio-room-power" onclick="lowOpenRoomActionSheet()" aria-label="Oda seçenekleri" title="Oda seçenekleri"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="power-orbit" d="M24 8a16 16 0 1 1-11.4 4.8"/><path class="power-stem" d="M24 4v19"/></svg></button></div></header>
+  <header class="low-audio-room-top"><button type="button" class="low-audio-room-identity" onclick="lowToggleRoomDetails(true)" aria-label="Oda bilgilerini aç"><img id="lowAudioRoomImage" alt="" src="" hidden><span id="lowAudioRoomImageFallback">🎙</span><div class="low-audio-room-title-wrap"><div class="low-audio-room-name-line"><b id="lowAudioRoomTitle">Oda</b><span class="low-audio-room-level-badge" id="lowAudioRoomLevelBadge" aria-label="Geçici oda seviyesi rozeti" title="Geçici rozet">✦</span></div><small id="lowAudioRoomId">ID: yükleniyor…</small></div></button><div class="low-audio-room-header-actions"><button type="button" class="low-room-follow-button" id="lowRoomFollowButton" onclick="lowToggleRoomFollow()" aria-pressed="false">＋ Takip et</button><button type="button" class="low-audio-room-info" onclick="lowToggleRoomDetails(true)" aria-label="Oda tanıtımını göster" title="Oda tanıtımı"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="info-ring" d="M24 5.5a18.5 18.5 0 1 0 0 37 18.5 18.5 0 0 0 0-37Z"/><path class="info-stem" d="M24 21v12"/><path class="info-dot" d="M24 14.5v.2"/><path class="info-spark" d="m39 7 1.5 3.5L44 12l-3.5 1.5L39 17l-1.5-3.5L34 12l3.5-1.5L39 7Z"/></svg></button><button type="button" class="low-audio-room-close low-audio-room-power" onclick="lowOpenRoomActionSheet()" aria-label="Oda seçenekleri" title="Oda seçenekleri"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="power-orbit" d="M24 8a16 16 0 1 1-11.4 4.8"/><path class="power-stem" d="M24 4v19"/></svg></button></div></header>
   <div id="lowRoomActionSheet" class="low-room-action-backdrop low-room-icon-menu" hidden onclick="lowCloseRoomActionSheet()"><section class="low-room-action-sheet low-room-icon-stage" role="dialog" aria-modal="true" aria-label="Oda seçenekleri" onclick="event.stopPropagation()"><button type="button" class="low-room-action-button minimize low-room-icon-only" aria-label="Odayı küçült" title="Küçült" onclick="lowMinimizeAudioRoom()"><span class="low-room-action-label low-room-action-label-minimize">Odayı küçült</span><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 25h32M24 9v16m0 0 9-9m-9 9-9-9"/></svg></button><button type="button" class="low-room-action-button exit low-room-icon-only" aria-label="Odadan çık" title="Çıkış" onclick="lowLeaveAudioRoom()"><span class="low-room-action-label low-room-action-label-exit">Çıkış yap</span><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M27 8h11a3 3 0 0 1 3 3v26a3 3 0 0 1-3 3H27"/><path d="M25 15 13 24l12 9M13 24h22"/></svg></button></section></div>
   <div id="lowSeatActionSheet" class="low-seat-action-backdrop" hidden onclick="lowCloseSeatActionSheet()"><section class="low-seat-action-sheet" role="dialog" aria-modal="true" aria-label="Koltuk seçenekleri" onclick="event.stopPropagation()"><div class="low-seat-action-handle"></div><button type="button" class="low-seat-action-release" onclick="lowReleaseAudioSeat()">Mikrofonu bırak</button><button type="button" class="low-seat-action-cancel" onclick="lowCloseSeatActionSheet()">İptal</button></section></div>
   <div id="lowRoomDetailsOverlay" class="low-room-details-overlay" hidden onclick="lowToggleRoomDetails(false)"><section class="low-room-details-sheet" role="dialog" aria-modal="true" aria-label="Oda bilgileri" onclick="event.stopPropagation()"><div class="low-room-details-handle"></div><button type="button" class="low-room-details-close" onclick="lowToggleRoomDetails(false)" aria-label="Kapat">×</button><div class="low-room-details-hero"><img id="lowRoomDetailsImage" alt="" src="" hidden><span id="lowRoomDetailsFallback">🎙</span><div class="low-room-details-title"><b id="lowRoomDetailsTitle">Oda</b><div><span class="low-audio-room-level-badge">✦</span><span id="lowRoomDetailsLevel">Seviye 1</span></div><small id="lowRoomDetailsId">ID: —</small></div></div><div class="low-room-details-block"><b>Oda tanıtımı</b><p id="lowRoomDetailsDescription">Bu oda için henüz tanıtım eklenmemiş.</p></div><div class="low-room-details-stat"><span>Üye (<b id="lowRoomDetailsMembers">—</b>)</span></div><div class="low-room-details-members"><div id="lowRoomDetailsMemberAvatars" class="low-room-details-member-avatars"><span class="low-room-details-members-empty">Üyeler yükleniyor…</span></div></div><div class="low-room-details-block low-room-details-level"><b>Oda seviyesi</b><div><span class="low-audio-room-level-badge">✦</span><strong id="lowRoomDetailsLevelValue">Seviye 1</strong></div></div></section></div>
@@ -2097,12 +2097,48 @@ async function lowSetMicEnabled(enabled, room=lowAudioRoomInstance, roomId=lowAc
     throw error;
   }
 }
+let lowRoomIsFollowing=false;
+async function lowLoadRoomFollowState(){
+  const button=$("lowRoomFollowButton"),roomId=lowActiveAudioRoomId;
+  if(!button||!roomId)return;
+  button.disabled=true;
+  try{
+    const userId=window.currentUser?.id;
+    const [followResult,countResult]=await Promise.all([
+      userId?client.from("room_follows").select("room_id").eq("room_id",roomId).eq("user_id",userId).maybeSingle():Promise.resolve({data:null}),
+      client.from("room_follows").select("room_id",{count:"exact",head:true}).eq("room_id",roomId)
+    ]);
+    if(followResult.error)throw followResult.error;
+    lowRoomIsFollowing=!!followResult.data;
+    button.classList.toggle("is-following",lowRoomIsFollowing);
+    button.setAttribute("aria-pressed",lowRoomIsFollowing?"true":"false");
+    button.textContent=lowRoomIsFollowing?"✓ Takip ediliyor":"＋ Takip et";
+    if(!countResult.error&&$("lowRoomDetailsMembers"))$("lowRoomDetailsMembers").dataset.followers=String(countResult.count||0);
+  }catch(error){console.warn("Oda takip durumu yüklenemedi:",error?.message||error);}
+  finally{button.disabled=false;}
+}
+async function lowToggleRoomFollow(){
+  const button=$("lowRoomFollowButton");
+  if(!button||!lowActiveAudioRoomId||button.disabled)return;
+  button.disabled=true;
+  try{
+    const {data,error}=await client.rpc("low_toggle_room_follow",{p_room_id:lowActiveAudioRoomId});
+    if(error)throw error;
+    lowRoomIsFollowing=!!data?.following;
+    button.classList.toggle("is-following",lowRoomIsFollowing);
+    button.setAttribute("aria-pressed",lowRoomIsFollowing?"true":"false");
+    button.textContent=lowRoomIsFollowing?"✓ Takip ediliyor":"＋ Takip et";
+    showMessage(lowRoomIsFollowing?"Odayı takip etmeye başladın.":"Oda takibinden çıktın.");
+  }catch(error){showMessage(error?.message||"Oda takip işlemi yapılamadı.",true);}
+  finally{button.disabled=false;}
+}
 async function lowOpenAudioRoom(roomId){
   const micButton=$("lowAudioMicButton");
   if(micButton)micButton.onclick=lowToggleAudioMic;
   lowAudioRoomMinimized=false;if($("lowMinimizedRoomDock"))$("lowMinimizedRoomDock").hidden=true;lowCloseRoomActionSheet();
   lowRoomDetailsMembersExpanded=false;
   lowActiveAudioRoomId=roomId;
+  lowRoomIsFollowing=false;
   // Canlı koltuk takibini LiveKit bağlantısını beklemeden başlat.
   lowSubscribeSeatUpdates(roomId);
   navigate("lowAudioRoomPage");
@@ -2110,6 +2146,7 @@ async function lowOpenAudioRoom(roomId){
   lowSubscribeRoomChat(roomId);
   lowLoadRoomMessages().catch(error=>console.warn("Oda mesajları ilk yükleme:",error));
   const roomHead=await client.from("rooms").select("title,image_url,description,topic,level").eq("id",roomId).maybeSingle();
+  lowLoadRoomFollowState();
   const roomTitle=roomHead.data?.title||"Sesli oda";
   const roomImage=roomHead.data?.image_url||"";
   const roomDescription=roomHead.data?.description||roomHead.data?.topic||"Bu oda için henüz tanıtım eklenmemiş.";
@@ -4976,7 +5013,7 @@ document.addEventListener("DOMContentLoaded",()=>{setTimeout(()=>{lowInitNotific
 }
 </style>
 <style id="low-room-intro-icon-style">
-#lowAudioRoomPage .low-audio-room-header-actions{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:9px!important;flex:0 0 auto!important}
+#lowAudioRoomPage .low-room-follow-button{border:1px solid rgba(190,150,255,.35);background:rgba(122,70,170,.22);color:#f4eaff;border-radius:18px;padding:8px 11px;font-size:10px;font-weight:800;white-space:nowrap}.low-room-follow-button.is-following{background:rgba(38,125,83,.2);border-color:rgba(91,205,145,.45);color:#a8f0c7}.low-audio-room-header-actions{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:9px!important;flex:0 0 auto!important}
 #lowAudioRoomPage .low-audio-room-info{
  width:44px!important;height:48px!important;flex:0 0 44px!important;padding:0!important;
  display:grid!important;place-items:center!important;border:0!important;border-radius:0!important;
